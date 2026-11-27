@@ -607,6 +607,15 @@ func _mutations_efficacite_boutique() -> Array[Array]:
 		],
 		["boutique : poids tous nuls", b, ["poids"], [zero], "poids"],
 		["boutique : poids négatif", b, ["poids", 0, "rare"], -5, "poids"],
+		["boutique : ligne d'armes vide", b, ["lignes", "armes"], 0, "lignes.armes"],
+		[
+			"boutique : ligne d'améliorations vide",
+			b,
+			["lignes", "ameliorations"],
+			0,
+			"lignes.ameliorations"
+		],
+		["boutique : lignes absentes", b, ["lignes"], SUP, "lignes"],
 		["boutique : poids manquant", b, ["poids", 0, "epique"], SUP, "poids"],
 		["boutique : relance négative", b, ["relance", "cout_depart"], -50, "relance.cout_depart"],
 		[

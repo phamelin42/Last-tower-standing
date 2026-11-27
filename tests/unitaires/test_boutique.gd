@@ -86,18 +86,18 @@ func _ids(b: Boutique) -> Array[String]:
 # --- Offres --------------------------------------------------------------------------------------
 
 
-func test_quatre_offres_a_chaque_manche_de_1_a_40() -> void:
+func test_huit_offres_a_chaque_manche_de_1_a_40() -> void:
 	var d := _donnees_reelles()
 	var b := _boutique(d)
 	for manche: int in range(1, MANCHES + 1):
 		b.nouvelle_manche(manche, 0)
-		verifier_egal(b.offres.size(), 4, "manche %d" % manche)
+		verifier_egal(b.offres.size(), 8, "manche %d" % manche)
 		for o: Dictionary in b.offres:
 			verifier_faux(bool(o["vendu"]))
 			verifier(int(o["prix"]) > 0)
 
 
-func test_jamais_deux_fois_le_meme_id_dans_les_quatre_offres() -> void:
+func test_jamais_deux_fois_le_meme_id_dans_les_huit_offres() -> void:
 	var d := _donnees_reelles()
 	for graine: int in GRAINES:
 		var b := _boutique(d, graine)
@@ -108,7 +108,7 @@ func test_jamais_deux_fois_le_meme_id_dans_les_quatre_offres() -> void:
 				var uniques: Dictionary = {}
 				for id: String in ids:
 					uniques[id] = true
-				verifier_egal(uniques.size(), 4, "graine %d manche %d" % [graine, manche])
+				verifier_egal(uniques.size(), 8, "graine %d manche %d" % [graine, manche])
 				b.tirer(manche)
 
 
@@ -183,7 +183,7 @@ func test_une_rarete_sans_objet_ne_fait_jamais_planter_le_tirage() -> void:
 		var b := _boutique(d, graine)
 		for manche: int in range(1, MANCHES + 1):
 			b.nouvelle_manche(manche, 0)
-			verifier_egal(b.offres.size(), 4, "manche %d" % manche)
+			verifier_egal(b.offres.size(), 8, "manche %d" % manche)
 			for o: Dictionary in b.offres:
 				var r := int(o["rarete"])
 				verifier(r == Types.Rarete.COMMUNE or r == Types.Rarete.RARE)
@@ -345,7 +345,7 @@ func test_indices_hors_bornes_refuses() -> void:
 	var inv := Inventaire.new(d)
 	b.nouvelle_manche(1, 0)
 	var eco := _eco(d, 1000000)
-	for i: int in [-1, 4, 99]:
+	for i: int in [-1, 8, 99]:
 		verifier_egal(b.acheter(i, eco, inv), Types.Resultat.INDICE_INVALIDE, "indice %d" % i)
 	verifier_egal(eco.argent, 1000000)
 	verifier(inv.armes.is_empty() and inv.ameliorations.is_empty())
@@ -396,7 +396,7 @@ func test_le_cout_revient_a_50_a_la_manche_suivante() -> void:
 	verifier_egal(avant - eco.argent, 50)
 
 
-func test_une_relance_remplace_les_quatre_offres_vendues_ou_non() -> void:
+func test_une_relance_remplace_les_huit_offres_vendues_ou_non() -> void:
 	var d := _donnees_reelles()
 	var b := _boutique(d)
 	var inv := Inventaire.new(d)
@@ -405,7 +405,7 @@ func test_une_relance_remplace_les_quatre_offres_vendues_ou_non() -> void:
 	b.acheter(0, eco, inv)
 	verifier(bool(b.offres[0]["vendu"]))
 	b.relancer(eco, 0)
-	verifier_egal(b.offres.size(), 4)
+	verifier_egal(b.offres.size(), 8)
 	for o: Dictionary in b.offres:
 		verifier_faux(bool(o["vendu"]))
 
