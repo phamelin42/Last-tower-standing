@@ -87,3 +87,21 @@ func test_les_donnees_ne_connaissent_plus_ni_poids_de_genre_ni_nombre_d_offres_g
 	var lignes: Dictionary = d.boutique["lignes"]
 	verifier_egal(int(lignes["armes"]), 4)
 	verifier_egal(int(lignes["ameliorations"]), 4)
+
+
+func test_les_huit_offres_font_l_aller_retour_du_protocole_dans_l_ordre() -> void:
+	verifier(Protocole.VERSION >= 14, "la version 14 introduit les huit offres")
+	var d := Donnees.charger()
+	var b := _boutique(d, GRAINES[0])
+	b.nouvelle_manche(12, 0)
+	var vue := VueArene.new()
+	for o: Dictionary in b.offres:
+		vue.offres.append(o.duplicate())
+	var relue := Protocole.decoder_etat_arene(
+		Protocole.encoder_etat_arene(vue, d.ids_catalogue), d.ids_catalogue
+	)
+	verifier_non_nul(relue, "l'état d'arène à huit offres se relit")
+	verifier_egal(relue.offres, vue.offres)
+	for i: int in relue.offres.size():
+		var attendu := Types.Genre.ARME if i < 4 else Types.Genre.AMELIORATION
+		verifier_egal(int(relue.offres[i]["genre"]), attendu, "offre %d" % i)

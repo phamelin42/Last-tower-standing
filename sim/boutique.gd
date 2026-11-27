@@ -1,8 +1,8 @@
 class_name Boutique
 extends RefCounted
-## La boutique d'une arène : deux lignes d'offres (T12.12) — d'abord les armes, puis les
-## améliorations, le nombre de chaque ligne vient de `boutique.json` `lignes` — tirées selon les
-## poids de rareté de la manche, achat, relance au coût croissant et marché noir. Aucune vente (D23).
+## La boutique d'une arène : deux lignes d'offres (T12.12), d'abord les armes puis les
+## améliorations (nombre de chaque ligne : `boutique.json` `lignes`), tirées selon les poids de
+## rareté de la manche ; achat, relance au coût croissant et marché noir. Aucune vente (D23).
 
 ## Entrées `{id, genre, rarete, prix, vendu}` : les armes en tête, les améliorations ensuite.
 var offres: Array[Dictionary] = []
