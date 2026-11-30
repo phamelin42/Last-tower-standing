@@ -52,7 +52,7 @@ static func jouer(
 				achetes.append(str(offre["id"]))
 				continue
 			return achetes
-		if _veut_relancer(v, fin_de_manche) and p.intention_relancer(id) == Types.Resultat.OK:
+		if _veut_relancer(nom, v, fin_de_manche) and p.intention_relancer(id) == Types.Resultat.OK:
 			continue
 		return achetes
 	return achetes
@@ -70,12 +70,17 @@ static func _marche_noir(p: Partie, d: Donnees, id: int, nom: String, manche: in
 	p.intention_marche_noir(id, meilleur)
 
 
-static func _veut_relancer(v: VueArene, fin_de_manche: bool) -> bool:
+static func _veut_relancer(nom: String, v: VueArene, fin_de_manche: bool) -> bool:
 	if v.relances_gratuites > 0:
 		return true
 	# On ne relance que pour dépenser un surplus, pas pour brûler l'or d'un achat futur.
 	if v.argent < v.cout_relance + RESERVE * 2:
 		return false
+	# Une tour qui relance voit plus d'offres et achète plus d'améliorations : dès la manche de
+	# défense, la « bonne » dépense tout son surplus en relances, comme « raisonnable » qui n'a
+	# jamais assez d'armes pour s'arrêter (T12.9, mesure à 3 000 s de boss).
+	if nom == BONNE and v.manche >= MANCHE_DEFENSE:
+		return true
 	return fin_de_manche or v.armes.size() < ARMES_VISEES
 
 
