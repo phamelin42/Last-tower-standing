@@ -337,17 +337,28 @@ boss. Aucune graine n'atteint le boss **sans** le vaincre ; le boss tombe en 21 
 33 (66 %), boss vaincu en plus de 600 s 13 (26 %), boss atteint et jamais vaincu 0, tour tombée avant le boss 4 (8 %). C'est la
 difficulté réelle, sans grille de classes (`ScenariosDifficulte.devenir`).
 
-## Courbe linéaire, dégâts ×3, immunité de tous (D25, T12.13)
+## Courbe linéaire, rampe des dégâts ×1 → ×3, immunité de tous (D25, T12.13)
 
-Réglages de Phil (30/11) : PV = 1,754 + pente × (manche − 20), dégâts = 0,417 + 0,1 × (manche − 20), dégâts ennemis ×3,
-immunité de 2 s à l'étourdissement et au gel pour tout ennemi, plancher de défense à 15 %. Boss tué en moins de 600 s, 50 graines :
+Réglages de Phil (30/11) : PV = 1,754 + pente × (manche − 20), dégâts = 0,417 + 0,1 × (manche − 20), dégâts ennemis en rampe
+de ×1 (manche 14) à ×3 (manche 30), puis ×3 (`rampe_degats`), immunité de 2 s à l'étourdissement et au gel pour tout ennemi,
+plancher de défense à 15 %. Premier essai, ×3 dès la manche 1 : 23 boss tués sur 50 avec 7 morts avant la 20 (rejeté).
 
-| Robot, réglage                   | Boss tué < 600 s | Morts avant la manche 20 | Morts à partir de la 20 |
-| -------------------------------- | ---------------- | ------------------------ | ----------------------- |
-| « Bonne », pente 700             | 23               | 7                        | 19                      |
-| « Bonne », pente 500             | 23               | 7                        | 20                      |
-| « Raisonnable », pente 700       | 16               | 11                       | 23                      |
-| « Bonne », pente 700, sans le ×3 | 36               | 2                        | 11                      |
+Boss tué en moins de 600 s, 50 graines :
 
-La pente entre 500 et 1 000 ne change rien : les parties se perdent avant le boss, et c'est le ×3, appliqué dès la manche 1,
-qui fait mourir avant la 20 (D16 et D17) et coûte 13 victoires. Cible (25 sur 50) non tenue : les six scénarios T12.11 ne sont pas recalés.
+| Robot, pente         | Boss tué | Morts avant la 20 | Morts à partir de la 20 |
+| -------------------- | -------- | ----------------- | ----------------------- |
+| « Bonne », 500       | 27       | 2                 | 21                      |
+| « Bonne », 700       | 26       | 2                 | 22                      |
+| « Bonne », 1 000     | 21       | 2                 | 26                      |
+| « Raisonnable », 700 | 17       | 8                 | 25                      |
+
+Les deux morts de la « bonne » avant la 20 (graines 31 et 43, manches 8 et 9) existent déjà sur `main` (vérifié sur une copie
+propre) : la rampe n'y est pour rien, elle ne commence qu'à la manche 14.
+
+**Vingt attaquants au contact.** Tour de la « bonne » rejouée à la manche M, sans armes, N guerriers au contact pendant 60 s
+(graines 1 à 10) : aux manches 10 et 20 la tour tombe dès 5 attaquants ; à partir de la 25, elle en encaisse encore 40 sur 2
+graines sur 5. Le test n'est pas fiable (verrouillage, aura) : il n'est pas écrit.
+
+**Scénarios T12.11.** Sous D25, aucune des 50 graines n'est « chanceuse » (`QualiteTirage`) et toute graine « moyenne » gagne
+(`victoire`, jamais `boss_atteint`) : les trois classes ne donnent plus trois issues. Quatre scénarios sur six divergent (45 et
+13 : tirage moyen ; 1 et 20 : victoire). Recaler les graines ne suffit pas : il faut redéfinir les classes ou leur issue attendue.
