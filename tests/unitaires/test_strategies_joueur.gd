@@ -101,8 +101,10 @@ func test_le_boss_n_est_pas_plafonne() -> void:
 	verifier(float(boss["pv"]) >= 35000.0, "PV du boss : %s" % boss["pv"])
 	var difficulte := JSON.new()
 	verifier_egal(difficulte.parse(FileAccess.get_file_as_string("res://data/difficulte.json")), OK)
-	var apres: Dictionary = (difficulte.data as Dictionary)["apres_table"]
-	verifier(float(apres["pv"]) >= 2.8, "rampe de PV après la manche 20 : %s" % apres["pv"])
+	var lineaire: Dictionary = (difficulte.data as Dictionary)["lineaire"]
+	verifier(
+		float(lineaire["pv_par_manche"]) >= 500.0, "rampe de PV après la 20 : %s" % lineaire
+	)
 
 
 func _vue_riche(manche: int, armes: int) -> VueArene:
