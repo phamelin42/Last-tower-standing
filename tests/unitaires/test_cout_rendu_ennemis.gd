@@ -9,6 +9,7 @@ extends CasDeTest
 const ENNEMIS := 1000
 const RAPPORT_MARQUES_MAX := 3.5
 const RAPPORT_REACTIONS_MAX := 5.2
+const RAPPORT_PIEGES_MAX := 20.0
 
 
 ## Le coût d'un travail fixe de même nature que le rendu (boucle GDScript, vecteurs, sommes).
@@ -89,3 +90,50 @@ func test_un_ennemi_qui_ne_reagit_pas_ne_coute_presque_rien_aux_reactions() -> v
 	)
 	verifier(float(somme[0]) > 0.0, "les réactions ont été lues")
 	verifier_egal(reactions.nombre_suivis(), 2, "deux ennemis seulement réagissent")
+
+
+## Un impact fait chercher les pièges à retirer parmi les effets vivants : sans piège posé (presque
+## toujours), la recherche ne doit rien coûter, même avec 150 effets en vol (profil du 30/11/2026 :
+## 19 impacts par image en moyenne et jusqu'à 250 sur un pas où les 90 armes tirent ensemble).
+func test_un_impact_sans_piege_pose_ne_parcourt_pas_les_effets_vivants() -> void:
+	var elementaires := AttaquesElementaires.new()
+	arbre.root.add_child(elementaires)
+	for _k: int in 150:
+		var effet: Dictionary = elementaires.nouveau("vol", "chausse_trape", 100.0)
+		verifier_faux(effet.is_empty(), "un effet en vol")
+	verifier_egal(elementaires.nombre_vivants(), 150, "150 effets vivants")
+	_juger(
+		func() -> void:
+			for i: int in ENNEMIS:
+				elementaires.retirer_pieges(Vector2(float(i), 0.0)),
+		RAPPORT_PIEGES_MAX,
+		"recherche des pièges, 150 effets vivants et aucun piège"
+	)
+	verifier_egal(elementaires.nombre_vivants(), 150, "aucun effet retiré")
+	elementaires.free()
+
+
+## Le raccourci ne doit jamais faire manquer un piège : posé, retiré, vidé puis reposé, il part
+## toujours au déclenchement.
+func test_le_raccourci_sans_piege_retire_toujours_un_piege_pose_ensuite() -> void:
+	var elementaires := AttaquesElementaires.new()
+	arbre.root.add_child(elementaires)
+	var tour := Vector2(40.0, 300.0)
+	var cible := Vector2(360.0, 300.0)
+	for tour_de_boucle: int in 3:
+		verifier(
+			elementaires.piege("chausse_trape", tour, cible), "piège posé (%d)" % tour_de_boucle
+		)
+		verifier(
+			elementaires.etats("chausse_trape").size() > 0, "pointes au sol (%d)" % tour_de_boucle
+		)
+		for _i: int in 60:
+			elementaires.avancer(1.0 / 60.0)
+		elementaires.retirer_pieges(cible)
+		verifier_egal(
+			elementaires.etats("chausse_trape").size(), 0, "déclenché (%d)" % tour_de_boucle
+		)
+		elementaires.piege("chausse_trape", tour, cible)
+		elementaires.vider()
+		verifier_egal(elementaires.nombre_vivants(), 0, "vidé (%d)" % tour_de_boucle)
+	elementaires.free()
