@@ -119,3 +119,64 @@ static func _construire(uniques: Dictionary, cles: Array, cote_max: int) -> Atla
 		atlas._places[cle] = Rect2(Vector2(coin), Vector2(region_source.size))
 	atlas.texture = ImageTexture.create_from_image(pixels)
 	return atlas
+
+
+## Toutes les entités lisent leurs images dans un seul atlas : des sprites voisins dans l'ordre de
+## tri en profondeur ont alors la même texture et le moteur les dessine d'un trait. Seules les
+## images qu'une animation peut afficher y entrent. `regions` (région affichée de chaque image, par
+## entité) est réécrit pour pointer dans l'atlas, `regions_feuille` en garde la copie dans la
+## feuille d'origine et `textures` reçoit la texture de chaque entité. Si l'atlas ne tient pas dans
+## la taille de texture permise, chaque entité garde sa feuille et `null` est rendu.
+static func regrouper(
+	entrees: Array[Dictionary],
+	colonnes: PackedInt32Array,
+	noms_animations: Array[String],
+	regions: Array[PackedFloat32Array],
+	regions_feuille: Array[PackedFloat32Array],
+	textures: Array[Texture2D]
+) -> AtlasUnites:
+	# Un tableau compact se passe par référence : chaque copie est faite à part.
+	regions_feuille.clear()
+	for r: PackedFloat32Array in regions:
+		regions_feuille.append(r.duplicate())
+	var images: Array[PackedInt32Array] = []
+	var demandes: Array[Dictionary] = []
+	for f: int in entrees.size():
+		images.append(_images_affichables(entrees[f], colonnes[f], noms_animations))
+		for image: int in images[f]:
+			var source := Rect2i(region_dans(regions_feuille, f, image))
+			demandes.append({"feuille": String(entrees[f]["feuille"]), "region": source})
+	var atlas := obtenir(demandes)
+	for f: int in entrees.size():
+		var feuille: String = entrees[f]["feuille"]
+		if atlas == null:
+			textures[f] = load(feuille) as Texture2D
+			continue
+		textures[f] = atlas.texture
+		var r: PackedFloat32Array = regions[f]
+		for image: int in images[f]:
+			var place: Rect2 = atlas.region(feuille, Rect2i(region_dans(regions_feuille, f, image)))
+			r[image * 4] = place.position.x
+			r[image * 4 + 1] = place.position.y
+		regions[f] = r
+	return atlas
+
+
+## Région de l'image `image` de l'entité `entite` dans `regions` (quatre flottants par image).
+static func region_dans(regions: Array[PackedFloat32Array], entite: int, image: int) -> Rect2:
+	var r: PackedFloat32Array = regions[entite]
+	return Rect2(r[image * 4], r[image * 4 + 1], r[image * 4 + 2], r[image * 4 + 3])
+
+
+## Les images de la feuille d'une entité qu'une de ses animations peut afficher.
+static func _images_affichables(
+	entree: Dictionary, colonnes: int, noms_animations: Array[String]
+) -> PackedInt32Array:
+	var sortie := PackedInt32Array()
+	for nom: String in noms_animations:
+		var anim: Vector2i = entree[nom]
+		for k: int in anim.y:
+			var image: int = anim.x * colonnes + k
+			if not sortie.has(image):
+				sortie.append(image)
+	return sortie

@@ -97,9 +97,8 @@ var _a_distance: PackedByteArray = PackedByteArray()
 var _combat: PackedByteArray = PackedByteArray()
 var _explosives: PackedByteArray = PackedByteArray()
 var _regions: Array[PackedFloat32Array] = []
-## Les mêmes régions dans la feuille d'origine (avant le passage à l'atlas).
+## Les mêmes régions dans la feuille d'origine, et l'atlas commun (`null` : une feuille par entité).
 var _regions_feuille: Array[PackedFloat32Array] = []
-## Texture commune des images d'ennemis (`null` : repli sur une feuille par entité).
 var _atlas: AtlasUnites = null
 var _decalages: Array[PackedFloat32Array] = []
 var _couvre_x: PackedFloat32Array = PackedFloat32Array()
@@ -794,70 +793,23 @@ func _preparer_entites() -> void:
 			var anim: Vector2i = _entrees[f][NOMS_ANIMATIONS[a]]
 			_lignes[f * NB_ANIMATIONS + a] = anim.x
 			_images[f * NB_ANIMATIONS + a] = anim.y
-	_regrouper_en_atlas()
+	_atlas = AtlasUnites.regrouper(
+		_entrees, _colonnes, NOMS_ANIMATIONS, _regions, _regions_feuille, _textures
+	)
 
 
-## Toutes les entités lisent leurs images dans un seul atlas : des sprites voisins dans l'ordre de
-## tri en profondeur ont alors la même texture et le moteur les dessine d'un trait (P4 de la revue
-## de performance). Seules les images qu'une animation peut afficher y entrent. Si l'atlas ne tient
-## pas dans la taille de texture permise, chaque entité garde sa feuille.
-func _regrouper_en_atlas() -> void:
-	# Un tableau compact se passe par référence : chaque copie est faite à part.
-	_regions_feuille.clear()
-	for regions: PackedFloat32Array in _regions:
-		_regions_feuille.append(regions.duplicate())
-	var demandes: Array[Dictionary] = []
-	for f: int in _entrees.size():
-		var feuille: String = _entrees[f]["feuille"]
-		for image: int in _images_affichables(f):
-			demandes.append({"feuille": feuille, "region": Rect2i(region_feuille(f, image))})
-	_atlas = AtlasUnites.obtenir(demandes)
-	for f: int in _entrees.size():
-		if _atlas == null:
-			_textures[f] = load(String(_entrees[f]["feuille"])) as Texture2D
-			continue
-		_textures[f] = _atlas.texture
-		var regions: PackedFloat32Array = _regions[f]
-		for image: int in _images_affichables(f):
-			var place: Rect2 = _atlas.region(
-				String(_entrees[f]["feuille"]), Rect2i(region_feuille(f, image))
-			)
-			regions[image * 4] = place.position.x
-			regions[image * 4 + 1] = place.position.y
-		_regions[f] = regions
-
-
-## Les images de la feuille de l'entité `f` qu'une de ses animations peut afficher.
-func _images_affichables(f: int) -> PackedInt32Array:
-	var sortie := PackedInt32Array()
-	var colonnes: int = _colonnes[f]
-	for a: int in NB_ANIMATIONS:
-		var anim: Vector2i = _entrees[f][NOMS_ANIMATIONS[a]]
-		for k: int in anim.y:
-			var image: int = anim.x * colonnes + k
-			if not sortie.has(image):
-				sortie.append(image)
-	return sortie
-
-
-## Texture commune des ennemis ; `null` si chaque entité garde sa feuille.
+## Atlas des ennemis, et région d'une image dans l'atlas ou dans sa feuille d'origine.
 func atlas_unites() -> AtlasUnites:
 	_assurer_construite()
 	return _atlas
 
 
-## Région de l'image `image` de l'entité `famille` dans la texture que ses sprites utilisent.
 func region_atlas(famille: int, image: int) -> Rect2:
-	_assurer_construite()
-	var r: PackedFloat32Array = _regions[famille]
-	return Rect2(r[image * 4], r[image * 4 + 1], r[image * 4 + 2], r[image * 4 + 3])
+	return AtlasUnites.region_dans(_regions, famille, image)
 
 
-## Région de l'image `image` de l'entité `famille` dans sa feuille d'origine.
 func region_feuille(famille: int, image: int) -> Rect2:
-	_assurer_construite()
-	var r: PackedFloat32Array = _regions_feuille[famille]
-	return Rect2(r[image * 4], r[image * 4 + 1], r[image * 4 + 2], r[image * 4 + 3])
+	return AtlasUnites.region_dans(_regions_feuille, famille, image)
 
 
 ## Régions recadrées et décalages de chaque image d'une feuille, calculés une fois ; la couverture
