@@ -329,3 +329,16 @@ Appliqué : ancestrales à +0,5 % par coup (2 000 or), souveraines à +1,2 % (4 
 (0,06 % au plus), huit objets (quatre ancestrales, quatre souveraines). Mesure à 50 graines avant application,
 « bonne » corrigée : **38/50 victoires en moins de 600 s**, quartiles du temps de victoire **125 / 244 / 325 s**, quatre
 morts avant le boss (aucune dans les graines 1 à 10).
+
+Après la correction du robot (il lisait le type de dégâts des fiches comme un nom : toutes les armes tombaient dans la
+dernière case des types possédés, et l'efficacité contre l'armure suivante valait toujours 1), mesure du choix C
+appliqué, graines 1 à 50, victoire en moins de 600 s :
+
+| Robot           | Victoires | Quartiles du temps de victoire (s) | Morts avant le boss                              |
+| --------------- | --------- | ---------------------------------- | ------------------------------------------------ |
+| « Bonne »       | **33/50** | 70 / 148 / 283                     | 4 : graines 10 et 44 (manche 24), 31 (8), 43 (9) |
+| « Raisonnable » | 23/50     | 129 / 229 / 501                    | 7 : manches 16, 16, 17, 20, 24, 26 et 11         |
+
+Graines 1 à 10, « bonne » : 5 victoires, une mort (graine 10, manche 24) : D17 tient (aucune avant la manche 20). Le
+robot corrigé gagne moins que celui d'avant la correction (38/50) parce qu'il achète des armes et des améliorations
+d'après le vrai type de dégâts ; 33/50 reste au-dessus de la cible de Phil (25/50).
