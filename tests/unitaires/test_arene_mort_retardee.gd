@@ -328,6 +328,8 @@ func _rafale_de_morts() -> Dictionary:
 					(departs.get_or_add(id, []) as Array).append(image)
 			en_flash_avant[id] = flash
 		simultanes = maxi(simultanes, maintenant)
+	# Un `Node` hors de l'arbre n'est pas libéré avec l'arène : le lanceur le compte comme fuite.
+	source.free()
 	return {"departs": departs, "simultanes": simultanes, "longueurs": longueurs}
 
 
