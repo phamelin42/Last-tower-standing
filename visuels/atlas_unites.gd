@@ -46,7 +46,12 @@ static func obtenir(demandes: Array[Dictionary], cote_max: int = COTE_MAX) -> At
 	return atlas
 
 
-## Région de l'image `region` de `feuille` dans l'atlas ; un `Rect2` vide si elle n'a pas été demandée.
+## Oublie les atlas construits : un test qui en fabrique plusieurs ne les garde pas en mémoire.
+static func oublier() -> void:
+	_construits.clear()
+
+
+## Région de l'image `region_source` de `feuille` dans l'atlas (vide si elle n'a pas été demandée).
 func region(feuille: String, region_source: Rect2i) -> Rect2:
 	return _places.get(_cle(feuille, region_source), Rect2())
 

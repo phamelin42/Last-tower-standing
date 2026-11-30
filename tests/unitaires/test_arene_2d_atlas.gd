@@ -9,6 +9,10 @@ extends CasDeTest
 const SCENE := "res://scenes/arene_2d.tscn"
 const RACINE_TEST := "res://assets/tiny_swords/"
 
+## Rapport au coût de l'étalon (10e centile de 60 blocs) de la construction de l'atlas des 26
+## entités : le plafond écarte une recopie pixel par pixel en GDScript, pas une machine lente.
+const RAPPORT_CONSTRUCTION_MAX := 2500.0
+
 var _arene: Arene2D = null
 var _donnees: Donnees = null
 
@@ -76,3 +80,42 @@ func test_chaque_image_atteignable_est_celle_de_la_feuille_au_pixel_pres() -> vo
 					),
 					"%s image %d : pixels de la feuille" % [ids[entite], image_id]
 				)
+
+
+func test_construire_l_atlas_ne_coute_qu_un_decodage_des_feuilles_et_des_recopies_de_blocs(
+) -> void:
+	_arene.afficher(_vue_toutes_entites(), 1.0)
+	var demandes: Array[Dictionary] = []
+	for entite: int in _donnees.familles.size() + 2:
+		var e: Dictionary = Apparence.entree(Apparence.ids_entites(_donnees)[entite])
+		for nom: String in Arene2D.NOMS_ANIMATIONS:
+			var anim: Vector2i = e[nom]
+			for k: int in anim.y:
+				var image: int = anim.x * int(e["colonnes"]) + k
+				demandes.append(
+					{
+						"feuille": String(e["feuille"]),
+						"region": Rect2i(_arene.region_feuille(entite, image))
+					}
+				)
+	var etalon: float = MesurePas.etalon_ms()
+	var durees := PackedInt32Array()
+	# Chaque taille permise différente donne un atlas neuf : on mesure la construction, pas le cache.
+	for k: int in 7:
+		var debut := Time.get_ticks_usec()
+		var atlas := AtlasUnites.obtenir(demandes, AtlasUnites.COTE_MAX - 1 - k)
+		durees.append(Time.get_ticks_usec() - debut)
+		verifier_non_nul(atlas, "atlas construit")
+	AtlasUnites.oublier()
+	var ms: float = MesurePas.centile_bas_ms(durees, 1)
+	var rapport: float = ms / etalon
+	print(
+		(
+			"  [mesure] construction de l'atlas des unités : %.1f ms, étalon %.3f ms, rapport %.0f"
+			% [ms, etalon, rapport]
+		)
+	)
+	verifier(
+		rapport < RAPPORT_CONSTRUCTION_MAX,
+		"rapport %.0f (plafond %.0f)" % [rapport, RAPPORT_CONSTRUCTION_MAX]
+	)

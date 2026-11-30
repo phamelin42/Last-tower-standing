@@ -84,11 +84,13 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 - **Correctifs** : deux commits. Après : 1,8 fois l'étalon pour les marqueurs, 3,7 pour les réactions. Sur le scénario de rendu, l'affichage des sprites perd environ 6 % (3,1 à 2,9 ms).
 - **Reste** : le travail par ennemi (position affichée, animation, région, teinte, marqueur) reste de l'ordre de 4 µs. Le diminuer encore demande de ne mettre à jour que les sprites dont l'état change, ce qui est un changement de structure (proposition P3).
 
-### C4 : un draw call par ennemi dès que plusieurs familles se mêlent (amélioration, L)
+### C4 : un draw call par ennemi dès que plusieurs familles se mêlent (amélioration, L) : fait
 
 - **Preuve** : 700 ennemis d'une seule famille font 24 draw calls ; 700 ennemis des 8 familles en font 747, soit un par sprite (lavapipe : image médiane de 21 à 25 ms). `Arene2D._ennemis` est trié en profondeur (`visuels/arene_2d.gd:164`) : les sprites alternent de famille donc de texture, et le moteur ne peut plus les regrouper.
 - **Règle** : « Cut draw calls » (skill, motif 5) : atlas de textures, matériaux partagés.
 - **Proposition** : une feuille commune pour toutes les familles (atlas). Cela touche l'import des assets et `Apparence`, donc un lot à part. Le gain en GPU réel n'est pas mesuré : le lavapipe n'en donne qu'un ordre de grandeur.
+- **Fait (P4)** : `AtlasUnites` (`visuels/atlas_unites.gd`) recopie au chargement les seules images qu'une animation peut afficher (régions recadrées de `Apparence.placement`, 578 images des 25 feuilles) dans une texture de 2 048 × 2 048, avec 1 px de marge, et `Arene2D` y lit les régions de ses sprites (aucune géométrie en dur : un autre pack redonne un autre atlas). Partagé entre les arènes ; refusé au-delà de 4 096 de côté (Forward+ garantit 4 096), l'arène garde alors une feuille par entité. Lavapipe, scène de comparaison (700 ennemis, 8 familles, 256 marqueurs) : 693 → 21 draw calls ; mémoire de textures 162 → 53 Mo (les 25 feuilles pèsent 126 Mo, l'atlas 16,8 Mo) ; les 24 images sont identiques au pixel avant et après (0 pixel différent, deux fois). Scène de la revue (700 ennemis, 90 armes) : 960 → 284 draw calls, textures 156 → 52 Mo, temps de `_process` inchangé (5,8 ms médiane), image totale du lavapipe dans le bruit (rastérisation logicielle). Coût de construction : environ 100 ms une fois par processus (+ 15 à 45 ms sur la première arène). Gardé par `test_atlas_unites.gd` et `test_arene_2d_atlas.gd` (une texture pour les 26 entités, pixels de chaque image atteignable identiques à la feuille, marge transparente, refus au-delà de la taille permise, rapport à l'étalon de la construction).
+- **Reste** : les alliés invoqués (`visuels/allies_2d.gd`), l'accessoire du troupeau, la flamme du boss et les crânes gardent leur texture propre et coupent le regroupement là où ils s'intercalent parmi les ennemis. Le gain en GPU réel n'est pas mesuré : le lavapipe n'en donne qu'un ordre de grandeur.
 
 ### C5 : les marqueurs d'état coûtent 539 draw calls (amélioration, M) : fait
 
@@ -122,7 +124,7 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 - **P1** (C1, M) : décaler la première recharge des armes (décision d'équilibrage de Phil).
 - **P2** (C5, M) : regrouper les marqueurs d'état : **fait** (un seul `_draw` et un atlas, apparence identique au pixel, -510 draw calls).
 - **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté.
-- **P4** (C4, L) : atlas des familles d'ennemis. À mesurer sur un vrai GPU avant de s'engager (le lavapipe ne départage pas).
+- **P4** (C4, L) : atlas des familles d'ennemis : **fait** (-672 draw calls sur la scène de comparaison, -109 Mo de textures, identique au pixel). Alliés, crânes et accessoire restent à y verser.
 - **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel.
 
 Hors périmètre ou à ne pas toucher : `sim/boutique.gd`, `ui/boutique*` et `reseau/protocole.gd` (T12.12 les modifie), plafond de 200 effets (borne dure), `Engine.time_scale`. Aucun constat ne les concerne.
