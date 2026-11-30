@@ -119,7 +119,7 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 ## Propositions pour la suite
 
 - **P1** (C1, M) : décaler la première recharge des armes (décision d'équilibrage de Phil).
-- **P2** (C5, M) : regrouper les marqueurs d'état par texture, avec nouvelles captures.
+- **P2** (C5, M) : regrouper les marqueurs d'état : **fait** (un seul `_draw` et un atlas, apparence identique au pixel, -510 draw calls).
 - **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté.
 - **P4** (C4, L) : atlas des familles d'ennemis. À mesurer sur un vrai GPU avant de s'engager (le lavapipe ne départage pas).
 - **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel.
