@@ -2691,6 +2691,19 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 - **Coût du pas (S27)** : avec 90 armes et 1 000 ennemis à portée, un pas coûte 5,2 à 5,7 ms au 10e centile (budget du test 7 ms, cible du plan 5 ms) ; le coût vient des coups sur les ennemis touchés (statuts compris). Tout ajout d'une arme à zone large ou à statuts le rejoue : relever `test_cout_du_pas` avant et après.
 - **Dépend de :** T12.1 à T12.7b.
 
+### Task 12.9b : Dégâts en pourcentage des PV max (D24) — `sonnet`
+
+- **But :** la statistique `degats_pct_pv_max` (D24, spec §6.18) : chaque coup ajoute un pourcentage des PV max de la
+  cible, plafonné, bien plus bas contre le boss, par quatre améliorations ancestrales et souveraines. PR en brouillon
+  jusqu'à la décision de Phil sur les chiffres finaux (mesures sur les graines 1 à 10 puis 50).
+- **Fichiers :** `sim/stats_tour.gd`, `sim/inventaire.gd`, `sim/tir.gd`, `sim/tir_coups.gd`, `sim/donnees.gd`,
+  `sim/donnees_lot9.gd`, `data/partie.json`, `data/ameliorations.json`, `ui/description_offre.gd`,
+  `i18n/textes_boutique.csv`, `visuels/images_offres.gd`, `assets/icones/cases/`, `docs/equilibrage.md` ; tests
+  `test_degats_pct_pv_max.gd` (nouveau), `test_donnees.gd`, `test_ameliorations_tardives.gd` et les gardes du catalogue.
+- **Tests :** le coup ajoute `p × PV max` ; le cumul s'arrête au plafond (1 à 40 exemplaires) ; le boss ne prend que le
+  ratio ; sans la stat un coup ne change pas ; un ennemi tué par le bonus verse sa prime.
+- **Dépend de :** T12.9 (mesure), T12.12 (boutique à 8 offres) pour la mesure finale.
+
 ### Task 12.11 : Scénarios de difficulté — `sonnet`
 
 - [ ] **Objectif :** jauger la difficulté par des **scénarios à graine fixe** plutôt que par une médiane de graines

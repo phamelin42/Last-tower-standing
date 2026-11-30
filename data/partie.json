@@ -32,5 +32,10 @@
 	"limites": {"allies": 64, "zones": 32, "bombes": 32},
 	"armes": {"bonus_selon_stat_max": 4.0},
 	"niveaux": {"gain_degats": 0.30, "gain_cadence": 0.20, "cadence_max": 3.0},
-	"ameliorations": {"facteur_degats_max": 20.0, "croissance_pas_s": 30.0}
+	"ameliorations": {
+		"facteur_degats_max": 20.0,
+		"croissance_pas_s": 30.0,
+		"pct_pv_max_plafond": 0.03,
+		"pct_pv_max_boss_ratio": 0.01
+	}
 }

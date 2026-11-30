@@ -32,6 +32,13 @@ static func valider_partie_lot9(p: Dictionary, err: Array[String]) -> void:
 		var am: Dictionary = p["ameliorations"]
 		Donnees._nombre(am, Donnees._spec("facteur_degats_max", 1.0), f, "ameliorations", err)
 		Donnees._nombre(am, Donnees._pos("croissance_pas_s"), f, "ameliorations", err)
+		# D24 : plafond du bonus en part des PV max par coup, et part qui reste contre le boss.
+		Donnees._nombre(
+			am, Donnees._spec("pct_pv_max_plafond", 0.0, true, 1.0), f, "ameliorations", err
+		)
+		Donnees._nombre(
+			am, Donnees._spec("pct_pv_max_boss_ratio", 0.0, true, 1.0), f, "ameliorations", err
+		)
 
 
 ## Les champs non numériques des effets et statuts du lot 9.

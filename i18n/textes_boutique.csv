@@ -155,6 +155,7 @@ BOUTIQUE_EFFET_MANA_MAX_MULT,+%s de mana maximale
 BOUTIQUE_EFFET_MANA_RUPTURE_ETOURDIT,"quand la mana tombe à 0 sous un coup, étourdit %s s les ennemis à moins de %s"
 BOUTIQUE_EFFET_DEGATS_TANT_QUE_MANA,+%s de dégâts tant qu’il reste de la mana
 BOUTIQUE_EFFET_REDUCTION_TANT_QUE_MANA,−%s de dégâts reçus tant qu’il reste de la mana
+BOUTIQUE_EFFET_DEGATS_PCT_PV_MAX,"chaque coup retire en plus %s des PV max de la cible (bien moins contre le boss)"
 BOUTIQUE_EFFET_REVENU_CONTRE_PV,"+%s or toutes les %s s, contre −%s PV max (jamais sous 1 PV)"
 BOUTIQUE_EFFET_COPIE_PROCHAINE_OFFRE,"le prochain achat d’une offre de rareté %s au plus donne un second exemplaire gratuit (un niveau de plus pour une arme), une fois par exemplaire"
 BOUTIQUE_EFFET_AURA_MIXTE,aura de rayon %s : %s dégâts de chaos par seconde aux ennemis et %s PV par seconde rendus à la tour tant qu’un ennemi s’y trouve

@@ -85,6 +85,8 @@ var soin_periodique: Dictionary = {"tous_les": 0.0, "ratio": 0.0}
 var mana_max_mult: float = 1.0
 var mana_rupture_etourdit: Dictionary = {"rayon": 0.0, "duree": 0.0}
 var degats_tant_que_mana: float = 0.0
+## D24 : part des PV max de la cible ajoutée à chaque coup (somme des exemplaires, avant plafond).
+var degats_pct_pv_max: float = 0.0
 var reduction_tant_que_mana: float = 0.0
 ## `pv` : PV maximum perdus, `or` : or par période gagné ; les deux sommés sur les exemplaires.
 var revenu_contre_pv: Dictionary = {"pv": 0.0, "or": 0}

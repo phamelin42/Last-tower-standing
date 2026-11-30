@@ -246,6 +246,11 @@ const OFFRES: Dictionary = {
 	"citadelle_souveraine": ["axe2", "acier"],
 	"cendre_des_ages": ["ludicarts/torche", "acier"],
 	"flamme_souveraine": ["axeDouble", "acier"],
+	# Fin de partie (D24), dégâts en % des PV max : famille des dégâts globaux, icône à valider.
+	"fendoir_des_ages": ["axe2", "dore"],
+	"serre_des_ancetres": ["axeDouble", "dore"],
+	"faucheur_souverain": ["upg_axeDouble", "dore"],
+	"couperet_souverain": ["axe2", "acier"],
 }
 
 ## Offres dont l'icône n'est qu'un rapprochement faible, à faire valider par Phil.
@@ -285,6 +290,10 @@ const RAPPROCHEMENTS_FAIBLES: PackedStringArray = [
 	"citadelle_souveraine",
 	"cendre_des_ages",
 	"flamme_souveraine",
+	"fendoir_des_ages",
+	"serre_des_ancetres",
+	"faucheur_souverain",
+	"couperet_souverain",
 	"chausse_trape",
 	"trait_en_gerbe",
 	"orage_en_cage",

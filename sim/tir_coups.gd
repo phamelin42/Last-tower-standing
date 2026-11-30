@@ -38,6 +38,11 @@ static func frapper(ctx: Tir.Contexte, i: int, degats: float) -> float:
 			if not ctx.par_etat.has(bits):
 				ctx.par_etat[bits] = Tir.facteur_degats(ctx, bits)
 			degats *= float(ctx.par_etat[bits]) / ctx.sans_etat
+	if ctx.pct_pv_max > 0.0:
+		var part := (
+			ctx.pct_pv_max_boss if ennemis.armure[i] == Types.Armure.BOSS else ctx.pct_pv_max
+		)
+		degats += part * ennemis.pv_max[i]
 	var reels := ennemis.infliger(i, degats, ctx.type_degats)
 	if reels <= 0.0:
 		return 0.0

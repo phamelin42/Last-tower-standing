@@ -1702,5 +1702,65 @@
     "valeur": 75
    }
   ]
+ },
+ {
+  "id": "fendoir_des_ages",
+  "nom": "Fendoir des âges",
+  "description": "Chaque coup arrache une part de la vie de sa cible.",
+  "rarete": "ancestrale",
+  "prix": 3800,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.0025
+   }
+  ]
+ },
+ {
+  "id": "serre_des_ancetres",
+  "nom": "Serre des ancêtres",
+  "description": "Les coups mordent dans la vie de leur cible, même la plus robuste.",
+  "rarete": "ancestrale",
+  "prix": 4200,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.0025
+   }
+  ]
+ },
+ {
+  "id": "faucheur_souverain",
+  "nom": "Faucheur souverain",
+  "description": "Chaque coup entame la vie de sa cible bien plus profondément.",
+  "rarete": "souveraine",
+  "prix": 9000,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.006
+   }
+  ]
+ },
+ {
+  "id": "couperet_souverain",
+  "nom": "Couperet souverain",
+  "description": "Nul ennemi ne résiste longtemps à des coups qui rongent sa vie.",
+  "rarete": "souveraine",
+  "prix": 9600,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.006
+   }
+  ]
  }
 ]
