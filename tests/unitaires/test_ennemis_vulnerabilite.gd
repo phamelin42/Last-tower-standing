@@ -2,6 +2,11 @@ extends CasDeTest
 ## Vulnérabilité (M1) : ce que la joueuse obtient quand ses armes l'empilent sur un ennemi.
 
 const DT := 0.05
+## Rapport du pas à l'étalon (`MesurePas.etalon_ms`) : 5,5 à 6,5 dans les journaux de la CI du
+## 27/11/2026 (4 exécutions) ; le plafond en vaut environ trois fois le pire.
+const RAPPORT_MAX := 20.0
+## Plafond en millisecondes, très large : il ne sert que si l'étalon lui-même se déréglait.
+const PLAFOND_ABSOLU_MS := 20.0
 
 var e: Ennemis
 var d: Donnees
@@ -155,18 +160,28 @@ func test_la_vulnerabilite_survit_a_la_purge() -> void:
 	verifier_egal(e.vulnerabilite.size(), e.taille * 5)
 
 
-func test_le_pas_reste_sous_5_ms_avec_mille_ennemis_maudits_et_vulnerables() -> void:
+func test_mille_ennemis_maudits_et_vulnerables_reste_dans_son_budget_relatif() -> void:
 	for k: int in 1000:
 		var id := e.ajouter(0, Vector2(300.0 + k, 0), 1.0e6, 30.0, 4.0, 40.0, 1.0, 1, 0)
 		var i := e.indice_de(id)
 		e.vulnerabiliser(i, k % 5, 0.1, 5.0)
 		e.maudire_degats(i, 0.3, 5.0)
 		e.maudire_toucher(i, 0.2, 5.0)
+	var etalon := MesurePas.etalon_ms()
 	var durees := PackedInt32Array()
 	for _k: int in 60:
 		var debut := Time.get_ticks_usec()
 		e.avancer(DT, Vector2.ZERO, 60.0, 1.0, 1.0)
 		durees.append(Time.get_ticks_usec() - debut)
 	var rapide_ms := MesurePas.centile_bas_ms(durees)
-	print("PERF ennemis maudits : %.3f ms par pas (10e centile)" % rapide_ms)
-	verifier(rapide_ms < 5.0, "moins de 5 ms par pas (%f)" % rapide_ms)
+	var rapport := rapide_ms / etalon
+	print(
+		(
+			"PERF ennemis maudits : %.3f ms par pas (10e centile), étalon %.3f ms, rapport %.2f"
+			% [rapide_ms, etalon, rapport]
+		)
+	)
+	verifier(
+		rapport < RAPPORT_MAX, "rapport %.2f à l'étalon (plafond %.1f)" % [rapport, RAPPORT_MAX]
+	)
+	verifier(rapide_ms < PLAFOND_ABSOLU_MS, "alarme : %.3f ms par pas" % rapide_ms)

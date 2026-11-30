@@ -5,13 +5,20 @@ extends CasDeTest
 const TestUpnp := preload("res://tests/unitaires/test_upnp_hote.gd")
 const DELAI_MS := 6000
 const PORT_JEU := 7790
+## Graine des ports de test, additionnée au PID : deux processus qui lancent ce fichier en même
+## temps (agents, CI) ne tirent pas les mêmes ports (comme `test_annuaire_serveur`, PR #62).
+const GRAINE_PORT := 20291130
 
 var _donnees: Donnees
 var _sessions: Array[SessionReseau] = []
 var _terminees: Array[int] = []
+var _rng := RandomNumberGenerator.new()
+var _ports_rendus: Array[int] = []
 
 
 func avant_chaque() -> void:
+	_rng.seed = GRAINE_PORT + OS.get_process_id()
+	_ports_rendus = []
 	_donnees = Donnees.charger()
 	_sessions = []
 	_terminees = []
@@ -36,15 +43,18 @@ func _session(box: UpnpHote.Passerelle) -> SessionReseau:
 	return s
 
 
+## Un port UDP libre, différent à chaque appel : le port de jeu et celui de la découverte d'un même
+## salon ne doivent pas se confondre.
 func _port_libre() -> int:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
 	for i: int in 40:
-		var p := rng.randi_range(20000, 60000)
+		var p := _rng.randi_range(20000, 60000)
+		if _ports_rendus.has(p):
+			continue
 		var essai := PacketPeerUDP.new()
 		var ok := essai.bind(p, SessionReseau.ADRESSE_LOCALE) == OK
 		essai.close()
 		if ok:
+			_ports_rendus.append(p)
 			return p
 	return 0
 
