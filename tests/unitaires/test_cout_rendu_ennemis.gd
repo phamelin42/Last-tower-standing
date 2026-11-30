@@ -8,6 +8,7 @@ extends CasDeTest
 
 const ENNEMIS := 1000
 const RAPPORT_MARQUES_MAX := 3.5
+const RAPPORT_REACTIONS_MAX := 5.2
 
 
 ## Le coût d'un travail fixe de même nature que le rendu (boucle GDScript, vecteurs, sommes).
@@ -66,3 +67,25 @@ func test_un_ennemi_sans_statut_a_marqueur_ne_coute_presque_rien_aux_marques() -
 	)
 	verifier_egal(marques.nombre(), 0, "aucun marqueur posé")
 	marques.free()
+
+
+func test_un_ennemi_qui_ne_reagit_pas_ne_coute_presque_rien_aux_reactions() -> void:
+	var reactions := ReactionsCoups.new()
+	# Quelques ennemis touchés : le reste de la foule, lui, ne réagit à rien.
+	var ids := PackedInt32Array()
+	var positions := PackedVector2Array()
+	for i: int in ENNEMIS:
+		ids.append(i)
+		positions.append(Vector2(float(i), 0.0))
+	reactions.toucher(Vector2(10.0, 0.0), 0.0, ids, positions)
+	reactions.toucher(Vector2(500.0, 0.0), 0.0, ids, positions)
+	var somme := [0.0]
+	_juger(
+		func() -> void:
+			for i: int in ENNEMIS:
+				somme[0] += reactions.eclat(i) + reactions.recul(i).x,
+		RAPPORT_REACTIONS_MAX,
+		"réactions aux coups, foule qui ne réagit pas"
+	)
+	verifier(float(somme[0]) > 0.0, "les réactions ont été lues")
+	verifier_egal(reactions.nombre_suivis(), 2, "deux ennemis seulement réagissent")

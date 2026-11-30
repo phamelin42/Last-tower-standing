@@ -93,17 +93,21 @@ func avancer(delta: float) -> void:
 
 ## Facteur de couleur de l'ennemi `id` : 1 au repos, `FACTEUR_FLASH` pendant le flash.
 func eclat(id: int) -> float:
-	var etat: Dictionary = _suivis.get(id, {})
-	if etat.is_empty() or float(etat["age"]) >= DUREE_FLASH - 0.000001:
+	# `has` plutôt que `get(id, {})` : ce dictionnaire vide était construit pour chaque ennemi
+	# affiché, à chaque image, alors que presque aucun ne réagit.
+	if not _suivis.has(id):
+		return 1.0
+	var etat: Dictionary = _suivis[id]
+	if float(etat["age"]) >= DUREE_FLASH - 0.000001:
 		return 1.0
 	return FACTEUR_FLASH
 
 
 ## Décalage d'affichage de l'ennemi `id`, en pixels : 0 au repos.
 func recul(id: int) -> Vector2:
-	var etat: Dictionary = _suivis.get(id, {})
-	if etat.is_empty():
+	if not _suivis.has(id):
 		return Vector2.ZERO
+	var etat: Dictionary = _suivis[id]
 	var age: float = etat["age"]
 	var force: float = 0.0
 	if age < DUREE_RECUL_ALLER:
