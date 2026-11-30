@@ -1,21 +1,22 @@
 extends CasDeTest
 ## Scénarios de difficulté (T12.11). En mode rapport (`ScenariosDifficulte.GARDE` à `false`), seule
-## la validité des tirages est exigée ; l'issue attendue est imprimée. En mode garde, elle l'est aussi.
+## la validité des tirages est exigée ; l'issue attendue est imprimée. En mode
+## garde, elle l'est aussi.
 
 const MANCHE_COURTE := 4
 
 
-func _boss(d: Donnees, manche: int, victoire: bool = false) -> Dictionary:
+func _boss(manche: int, victoire: bool = false) -> Dictionary:
 	return {"manche": manche, "victoire": victoire}
 
 
 func test_l_issue_distingue_victoire_boss_atteint_et_defaite() -> void:
 	var d := AidesPartie.donnees()
 	var boss := int(d.partie["manche_boss"])
-	verifier_egal(ScenariosDifficulte.issue(d, _boss(d, boss, true)), ScenariosDifficulte.VICTOIRE)
-	verifier_egal(ScenariosDifficulte.issue(d, _boss(d, boss)), ScenariosDifficulte.BOSS_ATTEINT)
+	verifier_egal(ScenariosDifficulte.issue(d, _boss(boss, true)), ScenariosDifficulte.VICTOIRE)
+	verifier_egal(ScenariosDifficulte.issue(d, _boss(boss)), ScenariosDifficulte.BOSS_ATTEINT)
 	verifier_egal(
-		ScenariosDifficulte.issue(d, _boss(d, boss - 1)), ScenariosDifficulte.PERDU_AVANT_BOSS
+		ScenariosDifficulte.issue(d, _boss(boss - 1)), ScenariosDifficulte.PERDU_AVANT_BOSS
 	)
 
 

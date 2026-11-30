@@ -7,7 +7,8 @@ extends RefCounted
 ## l'équilibrage.
 ##
 ## « Bonne » est défini par les données, sans dépendre d'un robot :
-## - une bonne arme est dans le tiers du catalogue au meilleur rendement (`Equilibrage.rendement`) ;
+## - une bonne arme est dans la meilleure moitié de sa rareté au rendement
+## (`Equilibrage.rendement`) ;
 ## - une bonne amélioration n'est pas du revenu et a une rareté de `RARETES_BONNES`.
 
 const CHANCEUX := "chanceux"
@@ -34,18 +35,27 @@ const SEUILS := {
 }
 
 
-## Ids du tiers du catalogue d'armes au meilleur rendement (égalités départagées par l'id).
+## Ids de la meilleure moitié de chaque rareté d'armes au rendement (égalités départagées par l'id).
+## Par rareté, parce que le rendement croît avec la rareté : un classement global ne retiendrait que
+## des armes à 10 000 or que personne n'achète avant la fin de la partie.
 static func bonnes_armes(d: Donnees) -> Dictionary:
-	var ids: Array = d.armes.keys()
-	ids.sort_custom(
-		func(a: String, b: String) -> bool:
-			var ra := Equilibrage.rendement(d.armes[a])
-			var rb := Equilibrage.rendement(d.armes[b])
-			return a < b if is_equal_approx(ra, rb) else ra > rb
-	)
+	var par_rarete := {}
+	for id: String in d.armes:
+		var rarete := int((d.armes[id] as Dictionary)["rarete"])
+		var ids: Array = par_rarete.get(rarete, [])
+		ids.append(id)
+		par_rarete[rarete] = ids
 	var out := {}
-	for i: int in ids.size() / 3:
-		out[ids[i]] = true
+	for rarete: int in par_rarete:
+		var ids: Array = par_rarete[rarete]
+		ids.sort_custom(
+			func(a: String, b: String) -> bool:
+				var ra := Equilibrage.rendement(d.armes[a])
+				var rb := Equilibrage.rendement(d.armes[b])
+				return a < b if is_equal_approx(ra, rb) else ra > rb
+		)
+		for i: int in ids.size() / 2:
+			out[ids[i]] = true
 	return out
 
 

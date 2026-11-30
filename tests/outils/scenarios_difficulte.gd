@@ -7,14 +7,15 @@ extends RefCounted
 ## un tirage chanceux gagne, un tirage moyen atteint le boss, un tirage pauvre perd avant lui.
 ##
 ## Deux modes (`GARDE`) :
-## - rapport (`false`) : le test rejoue les scénarios, vérifie que chaque tirage est bien de la classe
+## - rapport (`false`) : le test rejoue les scénarios, vérifie que chaque tirage est
+## bien de la classe
 ##   annoncée (sinon le scénario est invalide) et imprime l'écart entre l'issue attendue et
 ##   l'issue réelle, sans échouer sur l'issue ;
 ## - garde (`true`) : l'issue attendue est aussi vérifiée. À activer quand T12.9 a réglé les leviers
 ##   de puissance : tant que le boss est invincible, le scénario « chanceux gagne » est une cible.
 
 const GARDE := false
-## Vrai tant que les graines attendent la boutique à 8 offres (T12.12) : `TOUS` peut alors être vide.
+## Vrai tant que les graines attendent la boutique à 8 offres (T12.12) : `TOUS` peut être vide.
 ## Le passer à `false` en remplissant `TOUS`.
 const ATTEND_BOUTIQUE := true
 
@@ -47,7 +48,7 @@ static func issue(d: Donnees, resultat: Dictionary) -> String:
 
 
 ## Joue le scénario. Rend `{scenario, resultat, qualite, issue, tirage_conforme, issue_conforme}` ;
-## `manche_arret` > 0 arrête la partie à cette manche (essais rapides, issue alors non significative).
+## `manche_arret` > 0 arrête la partie à cette manche (essais rapides : issue non significative).
 static func jouer(d: Donnees, scenario: Dictionary, manche_arret: int = 0) -> Dictionary:
 	var r := SimulationEquilibrage.jouer(
 		d, int(scenario["graine"]), str(scenario["strategie"]), manche_arret
@@ -70,19 +71,22 @@ static func ligne(jeu: Dictionary) -> String:
 	var q: Dictionary = jeu["qualite"]
 	var r: Dictionary = jeu["resultat"]
 	return (
-		"graine %3d %-11s | %-7s | armes bonnes %d/%d, améliorations bonnes %d/%d, revenus %2d | or %6.0f dépensés / %6.0f gagnés | manche %2d → %s"
-		% [
-			int(s["graine"]),
-			str(s["strategie"]),
-			str(q["classe"]),
-			int(q["bonnes_armes"]),
-			int(q["armes_portees"]),
-			int(q["bonnes_ameliorations"]),
-			int(q["ameliorations_portees"]),
-			int(q["revenus"]),
-			float(q["or_depense"]),
-			float(q["or_gagne"]),
-			int(r["manche"]),
-			str(jeu["issue"]),
-		]
+		"graine %3d %-11s | %-7s | armes bonnes %d/%d, améliorations bonnes %d/%d, revenus %2d"
+		+ (
+			" | or %6.0f dépensés / %6.0f gagnés | manche %2d → %s"
+			% [
+				int(s["graine"]),
+				str(s["strategie"]),
+				str(q["classe"]),
+				int(q["bonnes_armes"]),
+				int(q["armes_portees"]),
+				int(q["bonnes_ameliorations"]),
+				int(q["ameliorations_portees"]),
+				int(q["revenus"]),
+				float(q["or_depense"]),
+				float(q["or_gagne"]),
+				int(r["manche"]),
+				str(jeu["issue"]),
+			]
+		)
 	)
