@@ -158,10 +158,34 @@ func _reinitialiser() -> void:
 	_attente_connexion = 0.0
 
 
+## « Retour au salon » : la connexion reste ouverte, l'état de la partie finie est oublié et le
+## bonjour repart, pour entrer dans le salon que le serveur a rouvert (même salon, mêmes réglages).
+func retourner_au_salon() -> void:
+	if not _connecte or _perdu:
+		return
+	salon = null
+	_en_partie = false
+	_termine = false
+	_cible = id_local()
+	_cible_demandee = -1
+	_regarde = -1
+	_regarde_demande = -1
+	_dernier_tick_regarde = -1
+	_densites = {}
+	_dernier_tick = -1
+	_dernier_bilan = {}
+	_silence = 0.0
+	_dire_bonjour()
+
+
 func _a_la_connexion() -> void:
 	_connecte = true
 	_silence = 0.0
 	_cible = id_local()
+	_dire_bonjour()
+
+
+func _dire_bonjour() -> void:
 	var bonjour := Protocole.encoder_bonjour(_nom, donnees.empreinte, _jeton)
 	bonjour[1] = version_annoncee
 	_envoyer("rpc_bonjour", bonjour)

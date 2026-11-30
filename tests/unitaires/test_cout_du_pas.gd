@@ -59,30 +59,10 @@ func _mesurer(a: Arene, pas: int) -> float:
 	return MesurePas.centile_bas_ms(blocs, 4)
 
 
-## Le coût d'un travail fixe, de même nature que la simulation (boucle GDScript sur des vecteurs,
-## comparaisons et sommes), au 10e centile de 60 blocs : l'unité dans laquelle on juge le pas.
-func _etalon_ms() -> float:
-	var positions := PackedVector2Array()
-	for i: int in 1000:
-		positions.append(Vector2(fmod(float(i) * 0.37, 211.0), fmod(float(i) * 0.91, 197.0)))
-	var blocs := PackedInt32Array()
-	var somme := 0.0
-	for _b: int in 60:
-		var debut := Time.get_ticks_usec()
-		for _p: int in 4:
-			for i: int in 1000:
-				var d2 := positions[i].distance_squared_to(Vector2.ZERO)
-				if d2 < 20000.0:
-					somme += d2 * 0.5
-		blocs.append(Time.get_ticks_usec() - debut)
-	verifier(somme > 0.0, "l'étalon a travaillé")
-	return MesurePas.centile_bas_ms(blocs, 1)
-
-
 ## Mesure puis juge un scénario : le pas, divisé par l'étalon de la même exécution, reste sous
 ## `rapport_max` ; le plafond absolu n'est qu'une alarme large.
 func _juger(a: Arene, rapport_max: float, titre: String) -> void:
-	var etalon := _etalon_ms()
+	var etalon := MesurePas.etalon_ms()
 	var ms := _mesurer(a, 200)
 	var rapport := ms / etalon
 	print(

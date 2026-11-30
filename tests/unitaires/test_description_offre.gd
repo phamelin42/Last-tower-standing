@@ -869,3 +869,30 @@ func test_les_stats_de_mana_de_revenu_de_boutique_et_d_aura_se_lisent_en_clair()
 		)
 		for attendu: String in c[1]:
 			verifier(ligne.contains(attendu), "« %s » absent de « %s »" % [attendu, ligne])
+
+
+## Un soin à la mort ne se déclenche que sur un ennemi tué par un coup : la ligne de chaque
+## offre qui en porte un le dit (suivi S8, la mort par poison ou brûlure ne soigne pas).
+func test_tout_soin_a_la_mort_precise_qu_il_exclut_poison_et_brulure() -> void:
+	var vus := 0
+	for offre: Dictionary in _offres():
+		var entree: Dictionary = offre["entree"]
+		var statuts: Array = entree.get("statuts", [])
+		var a_un_soin_a_la_mort := false
+		for brut: Variant in statuts:
+			var statut: Dictionary = brut
+			if statut["kind"] == "vol_de_vie" and bool(statut.get("a_la_mort", false)):
+				a_un_soin_a_la_mort = true
+		for brut: Variant in entree.get("effets", []):
+			var effet: Dictionary = brut
+			if effet.get("stat", "") == "vol_de_vie_mort":
+				a_un_soin_a_la_mort = true
+		if not a_un_soin_a_la_mort:
+			continue
+		vus += 1
+		var ligne := DescriptionOffre.ligne_effet(entree, int(offre["genre"]), _donnees)
+		verifier(
+			ligne.contains("hors poison et brûlure"),
+			"%s : « %s » ne dit pas que poison et brûlure ne soignent pas" % [offre["id"], ligne]
+		)
+	verifier(vus >= 2, "contrôle : une arme et une amélioration à soin à la mort sont vues")
