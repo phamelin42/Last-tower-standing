@@ -455,6 +455,20 @@ func test_aucun_libelle_ne_se_coupe_avec_les_plus_longs_noms_reels_a_75_et_125_p
 					verifier(
 						largeur <= libelle.size.x + 1.0, "« %s » coupé %s" % [libelle.text, ou]
 					)
+				elif libelle.name.begins_with("Nom"):
+					# Huit cartes sur deux lignes (T12.12) : un nom prend deux lignes au plus ;
+					# au-delà il finit par des points de suspension, et l'infobulle de la carte le
+					# donne entier.
+					var carte := jeu.boutique.find_child(
+						"Carte" + libelle.name.trim_prefix("Nom"), true, false
+					)
+					var entier := libelle.get_visible_line_count() == libelle.get_line_count()
+					var tronque := (
+						libelle.max_lines_visible == 2
+						and libelle.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS
+						and (carte as Control).tooltip_text.contains(libelle.text)
+					)
+					verifier(entier or tronque, "« %s » : nom perdu %s" % [libelle.text, ou])
 				else:
 					verifier_egal(
 						libelle.get_visible_line_count(),

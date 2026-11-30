@@ -14,12 +14,21 @@ signal repli_change(replie: bool)
 ## Actions d'entrée : `project.godot` (T2.7) les déclare, liées à 1 à 4 et R. Les lire comme
 ## actions plutôt que comme touches laisse la lectrice les reconfigurer.
 const ACTIONS_OFFRES: Array[String] = [
-	"boutique_offre_1", "boutique_offre_2", "boutique_offre_3", "boutique_offre_4"
+	"boutique_offre_1",
+	"boutique_offre_2",
+	"boutique_offre_3",
+	"boutique_offre_4",
+	"boutique_offre_5",
+	"boutique_offre_6",
+	"boutique_offre_7",
+	"boutique_offre_8",
 ]
 const ACTION_RELANCER := "boutique_relancer"
 const ACTION_TOUT_ACHETER := "boutique_tout_acheter"
 const ACTION_REPLIER := "boutique_replier"
-const NB_OFFRES := 4
+## Deux lignes de quatre cartes (T12.12) : les armes en haut, les améliorations en dessous.
+const NB_OFFRES := 8
+const PAR_LIGNE := 4
 const HAUTEUR_CONTROLE := 48.0
 const LARGEUR_CARTE := 180.0
 const LARGEUR_TEXTE := 130.0
@@ -55,9 +64,16 @@ const HAUTEUR_LIGNE_SERREE := 23.0
 const HAUTEUR_MARGES_BOUTON := 36.0
 ## Interligne du bouton de relance (négatif : resserre les deux lignes dans la plaque du pack).
 const INTERLIGNE_RELANCE := -6
+## Interligne du nom d'une carte (deux lignes au plus) : huit cartes tiennent sous 45 % (D13).
+const INTERLIGNE_NOM := -2
+## Marges verticales de la carte et du bandeau, au plus juste pour la même raison.
+const MARGE_VERTICALE_CARTE := 1.0
+const MARGE_HORIZONTALE_CARTE := 5.0
 const MARGE := 4
 const MARGE_COTE := ThemeJeu.MARGE_PANNEAU
 const OPACITE_VENDUE := 0.45
+## Le prix d'une offre que l'or ne paie pas (le texte dit aussi ce qui manque).
+const COULEUR_OR_MANQUANT := Color(0.95, 0.5, 0.42)
 const SEPARATEUR_NOTES := " · "
 
 const CLES_RESULTAT: Dictionary = {
@@ -83,7 +99,7 @@ var _raretes: Array[Label] = []
 var _noms: Array[Label] = []
 var _images: Array[TextureRect] = []
 var _prix: Array[Label] = []
-var _notes: Array[Label] = []
+var _touches: Array[Label] = []
 var _achats: Array[Button] = []
 var _relance: Button
 var _tout_acheter: Button
@@ -132,11 +148,18 @@ func _construire_bandeau() -> void:
 	add_child(_bandeau)
 	var rangee := HBoxContainer.new()
 	_bandeau.add_child(rangee)
-	var cartes := HBoxContainer.new()
-	cartes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rangee.add_child(cartes)
-	for i: int in NB_OFFRES:
-		cartes.add_child(_construire_carte(i))
+	var lignes := VBoxContainer.new()
+	lignes.name = "Lignes"
+	lignes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lignes.add_theme_constant_override("separation", 0)
+	rangee.add_child(lignes)
+	for ligne: int in NB_OFFRES / PAR_LIGNE:
+		var cartes := HBoxContainer.new()
+		cartes.name = "Ligne%d" % ligne
+		cartes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lignes.add_child(cartes)
+		for i: int in PAR_LIGNE:
+			cartes.add_child(_construire_carte(ligne * PAR_LIGNE + i))
 	var actions := VBoxContainer.new()
 	actions.name = "Actions"
 	# Sans interligne : « Tout acheter » s'ajoute à la relance sans faire dépasser les cartes (D13).
@@ -328,7 +351,7 @@ static func taille_image(fenetre: Vector2) -> float:
 	var t := remap(fenetre.y, HAUTEUR_IMAGE_MIN, HAUTEUR_IMAGE_MAX, IMAGE_MIN, IMAGE_MAX)
 	t = clampf(t, IMAGE_MIN, IMAGE_MAX)
 	if fenetre.x > 0.0:
-		var carte := (fenetre.x - LARGEUR_ACTIONS - 2.0 * MARGE) / float(NB_OFFRES)
+		var carte := (fenetre.x - LARGEUR_ACTIONS - 2.0 * MARGE) / float(PAR_LIGNE)
 		t = minf(t, carte - MARGES_CARTE - LARGEUR_ENTETE_TEXTE)
 	return clampf(floorf(t), IMAGE_MIN, IMAGE_MAX)
 
@@ -414,6 +437,14 @@ func _construire_carte(i: int) -> PanelContainer:
 	carte.theme_type_variation = "Carte"
 	carte.custom_minimum_size = Vector2(LARGEUR_CARTE, 0.0)
 	carte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var fond := ThemeJeu.creer().get_stylebox("panel", "Carte") as StyleBoxTexture
+	if fond != null:
+		fond = fond.duplicate() as StyleBoxTexture
+		fond.content_margin_top = MARGE_VERTICALE_CARTE
+		fond.content_margin_bottom = MARGE_VERTICALE_CARTE
+		fond.content_margin_left = MARGE_HORIZONTALE_CARTE
+		fond.content_margin_right = MARGE_HORIZONTALE_CARTE
+		carte.add_theme_stylebox_override("panel", fond)
 	var colonne := VBoxContainer.new()
 	# Sans interligne entre les rangées : le bandeau a 45 % de la hauteur au plus.
 	colonne.add_theme_constant_override("separation", 0)
@@ -421,13 +452,12 @@ func _construire_carte(i: int) -> PanelContainer:
 	var rarete := _etiquette("Rarete%d" % i)
 	var nom := _etiquette("Nom%d" % i)
 	var prix := _etiquette("Prix%d" % i)
-	var note := _etiquette("Note%d" % i)
-	for libelle: Label in [rarete, nom, prix, note]:
+	for libelle: Label in [rarete, nom, prix]:
 		libelle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		libelle.custom_minimum_size = Vector2(LARGEUR_TEXTE, 0.0)
 	# Les détails de la carte sont au rôle « petit » : Metamorphous est plus large que l'ancienne
 	# police et le bandeau doit rester bas (D13).
-	for libelle: Label in [rarete, prix, note]:
+	for libelle: Label in [rarete, prix]:
 		libelle.theme_type_variation = "Petit"
 	# Rangées : rareté et prix ; nom (à la ligne s'il est très long) ; type de dégâts et notes ;
 	# effet (toujours entier) puis ambiance (atténuée).
@@ -443,9 +473,8 @@ func _construire_carte(i: int) -> PanelContainer:
 	entete.add_child(textes)
 	# Rareté et prix côte à côte quand la carte est assez large ; sinon le prix passe dessous plutôt
 	# que d'écraser la rareté (à 125 % de taille d'interface, les deux ne tiennent plus ensemble).
-	var haut := HFlowContainer.new()
-	haut.add_theme_constant_override("h_separation", 12)
-	haut.add_theme_constant_override("v_separation", 0)
+	var haut := HBoxContainer.new()
+	haut.add_theme_constant_override("separation", 6)
 	colonne.add_child(haut)
 	colonne.move_child(haut, 0)
 	# En tête de carte : le ruban de la catégorie (icône et mot), posé par `_afficher_carte`.
@@ -478,43 +507,65 @@ func _construire_carte(i: int) -> PanelContainer:
 	# Jamais à la ligne ni rognée : un mot de rareté coupé en deux (« Peu » / « commune ») serait
 	# masqué par la hauteur d'une seule ligne.
 	rarete.autowrap_mode = TextServer.AUTOWRAP_OFF
+	rarete.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prix.add_theme_color_override("font_color", ThemeJeu.LAITON_CLAIR)
 	haut.add_child(rarete)
-	# La colonne de texte n'a plus que la largeur laissée par l'image : le nom passe à la ligne.
+	# La touche de l'offre, à droite de la rareté : l'achat se fait d'un clic sur toute la carte.
+	var touche := _etiquette("Touche%d" % i)
+	touche.theme_type_variation = "Petit"
+	touche.add_theme_color_override("font_color", ThemeJeu.PARCHEMIN_ATTENU)
+	haut.add_child(touche)
+	_touches.append(touche)
+	# La colonne de texte n'a plus que la largeur laissée par l'image : le nom passe à la ligne,
+	# sur deux lignes au plus (le nom entier est dans l'infobulle).
 	nom.custom_minimum_size = Vector2(LARGEUR_MOT_NOM, _hauteur_ligne())
 	nom.add_theme_color_override("font_color", ThemeJeu.LAITON_CLAIR)
-	# Un nom long passe sur trois lignes : l'interligne du thème (3 px) coûterait 6 px au bandeau.
-	nom.add_theme_constant_override("line_spacing", 0)
+	nom.add_theme_constant_override("line_spacing", INTERLIGNE_NOM)
+	nom.max_lines_visible = 2
+	nom.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	textes.add_child(nom)
-	# Le prix se range sous le nom, dans la colonne à droite de l'image : la rangée de la rareté
-	# ne le fait plus passer à la ligne, et la note « Or insuffisant » trouve sa place sous
-	# l'en-tête sans rendre le bandeau plus haut que 45 % de la fenêtre.
+	# Le prix se range sous le nom ; sa ligne dit aussi l'état de l'offre (vendue, or manquant).
 	textes.add_child(prix)
-	# La note (vendu, déjà équipée, or insuffisant…) n'occupe de place que lorsqu'elle a un texte. Elle
-	# prend la largeur de la carte, sous l'en-tête : dans la colonne à droite de l'image, « Or
-	# insuffisant » se rognait (« Or insuffi… ») à 125 %, et à la ligne il coûtait deux lignes.
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	# Une ligne reste réservée même sans texte : sinon la note qui apparaît (« Or insuffisant »
-	# après un achat) ajoute une ligne à la carte et fait sauter les boutons.
-	note.custom_minimum_size = Vector2(0.0, HAUTEUR_LIGNE_SERREE)
-	note.add_theme_color_override("font_color", ThemeJeu.PARCHEMIN_ATTENU)
-	colonne.add_child(note)
-	# Carte compacte (D13) : l'effet entier et l'ambiance se lisent dans l'infobulle de la carte.
+	# Carte compacte (D13, T12.12) : huit cartes sur deux lignes. La carte entière est le bouton
+	# d'achat, posé par-dessus ; l'effet entier et l'ambiance se lisent dans l'infobulle.
 	var achat := _bouton(Callable(self, "acheter_offre").bind(i))
-	achat.text = _libelle_achat(i)
-	achat.theme_type_variation = ThemeJeu.TYPE_ACHAT
-	colonne.add_child(achat)
+	achat.name = "Achat%d" % i
+	achat.flat = true
+	achat.focus_mode = Control.FOCUS_ALL
+	achat.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	achat.custom_minimum_size = Vector2.ZERO
+	for etat: String in ["normal", "disabled"]:
+		achat.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	achat.add_theme_stylebox_override("hover", _voile(0.10))
+	achat.add_theme_stylebox_override("pressed", _voile(0.20))
+	achat.add_theme_stylebox_override("focus", _filet_focus())
+	carte.add_child(achat)
 	_cartes.append(carte)
 	_raretes.append(rarete)
 	_noms.append(nom)
 	_images.append(image)
 	# Les infobulles ne s'ouvrent que sur un contrôle qui reçoit la souris : un `Label` l'ignore
-	# par défaut. La carte entière porte celle de l'offre.
+	# par défaut. La carte entière porte celle de l'offre (le bouton posé dessus la reprend).
 	carte.mouse_filter = Control.MOUSE_FILTER_STOP
 	_prix.append(prix)
-	_notes.append(note)
 	_achats.append(achat)
 	return carte
+
+
+## Voile clair du survol et de l'appui sur une carte.
+static func _voile(opacite: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(1.0, 1.0, 1.0, opacite)
+	return style
+
+
+## Filet de focus d'une carte (clavier et manette) : le laiton clair du thème, sans fond.
+static func _filet_focus() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	style.border_color = ThemeJeu.LAITON_CLAIR
+	style.set_border_width_all(3)
+	return style
 
 
 ## Hauteur d'une ligne de texte de 16 px : les zones de texte réservent leurs lignes d'avance, la
@@ -526,6 +577,8 @@ static func _hauteur_ligne() -> float:
 func _style_bandeau() -> StyleBoxFlat:
 	var boite := ThemeJeu.boite_barre()
 	boite.set_content_margin_all(MARGE)
+	boite.content_margin_top = MARGE_VERTICALE_CARTE * 2.0
+	boite.content_margin_bottom = MARGE_VERTICALE_CARTE * 2.0
 	boite.set_corner_radius_all(0)
 	boite.border_width_bottom = 0
 	boite.border_width_left = 0
@@ -578,18 +631,19 @@ func _choisir_noir(id: String) -> void:
 
 
 func _afficher_carte(i: int, offre: Dictionary, vue: VueArene) -> void:
-	_achats[i].text = _libelle_achat(i)
 	_achats[i].disabled = offre.is_empty() or bool(offre["vendu"])
 	_cartes[i].modulate.a = 1.0
+	var touche := AchatsGroupes.touche_de(ACTIONS_OFFRES[i])
+	_touches[i].text = tr("BOUTIQUE_TOUCHE_OFFRE") % touche if touche != "" else ""
+	_prix[i].add_theme_color_override("font_color", ThemeJeu.LAITON_CLAIR)
 	if offre.is_empty():
 		_poser_ruban(i, -1)
 		_poser_reperes(i, {}, -1)
 		for libelle: Label in [_raretes[i], _noms[i], _prix[i]]:
 			libelle.text = ""
 		_images[i].texture = null
-		_notes[i].text = ""
-		_notes[i].visible = true
 		_cartes[i].tooltip_text = ""
+		_achats[i].tooltip_text = ""
 		return
 	var genre: int = offre["genre"]
 	var rarete: int = offre["rarete"]
@@ -604,20 +658,20 @@ func _afficher_carte(i: int, offre: Dictionary, vue: VueArene) -> void:
 	)
 	_raretes[i].add_theme_color_override("font_color", Apparence.couleur_rarete(rarete))
 	_noms[i].text = str(entree.get("nom", offre["id"]))
-	_cartes[i].tooltip_text = _infobulle(entree, genre)
+	var infobulle := _infobulle(entree, genre)
+	# La ligne du prix dit l'état de l'offre : vendue, ou l'or qui manque (jamais la couleur seule).
 	_prix[i].text = tr("BOUTIQUE_PRIX") % Nombres.groupe(prix)
-	var notes: Array[String] = []
-	_achats[i].theme_type_variation = (
-		ThemeJeu.TYPE_ACHAT_INSUFFISANT if not vendu and vue.argent < prix else ThemeJeu.TYPE_ACHAT
-	)
 	if vendu:
-		notes.append(tr("BOUTIQUE_VENDU"))
+		_prix[i].text = tr("BOUTIQUE_VENDU")
 		_cartes[i].modulate.a = OPACITE_VENDUE
 	else:
 		if vue.argent < prix:
-			notes.append(tr("BOUTIQUE_OR_INSUFFISANT"))
+			var manque := Nombres.groupe(prix - vue.argent)
+			_prix[i].text = tr("BOUTIQUE_PRIX_MANQUE") % Nombres.groupe(prix)
+			_prix[i].add_theme_color_override("font_color", COULEUR_OR_MANQUANT)
+			infobulle = tr("BOUTIQUE_OR_MANQUANT") % manque + "\n" + infobulle
 		if genre == Types.Genre.ARME and vue.armes.size() >= Inventaire.ARMES_MAX:
-			notes.append(tr("BOUTIQUE_ARMES_AU_MAXIMUM"))
+			infobulle = tr("BOUTIQUE_ARMES_AU_MAXIMUM") + "\n" + infobulle
 		# Une arme déjà portée n'est pas un doublon : l'achat la monte d'un niveau (D23).
 		var niveau := _niveau_dans(vue, str(offre["id"])) if genre == Types.Genre.ARME else 0
 		if niveau > 0:
@@ -625,16 +679,13 @@ func _afficher_carte(i: int, offre: Dictionary, vue: VueArene) -> void:
 				_degats_au_niveau(str(offre["id"]), niveau + 1)
 				- _degats_au_niveau(str(offre["id"]), niveau)
 			)
-			# Court, pour tenir sur la ligne de note ; les « dégâts » sont dans l'infobulle.
-			notes.push_front(
+			infobulle = (
 				tr("BOUTIQUE_NIVEAU_SUIVANT") % [niveau, niveau + 1, Nombres.groupe(roundi(gain))]
+				+ "\n"
+				+ infobulle
 			)
-			_cartes[i].tooltip_text += (
-				"\n" + tr("BOUTIQUE_NIVEAU_GAIN") % Nombres.groupe(roundi(gain))
-			)
-	_notes[i].text = SEPARATEUR_NOTES.join(notes)
-	_notes[i].tooltip_text = _notes[i].text
-	_notes[i].visible = true
+	_cartes[i].tooltip_text = infobulle
+	_achats[i].tooltip_text = infobulle
 
 
 ## Ruban de la catégorie en tête de la carte `i` ; refait seulement quand la catégorie change,
@@ -661,11 +712,6 @@ func _poser_reperes(i: int, entree: Dictionary, genre: int) -> void:
 
 ## « Relancer » sur une ligne, le prix sur la suivante : le retour à la ligne est voulu, pour que
 ## le prix ne se coupe jamais au milieu (« 50 » / « or »).
-func _libelle_achat(i: int) -> String:
-	var touche := AchatsGroupes.touche_de(ACTIONS_OFFRES[i])
-	return tr("BOUTIQUE_ACHETER_TOUCHE") % touche if touche != "" else tr("BOUTIQUE_ACHETER")
-
-
 ## « Tout acheter » : actif quand au moins une offre se paie. Le bouton ne tient que sur une ligne
 ## (une seconde ferait grandir le bandeau, D13) : la touche liée se lit dans l'infobulle.
 func _afficher_tout_acheter(vue: VueArene) -> void:
