@@ -24,10 +24,12 @@ class Ecoute:
 	var arenes: Array[VueArene] = []
 	var globales: Array[VueGlobale] = []
 	var perte: String = ""
+	var demarrages: int = 0
 
 	func _init(s: SessionReseau) -> void:
 		session = s
 		s.connexion_perdue.connect(func(motif: String) -> void: perte = motif)
+		s.partie_demarree.connect(func() -> void: demarrages += 1)
 		s.client.vue_arene_recue.connect(func(v: VueArene) -> void: arenes.append(v))
 		s.client.vue_globale_recue.connect(func(v: VueGlobale) -> void: globales.append(v))
 
@@ -86,7 +88,7 @@ func _jusqua(condition: Callable) -> bool:
 
 ## Serveur dédié sous la racine par défaut, comme `Principal` le pose : c'est le cas du vrai
 ## `--serveur`, où le chemin du `Canal` ne doit pas dépendre de l'emplacement du serveur.
-func _serveur() -> void:
+func _serveur(quitter_a_la_fin: bool = true) -> void:
 	_dedie = (load("res://scenes/serveur.tscn") as PackedScene).instantiate() as ServeurDedie
 	_dedie.sortie = func(code: int) -> void:
 		_codes.append(code)
@@ -97,7 +99,7 @@ func _serveur() -> void:
 		"graine": GRAINE,
 		"vitesse": Salon.VITESSES[2],
 		"acceleration": ACCELERATION,
-		"quitter_a_la_fin": true,
+		"quitter_a_la_fin": quitter_a_la_fin,
 	}
 	verifier_egal(_dedie.lancer(args, _donnees), ServeurDedie.CODE_OK, "le serveur s'ouvre")
 
@@ -113,8 +115,8 @@ func _client(nom: String) -> Ecoute:
 
 
 ## Deux joueurs dans le salon, tous prêts, ×4 réglé par l'hôte, partie lancée.
-func _lancer_a_deux() -> Array[Ecoute]:
-	_serveur()
+func _lancer_a_deux(quitter_a_la_fin: bool = true) -> Array[Ecoute]:
+	_serveur(quitter_a_la_fin)
 	var a := _client("Aya")
 	var ok := await _jusqua(func() -> bool: return a.session.client.id_local() > 0)
 	var b := _client("Bo")
@@ -138,6 +140,11 @@ func _a_recu_la_fin(e: Ecoute) -> bool:
 func _salon_a_deux(e: Ecoute) -> bool:
 	var salon := e.session.client.salon
 	return salon != null and salon.joueurs.size() == 2
+
+
+func _salon_ouvert(e: Ecoute) -> bool:
+	var salon := e.session.client.salon
+	return salon != null and not salon.lancee
 
 
 func _offre_abordable(v: VueArene) -> int:
@@ -271,3 +278,36 @@ func test_un_echec_d_ecriture_a_la_fin_de_la_partie_ne_perd_pas_la_progression()
 	var ok := ProgressionLocale.enregistrer_fin(bilan, 2, _donnees, chemin)
 	verifier_egal(Sauvegarde.charger(chemin).parties, 4, "la partie suivante s'enregistre")
 	verifier(ok.size() >= 0, "l'écriture normale fonctionne")
+
+
+## S5 : « Retour au salon » ramène les deux joueurs dans le même salon, sans reconnexion, avec les
+## mêmes réglages, et la partie suivante se lance.
+func test_le_retour_au_salon_garde_la_connexion_les_joueurs_et_les_reglages_et_relance() -> void:
+	var joueurs := await _lancer_a_deux(false)
+	var a: Ecoute = joueurs[0]
+	var b: Ecoute = joueurs[1]
+	var id_a := a.session.client.id_local()
+	var id_b := b.session.client.id_local()
+	for e: Ecoute in joueurs:
+		verifier(await _jusqua(_a_recu_la_fin.bind(e)), "la fin de partie arrive")
+	var tick_fin := a.arene().tick
+	a.session.client.retourner_au_salon()
+	verifier(await _jusqua(_salon_ouvert.bind(a)), "A est revenu dans un salon ouvert")
+	b.session.client.retourner_au_salon()
+	verifier(await _jusqua(_salon_a_deux.bind(a)), "A revoit B au salon")
+	verifier(await _jusqua(_salon_a_deux.bind(b)), "B revoit A au salon")
+	for e: Ecoute in joueurs:
+		var salon := e.session.client.salon
+		verifier_egal(e.perte, "", "aucune reconnexion ni perte")
+		verifier_egal(e.session.client.id_local(), id_a if e == a else id_b, "même identité")
+		verifier(salon.joueurs.has(id_a) and salon.joueurs.has(id_b), "mêmes joueurs")
+		verifier_egal(salon.vitesse, Salon.VITESSES[2], "même vitesse")
+		verifier_egal(salon.graine, GRAINE, "même graine")
+		verifier(salon.graine_fixe, "graine fixée conservée")
+		verifier_faux(salon.lancee, "pas de partie en cours")
+	verifier_egal(a.session.client.salon.hote, id_a, "A reste l'hôte")
+	b.session.client.pret(true)
+	a.session.client.lancer()
+	for e: Ecoute in joueurs:
+		verifier(await _jusqua(func() -> bool: return e.demarrages == 2), "la partie se relance")
+	verifier(await _jusqua(func() -> bool: return a.arene().tick < tick_fin), "nouvelle arène")

@@ -57,7 +57,7 @@ BOUTIQUE_EFFET_BRULURE,brûlure : %s des dégâts en %s s
 BOUTIQUE_EFFET_GIVRE,"givre : −%s de vitesse par coup, gel de %s s après %s coups"
 BOUTIQUE_EFFET_ETOURDISSEMENT,étourdit %s s
 BOUTIQUE_EFFET_VOL_DE_VIE,vol de vie : %s des dégâts
-BOUTIQUE_EFFET_VOL_DE_VIE_MORT,chaque mort rend %s des PV max de l’ennemi
+BOUTIQUE_EFFET_VOL_DE_VIE_MORT,chaque ennemi tué par un coup rend %s des PV max de l’ennemi à la tour (hors poison et brûlure)
 BOUTIQUE_EFFET_DEGATS_TYPE,+%s de dégâts %s
 BOUTIQUE_EFFET_DEGATS_GLOBAL,+%s de dégâts de toutes les armes
 BOUTIQUE_EFFET_RANG,"rang %s : s’additionne aux autres %s, se multiplie aux autres rangs"

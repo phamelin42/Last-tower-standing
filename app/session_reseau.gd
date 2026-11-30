@@ -118,6 +118,8 @@ func heberger(
 		fermer()
 		return code
 	serveur = s
+	# Fin de partie : le salon se rouvre aussitôt, on y revient par « Retour au salon ».
+	s.partie_terminee_serveur.connect(s.rouvrir_salon)
 	nom_salon = nom_du_salon
 	port = port_jeu
 	code = _connecter_client(donnees, ADRESSE_LOCALE, port_jeu, nom_joueur, jeton_hote)
@@ -141,6 +143,12 @@ func rejoindre(donnees: Donnees, adresse: String, port_jeu: int, nom_joueur: Str
 	if code != OK:
 		fermer()
 	return code
+
+
+## Fin de partie : le client revient au salon rouvert, sans quitter la connexion.
+func retourner_au_salon() -> void:
+	if client != null:
+		client.retourner_au_salon()
 
 
 ## Ferme tout, dans l'ordre : l'annonce, le client (départ voulu), le serveur, les racines.
