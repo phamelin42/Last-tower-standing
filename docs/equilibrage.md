@@ -359,6 +359,11 @@ propre) : la rampe n'y est pour rien, elle ne commence qu'à la manche 14.
 (graines 1 à 10) : aux manches 10 et 20 la tour tombe dès 5 attaquants ; à partir de la 25, elle en encaisse encore 40 sur 2
 graines sur 5. Le test n'est pas fiable (verrouillage, aura) : il n'est pas écrit.
 
-**Scénarios T12.11.** Sous D25, aucune des 50 graines n'est « chanceuse » (`QualiteTirage`) et toute graine « moyenne » gagne
-(`victoire`, jamais `boss_atteint`) : les trois classes ne donnent plus trois issues. Quatre scénarios sur six divergent (45 et
-13 : tirage moyen ; 1 et 20 : victoire). Recaler les graines ne suffit pas : il faut redéfinir les classes ou leur issue attendue.
+**Morts avant la manche 20 tolérées.** Les graines 31 (manche 8) et 43 (manche 9) tombent aussi sur `main` avant D25. D17 reste
+gardée sur les graines 1 à 10 : aucune mort de « bonne » avant la 20 (les graines 3, 7 et 10 tombent aux manches 22).
+
+**Scénarios T12.11, pas recalés.** « Bonne », 50 graines sous D25 (pente 700, rampe ×1 → ×3) : 20 graines « pauvres » perdent avant
+le boss (manche 8 à 28), 29 « moyennes » et 1 « chanceuse » (la 25 : 3 bonnes armes, 70 bonnes améliorations, 87 revenus) tuent
+le boss en 33 à 545 s. Aucune partie n'atteint le boss sans le vaincre en 600 s : l'issue « boss atteint » n'existe plus, et aucun
+seuil de `QualiteTirage` ne peut donc donner trois classes pour trois issues. Distribution par graine : `moyen` et `chanceux` =
+victoire, `pauvre` = perdu avant le boss, sans exception.
