@@ -20,8 +20,8 @@ const RAPPORT_500_ENNEMIS_MAX := 40.0
 ## Mille ennemis à portée de toutes les armes, ou mille ennemis et 64 alliés : le pire cas de la
 ## manche 31 (10,1 et 11,0 ms avant S27, 5,3 et 5,6 ms après). Le plan en vise 5 : voir T12.9.
 const RAPPORT_EXTREME_MAX := 65.0
-## Rapports mesurés le 30/11/2026 (500 ennemis, 90 armes) : 535 à 587 avant le décalage (59 à 66 ms),
-## 59 à 94 après (10,4 à 10,7 ms). Le plafond tient entre les deux.
+## Rapports mesurés le 30/11/2026 (500 ennemis, 90 armes) : 535 à 587 avant le décalage (59 à
+## 66 ms), 59 à 94 après (10,4 à 10,7 ms). Le plafond tient entre les deux.
 const RAPPORT_PIRE_PAS_MAX := 200.0
 ## Plafond en millisecondes, très large : il ne sert que si l'étalon lui-même se déréglait.
 const PLAFOND_ABSOLU_MS := 20.0
