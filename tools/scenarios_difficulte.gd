@@ -66,6 +66,7 @@ func _jouer(
 	d: Donnees, scenarios: Array[Dictionary], verifier_attendu: bool, sortie: String
 ) -> int:
 	var par_classe := {}
+	var brut := {}
 	var archive: Array = []
 	var ecarts := 0
 	for s: Dictionary in scenarios:
@@ -95,10 +96,11 @@ func _jouer(
 		var issue := str(jeu["issue"])
 		issues[issue] = int(issues.get(issue, 0)) + 1
 		par_classe[classe] = issues
+		_compter(d, r, brut)
 	if sortie != "":
 		var f := FileAccess.open(sortie, FileAccess.WRITE)
 		f.store_string(JSON.stringify(archive))
-	_resume(par_classe)
+	_resume(par_classe, brut)
 	return 1 if ecarts > 0 else 0
 
 
@@ -108,6 +110,7 @@ func _requalifier(d: Donnees, chemin: String) -> int:
 		printerr("Fichier illisible : %s" % chemin)
 		return 1
 	var par_classe := {}
+	var brut := {}
 	var archive: Array = json.data
 	for entree: Variant in archive:
 		var e: Dictionary = entree
@@ -130,11 +133,26 @@ func _requalifier(d: Donnees, chemin: String) -> int:
 		var issues: Dictionary = par_classe.get(classe, {})
 		issues[jeu["issue"]] = int(issues.get(jeu["issue"], 0)) + 1
 		par_classe[classe] = issues
-	_resume(par_classe)
+		_compter(d, r, brut)
+	_resume(par_classe, brut)
 	return 0
 
 
-func _resume(par_classe: Dictionary) -> void:
+func _compter(d: Donnees, resultat: Dictionary, brut: Dictionary) -> void:
+	var cas := ScenariosDifficulte.devenir(d, resultat)
+	brut[cas] = int(brut.get(cas, 0)) + 1
+
+
+## La répartition brute d'abord (la difficulté réelle, sans grille de classes), puis par classe.
+func _resume(par_classe: Dictionary, brut: Dictionary) -> void:
+	print("--- répartition brute ---")
+	var total := 0
+	for cas: String in ScenariosDifficulte.DEVENIRS:
+		total += int(brut.get(cas, 0))
+	for cas: String in ScenariosDifficulte.DEVENIRS:
+		var n := int(brut.get(cas, 0))
+		var part := 100.0 * float(n) / float(maxi(total, 1))
+		print("%-32s : %2d (%.0f %%)" % [ScenariosDifficulte.libelle_devenir(cas), n, part])
 	print("--- par classe de tirage (issues) ---")
 	for classe: String in QualiteTirage.CLASSES:
 		var issues: Dictionary = par_classe.get(classe, {})

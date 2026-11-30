@@ -21,6 +21,14 @@ const BOSS_ATTEINT := "boss_atteint"
 const PERDU_AVANT_BOSS := "perdu_avant_boss"
 ## Durée de combat contre le boss au-delà de laquelle une victoire ne compte plus (cible de T12.9).
 const DUREE_BOSS_MAX_S := 600.0
+## Répartition brute d'une partie, sans la grille des classes : ce que Phil lit pour juger la
+## difficulté réelle (un boss vaincu en 600 s ou moins, vaincu plus tard, jamais vaincu, ou la tour
+## qui tombe avant lui).
+const VICTOIRE_RAPIDE := "victoire_rapide"
+const VICTOIRE_LENTE := "victoire_lente"
+const BOSS_NON_BATTU := "boss_non_battu"
+const MORT_AVANT := "mort_avant"
+const DEVENIRS: Array[String] = [VICTOIRE_RAPIDE, VICTOIRE_LENTE, BOSS_NON_BATTU, MORT_AVANT]
 const ISSUES: Array[String] = [VICTOIRE, BOSS_ATTEINT, PERDU_AVANT_BOSS]
 
 ## Issue attendue par classe de tirage : la règle de Phil, une fois pour toutes.
@@ -94,6 +102,28 @@ static func issue(d: Donnees, resultat: Dictionary) -> String:
 	if int(resultat["manche"]) >= int(d.partie["manche_boss"]):
 		return BOSS_ATTEINT
 	return PERDU_AVANT_BOSS
+
+
+## Un des quatre `DEVENIRS` d'une partie rendue par `SimulationEquilibrage.jouer`.
+static func devenir(d: Donnees, resultat: Dictionary) -> String:
+	if bool(resultat["victoire"]):
+		return VICTOIRE_RAPIDE if victoire_assez_rapide(resultat) else VICTOIRE_LENTE
+	if int(resultat["manche"]) >= int(d.partie["manche_boss"]):
+		return BOSS_NON_BATTU
+	return MORT_AVANT
+
+
+static func libelle_devenir(cas: String) -> String:
+	match cas:
+		VICTOIRE_RAPIDE:
+			return "boss vaincu en 600 s ou moins"
+		VICTOIRE_LENTE:
+			return "boss vaincu en plus de 600 s"
+		BOSS_NON_BATTU:
+			return "boss atteint, jamais vaincu"
+		MORT_AVANT:
+			return "tour tombée avant le boss"
+	return ""
 
 
 ## Vrai pour une victoire venue en `DUREE_BOSS_MAX_S` de combat contre le boss au plus.
