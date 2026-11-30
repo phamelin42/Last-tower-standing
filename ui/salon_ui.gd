@@ -288,8 +288,9 @@ func selectionner_skin(index: int) -> void:
 	if not _skin_debloque(index):
 		choix_skin.select(_skin_courant)
 		var skin: Dictionary = _donnees_skins.skins_tour[_ids_skins[index]]
-		var defi: Dictionary = _donnees_skins.defis.get(String(skin.get("defi", "")), {})
-		_info_skin.text = tr("SALON_SKIN_DEFI_VERROUILLE") % String(defi.get("nom", "?"))
+		_info_skin.text = (
+			tr("SALON_SKIN_DEFI_VERROUILLE") % TextesDefis.nom(String(skin.get("defi", "")))
+		)
 		return
 	_skin_courant = index
 	choix_skin.select(index)

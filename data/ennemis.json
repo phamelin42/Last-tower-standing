@@ -2,12 +2,6 @@
  "modeles": [
   {
    "id": "torche",
-   "noms": [
-    "Rôdeurs de suie",
-    "Rôdeurs de braise",
-    "Rôdeurs de brasier",
-    "Rôdeurs d’incendie"
-   ],
    "armure": "légère",
    "classe_portee": "corps_a_corps",
    "pv": 45,
@@ -22,12 +16,6 @@
   },
   {
    "id": "paysan",
-   "noms": [
-    "Pillards de brume",
-    "Pillards de givre",
-    "Pillards d’orage",
-    "Pillards de tempête"
-   ],
    "armure": "moyenne",
    "classe_portee": "corps_a_corps",
    "pv": 90,
@@ -42,12 +30,6 @@
   },
   {
    "id": "guerrier",
-   "noms": [
-    "Heaumes d’argile",
-    "Heaumes de bronze",
-    "Heaumes d’acier",
-    "Heaumes d’obsidienne"
-   ],
    "armure": "lourde",
    "classe_portee": "corps_a_corps",
    "pv": 260,
@@ -62,12 +44,6 @@
   },
   {
    "id": "tonneau",
-   "noms": [
-    "Tonneaux de poudre",
-    "Tonneaux de salpêtre",
-    "Tonneaux de soufre",
-    "Tonneaux de foudre"
-   ],
    "armure": "fortifiée",
    "classe_portee": "corps_a_corps",
    "pv": 520,
@@ -82,12 +58,6 @@
   },
   {
    "id": "dynamite",
-   "noms": [
-    "Artificiers de fumée",
-    "Artificiers de mèche",
-    "Artificiers de fusée",
-    "Artificiers de tonnerre"
-   ],
    "armure": "aucune",
    "classe_portee": "moyenne",
    "pv": 60,
@@ -102,12 +72,6 @@
   },
   {
    "id": "archer",
-   "noms": [
-    "Archers de cendre",
-    "Archers de ronce",
-    "Archers de mistral",
-    "Archers de zénith"
-   ],
    "armure": "moyenne",
    "classe_portee": "longue",
    "pv": 70,
@@ -153,14 +117,12 @@
  ],
  "convoi": {
   "id": "troupeau_du_colporteur",
-  "nom": "Troupeau du colporteur",
   "pv": 400,
   "vitesse": 67.5,
   "prime": 120
  },
  "boss": {
   "id": "aieul_de_fer",
-  "nom": "Aïeul de fer",
   "armure": "boss",
   "pv": 35000,
   "vitesse": 52.5,

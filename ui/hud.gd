@@ -166,14 +166,11 @@ func _nom_prochaine(index: int) -> String:
 	var nb := _donnees.familles.size()
 	if index < nb:
 		var famille: Dictionary = _donnees.familles[index]
-		var nom_famille: String = famille["nom"]
-		return nom_famille
+		return NomsEnnemis.famille(String(famille["id"]))
 	if index == nb:
-		var nom_convoi: String = _donnees.convoi["nom"]
-		return nom_convoi
+		return NomsEnnemis.convoi(String(_donnees.convoi["id"]))
 	if index == nb + 1:
-		var nom_boss: String = _donnees.boss["nom"]
-		return nom_boss
+		return NomsEnnemis.boss(String(_donnees.boss["id"]))
 	return ""
 
 

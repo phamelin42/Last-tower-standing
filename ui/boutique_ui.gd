@@ -931,7 +931,7 @@ func _infobulle(entree: Dictionary, genre: int) -> String:
 	var efficacite := DescriptionOffre.efficacite(entree, _donnees)
 	if not efficacite.is_empty():
 		morceaux.append(efficacite)
-	morceaux.append(str(entree.get("description", "")))
+	morceaux.append(NomsOffres.description(str(entree.get("id", ""))))
 	return "\n".join(morceaux)
 
 

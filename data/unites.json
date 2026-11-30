@@ -1,7 +1,6 @@
 [
  {
   "id": "sentinelle_de_braise",
-  "nom": "Sentinelle de braise",
   "modele": "guerrier",
   "vitesse": 90,
   "portee": 50,
@@ -10,7 +9,6 @@
  },
  {
   "id": "archere_des_brumes",
-  "nom": "Archère des brumes",
   "modele": "archer",
   "vitesse": 70,
   "portee": 260,

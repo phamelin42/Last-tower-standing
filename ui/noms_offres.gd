@@ -12,3 +12,21 @@ static func cle(id: String) -> String:
 ## Nom traduit de l'offre `id` ; la clé elle-même si le nom manque (un test le refuse).
 static func nom(id: String) -> String:
 	return TranslationServer.translate(cle(id))
+
+
+## `DESC_` puis l'id en majuscules : la phrase d'ambiance de l'offre.
+static func cle_description(id: String) -> String:
+	return "DESC_" + id.to_upper()
+
+
+static func description(id: String) -> String:
+	return TranslationServer.translate(cle_description(id))
+
+
+## `UNITE_` puis l'id : le nom d'une unité alliée invoquée par une arme.
+static func cle_unite(id: String) -> String:
+	return "UNITE_" + id.to_upper()
+
+
+static func unite(id: String) -> String:
+	return TranslationServer.translate(cle_unite(id))

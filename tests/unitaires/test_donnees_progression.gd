@@ -46,8 +46,7 @@ func test_un_defi_malforme_est_refuse_au_chargement() -> void:
 		"compteur inconnu à droite": func(l: Array) -> void: l[0]["condition"] = "victoire = zzz",
 		"identifiant en double": func(l: Array) -> void: l[1]["id"] = l[0]["id"],
 		"skin en double": func(l: Array) -> void: l[1]["skin"] = l[0]["skin"],
-		"nom manquant": func(l: Array) -> void: (l[0] as Dictionary).erase("nom"),
-		"texte vide": func(l: Array) -> void: l[0]["texte"] = "",
+		"condition manquante": func(l: Array) -> void: (l[0] as Dictionary).erase("condition"),
 		"mode inconnu": func(l: Array) -> void: l[0]["mode"] = "solo",
 		"entrée qui n'est pas un objet": func(l: Array) -> void: l[0] = 3,
 	}
@@ -62,9 +61,10 @@ func test_aucun_nom_ni_texte_de_defi_n_est_un_nom_d_origine() -> void:
 	var noms := NomsOrigine.lire()
 	verifier(noms.size() > 100)
 	for defi: Dictionary in _liste():
-		for cle: String in ["id", "nom", "texte", "skin"]:
-			var trouves := NomsOrigine.trouver(String(defi[cle]), noms)
-			verifier_egal(trouves, PackedStringArray(), "« %s » : nom d'origine" % defi[cle])
+		var id := String(defi["id"])
+		for texte: String in [id, TextesDefis.nom(id), TextesDefis.texte(id), String(defi["skin"])]:
+			var trouves := NomsOrigine.trouver(texte, noms)
+			verifier_egal(trouves, PackedStringArray(), "« %s » : nom d'origine" % texte)
 
 
 func test_chaque_compteur_du_profil_est_connu_des_conditions() -> void:

@@ -270,7 +270,7 @@ func test_noms_uniques_et_non_vides() -> void:
 
 func test_descriptions_non_vides_et_courtes() -> void:
 	for objet: Dictionary in armes + ameliorations:
-		var description: String = objet["description"]
+		var description: String = NomsOffres.description(String(objet["id"]))
 		verifier(not description.strip_edges().is_empty(), "description vide : %s" % objet["id"])
 		verifier(
 			description.length() <= LONGUEUR_MAX,
@@ -283,11 +283,11 @@ func test_typographie_francaise_des_textes_visibles() -> void:
 	var textes: Array[String] = []
 	for objet: Dictionary in armes + ameliorations:
 		textes.append(NomsOffres.nom(String(objet["id"])))
-		textes.append(objet["description"])
+		textes.append(NomsOffres.description(String(objet["id"])))
 	for famille: Dictionary in _familles():
-		textes.append(famille["nom"])
-	textes.append(ennemis["convoi"]["nom"])
-	textes.append(ennemis["boss"]["nom"])
+		textes.append(NomsEnnemis.famille(String(famille["id"])))
+	textes.append(NomsEnnemis.convoi(String(ennemis["convoi"]["id"])))
+	textes.append(NomsEnnemis.boss(String(ennemis["boss"]["id"])))
 	for texte in textes:
 		verifier(
 			avant_ponctuation.search(texte) == null,
@@ -313,13 +313,17 @@ func test_aucun_nom_de_la_map_d_origine() -> void:
 				+ " "
 				+ NomsOffres.nom(String(objet["id"]))
 				+ " "
-				+ objet["description"]
+				+ NomsOffres.description(String(objet["id"]))
 			)
 		)
 	for famille: Dictionary in _familles():
-		textes.append(String(famille["id"]) + " " + famille["nom"])
-	textes.append(String(ennemis["convoi"]["id"]) + " " + ennemis["convoi"]["nom"])
-	textes.append(String(ennemis["boss"]["id"]) + " " + ennemis["boss"]["nom"])
+		textes.append(String(famille["id"]) + " " + NomsEnnemis.famille(String(famille["id"])))
+	textes.append(
+		String(ennemis["convoi"]["id"]) + " " + NomsEnnemis.convoi(String(ennemis["convoi"]["id"]))
+	)
+	textes.append(
+		String(ennemis["boss"]["id"]) + " " + NomsEnnemis.boss(String(ennemis["boss"]["id"]))
+	)
 	for texte in textes:
 		var bas := texte.to_lower()
 		for interdit in INTERDITS:
@@ -335,7 +339,6 @@ func _familles() -> Array[Dictionary]:
 	var familles: Array[Dictionary] = []
 	var paliers: Array = ennemis["paliers"]
 	for m: Dictionary in ennemis["modeles"]:
-		var noms: Array = m["noms"]
 		for k: int in paliers.size():
 			var p: Dictionary = paliers[k]
 			(
@@ -343,7 +346,6 @@ func _familles() -> Array[Dictionary]:
 				. append(
 					{
 						"id": "%s_%s" % [m["id"], p["id"]],
-						"nom": noms[k],
 						"armure": m["armure"],
 						"portee_attaque": m["portee_attaque"],
 						"vitesse": m["vitesse"],

@@ -1,0 +1,101 @@
+keys,fr
+DEFI_PREMIER_REMPART_NOM,Premier rempart
+DEFI_PREMIER_REMPART_TEXTE,Tenez jusqu’à la dixième manche.
+DEFI_MI_PARCOURS_NOM,Mi-parcours
+DEFI_MI_PARCOURS_TEXTE,Tenez jusqu’à la vingtième manche.
+DEFI_SIEGE_LEVE_NOM,Siège levé
+DEFI_SIEGE_LEVE_TEXTE,Vainquez le boss.
+DEFI_AU_DELA_DU_BOSS_NOM,Au-delà du boss
+DEFI_AU_DELA_DU_BOSS_TEXTE,Atteignez la quarante-cinquième manche en mode sans fin.
+DEFI_SEUL_TRANCHANT_NOM,Fil du rasoir
+DEFI_SEUL_TRANCHANT_TEXTE,Vainquez le boss en n’achetant que des armes tranchantes.
+DEFI_SEUL_PERCANT_NOM,Pointe sèche
+DEFI_SEUL_PERCANT_TEXTE,Vainquez le boss en n’achetant que des armes perçantes.
+DEFI_SEUL_MAGIQUE_NOM,Magie pure
+DEFI_SEUL_MAGIQUE_TEXTE,Vainquez le boss en n’achetant que des armes magiques.
+DEFI_SEUL_SIEGE_NOM,Maître de siège
+DEFI_SEUL_SIEGE_TEXTE,Vainquez le boss en n’achetant que des armes de siège.
+DEFI_SEUL_CHAOS_NOM,Chaos assumé
+DEFI_SEUL_CHAOS_TEXTE,Vainquez le boss en n’achetant que des armes du chaos.
+DEFI_SEUL_CIBLE_UNIQUE_NOM,Œil unique
+DEFI_SEUL_CIBLE_UNIQUE_TEXTE,Vainquez le boss en n’achetant que des armes à cible unique.
+DEFI_SEUL_ZONE_NOM,Maître de zone
+DEFI_SEUL_ZONE_TEXTE,Vainquez le boss en n’achetant que des armes de zone.
+DEFI_SEUL_REBOND_NOM,Roi du ricochet
+DEFI_SEUL_REBOND_TEXTE,Vainquez le boss en n’achetant que des armes à rebond.
+DEFI_SEUL_ONDE_NOM,Houle
+DEFI_SEUL_ONDE_TEXTE,Vainquez le boss en n’achetant que des armes à onde.
+DEFI_SEUL_BARRAGE_NOM,Pluie de traits
+DEFI_SEUL_BARRAGE_TEXTE,Vainquez le boss en n’achetant que des armes à barrage.
+DEFI_SEUL_PIEGE_NOM,Maître des pièges
+DEFI_SEUL_PIEGE_TEXTE,Vainquez le boss en n’achetant que des armes de piège.
+DEFI_SEUL_MINE_NOM,Poseur de mines
+DEFI_SEUL_MINE_TEXTE,Vainquez le boss en n’achetant que des armes de mine.
+DEFI_SEUL_AURA_NOM,Rayonnement
+DEFI_SEUL_AURA_TEXTE,Vainquez le boss en n’achetant que des armes d’aura.
+DEFI_SEUL_TOURNANT_NOM,Danse des lames
+DEFI_SEUL_TOURNANT_TEXTE,Vainquez le boss en n’achetant que des armes à tir tournant.
+DEFI_SEUL_ZONE_POSEE_NOM,Terre brûlée
+DEFI_SEUL_ZONE_POSEE_TEXTE,Vainquez le boss en n’achetant que des armes de zone posée.
+DEFI_SEUL_BOMBE_NOM,Artificier
+DEFI_SEUL_BOMBE_TEXTE,Vainquez le boss en n’achetant que des armes à bombe.
+DEFI_SEUL_POISON_NOM,Venin pur
+DEFI_SEUL_POISON_TEXTE,Vainquez le boss en n’achetant que des armes empoisonnantes.
+DEFI_SEUL_BRULURE_NOM,Braise pure
+DEFI_SEUL_BRULURE_TEXTE,Vainquez le boss en n’achetant que des armes incendiaires.
+DEFI_SEUL_GIVRE_NOM,Gel pur
+DEFI_SEUL_GIVRE_TEXTE,Vainquez le boss en n’achetant que des armes glaçantes.
+DEFI_SEUL_ETOURDISSEMENT_NOM,Coup de tonnerre
+DEFI_SEUL_ETOURDISSEMENT_TEXTE,Vainquez le boss en n’achetant que des armes étourdissantes.
+DEFI_SEUL_VOL_DE_VIE_NOM,Soif de sang
+DEFI_SEUL_VOL_DE_VIE_TEXTE,Vainquez le boss en n’achetant que des armes vampiriques.
+DEFI_ARME_UNIQUE_NOM,Arme unique
+DEFI_ARME_UNIQUE_TEXTE,Vainquez le boss avec les niveaux d’une seule arme.
+DEFI_ARME_UNIQUE_ENDURANTE_NOM,Duelliste endurant
+DEFI_ARME_UNIQUE_ENDURANTE_TEXTE,Atteignez la vingtième manche avec les niveaux d’une seule arme.
+DEFI_BOURSE_PLEINE_NOM,Bourse pleine
+DEFI_BOURSE_PLEINE_TEXTE,Détenez vingt mille pièces d’or en même temps.
+DEFI_SANS_RENTE_NOM,Sans un sou de rente
+DEFI_SANS_RENTE_TEXTE,Vainquez le boss sans acheter aucune amélioration de revenu.
+DEFI_SOURCE_UNIQUE_NOM,Source unique
+DEFI_SOURCE_UNIQUE_TEXTE,Vainquez le boss en n’achetant qu’une seule sorte de revenu.
+DEFI_THESAURISEUR_NOM,Thésauriseur
+DEFI_THESAURISEUR_TEXTE,Atteignez la vingtième manche en dépensant au plus mille pièces d’or.
+DEFI_PRIMES_EN_CASCADE_NOM,Primes en cascade
+DEFI_PRIMES_EN_CASCADE_TEXTE,Gagnez cinquante mille pièces d’or en primes d’élimination.
+DEFI_GRANDE_FORTUNE_NOM,Grande fortune
+DEFI_GRANDE_FORTUNE_TEXTE,Gagnez cent cinquante mille pièces d’or en une partie.
+DEFI_PIERRE_SANS_FISSURE_NOM,Pierre sans fissure
+DEFI_PIERRE_SANS_FISSURE_TEXTE,Terminez dix manches de suite sans perdre un point de vie.
+DEFI_A_UN_CHEVEU_NOM,À un cheveu
+DEFI_A_UN_CHEVEU_TEXTE,Vainquez le boss après être tombé sous un dixième de vos points de vie.
+DEFI_BOUCLIER_INTACT_NOM,Bouclier intact
+DEFI_BOUCLIER_INTACT_TEXTE,Dotez la tour de mana avant la première manche et atteignez la trentième sans que la mana tombe à 0.
+DEFI_SANS_SOIN_NOM,Sans soin
+DEFI_SANS_SOIN_TEXTE,Vainquez le boss sans que la tour ne récupère un seul point de vie.
+DEFI_MAINS_NUES_NOM,Mains nues
+DEFI_MAINS_NUES_TEXTE,Atteignez la vingtième manche sans acheter une seule amélioration.
+DEFI_FAUCHAGE_NOM,Fauchage
+DEFI_FAUCHAGE_TEXTE,Éliminez cinquante ennemis en cinq secondes.
+DEFI_ARSENAL_COMPLET_NOM,Arsenal complet
+DEFI_ARSENAL_COMPLET_TEXTE,Équipez huit armes en même temps.
+DEFI_HAIE_D_EPINES_NOM,Haie d’épines
+DEFI_HAIE_D_EPINES_TEXTE,Renvoyez cinquante mille points de dégâts avec vos épines.
+DEFI_DERNIER_DEBOUT_NOM,Dernier debout
+DEFI_DERNIER_DEBOUT_TEXTE,Soyez la dernière tour debout d’une partie à plusieurs.
+DEFI_HABITUE_NOM,Habitué
+DEFI_HABITUE_TEXTE,Jouez dix parties.
+DEFI_VETERAN_NOM,Vétéran
+DEFI_VETERAN_TEXTE,Jouez cinquante parties.
+DEFI_CONQUERANT_NOM,Conquérant
+DEFI_CONQUERANT_TEXTE,Vainquez cinq fois le boss.
+DEFI_FAUCHEUR_DE_MASSE_NOM,Faucheur de masse
+DEFI_FAUCHEUR_DE_MASSE_TEXTE,"Éliminez cent mille ennemis, toutes parties confondues."
+DEFI_BANQUIER_NOM,Banquier
+DEFI_BANQUIER_TEXTE,"Gagnez un million de pièces d’or, toutes parties confondues."
+DEFI_ENDURANT_NOM,Endurant
+DEFI_ENDURANT_TEXTE,"Survivez à cinq cents manches, toutes parties confondues."
+DEFI_COMPAGNON_DE_TABLE_NOM,Compagnon de table
+DEFI_COMPAGNON_DE_TABLE_TEXTE,Jouez dix parties à plusieurs.
+DEFI_MAITRE_DES_REMPARTS_NOM,Maître des remparts
+DEFI_MAITRE_DES_REMPARTS_TEXTE,Soyez trois fois la dernière tour debout.

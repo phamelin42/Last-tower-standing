@@ -124,7 +124,7 @@ func test_chaque_amelioration_de_survie_a_une_image_une_case_et_un_nom_unique() 
 		var nom: String = NomsOffres.nom(id)
 		verifier(not noms.has(nom), "nom en double : %s" % nom)
 		noms[nom] = id
-		var texte: String = amelioration["description"]
+		var texte: String = NomsOffres.description(id)
 		verifier(texte.ends_with("."), "%s : une phrase" % id)
 
 

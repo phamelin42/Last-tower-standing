@@ -17,7 +17,6 @@ static func valider(
 			continue
 		var a: Dictionary = entree
 		Donnees._identifiant(a, f, ch, err, ids)
-		Donnees._texte(a, "description", f, ch, err)
 		Donnees._nom_enum(a, "rarete", Types.NOMS_RARETES, f, ch, err)
 		Donnees._nombre(a, Donnees._ent("prix", 0.0), f, ch, err)
 		Donnees._nom_enum(a, "type_degats", Types.NOMS_TYPES, f, ch, err)
@@ -194,7 +193,6 @@ static func normaliser(v: Variant) -> Dictionary:
 	var a: Dictionary = v
 	var sortie: Dictionary = {
 		"id": a["id"],
-		"description": a["description"],
 		"rarete": Types.rarete_depuis_nom(a["rarete"]),
 		"prix": int(a["prix"]),
 		"type_degats": Types.type_depuis_nom(a["type_degats"]),

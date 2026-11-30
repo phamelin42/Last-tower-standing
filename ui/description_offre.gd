@@ -337,7 +337,11 @@ static func _morceaux_effet(
 			morceaux.append(_t("BOUTIQUE_EFFET_BOMBE", [recharge] + bombe))
 		"invocation":
 			var fiche: Dictionary = donnees.unites.get(String(effet["unite"]), {})
-			var nom_unite := String(fiche.get("nom", _t("BOUTIQUE_EFFET_ALLIE")))
+			var nom_unite := (
+				NomsOffres.unite(String(effet["unite"]))
+				if not fiche.is_empty()
+				else _t("BOUTIQUE_EFFET_ALLIE")
+			)
 			var allie := [
 				nom_unite,
 				_nombre(float(effet["duree"])),

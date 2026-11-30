@@ -152,7 +152,7 @@ func test_chaque_amelioration_tardive_a_un_nom_une_description_et_une_image_uniq
 			var nom: String = NomsOffres.nom(id)
 			verifier(nom.length() > 2 and not noms.has(nom), "%s : nom « %s »" % [id, nom])
 			noms[nom] = true
-			verifier(String(fiche["description"]).length() > 10, id + " : description")
+			verifier(NomsOffres.description(id).length() > 10, id + " : description")
 			verifier_faux(ImagesOffres.entree(id).is_empty(), id + " : une image")
 			verifier(FileAccess.file_exists(ImagesOffres.chemin_case(id)), id + " : case composée")
 

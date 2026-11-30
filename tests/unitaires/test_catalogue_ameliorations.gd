@@ -150,7 +150,7 @@ func test_les_87_ameliorations_ont_un_id_un_nom_une_image_et_une_description_uni
 		var nom: String = NomsOffres.nom(id)
 		verifier(nom.length() > 2 and not noms.has(nom), "%s : nom « %s »" % [id, nom])
 		noms[nom] = true
-		var texte: String = amelioration["description"]
+		var texte: String = NomsOffres.description(id)
 		verifier(
 			texte.length() > 10 and not descriptions.has(texte), "%s : description en double" % id
 		)
@@ -234,7 +234,7 @@ func test_chaque_nouvelle_amelioration_a_un_nom_et_une_description_uniques() -> 
 		verifier(not noms.has(nom), "%s : le nom « %s » est déjà pris" % [id, nom])
 		noms[nom] = id
 	for id: String in NOUVELLES:
-		var texte: String = (_donnees.ameliorations[id] as Dictionary)["description"]
+		var texte: String = NomsOffres.description(id)
 		verifier(texte.ends_with("."), "%s : une phrase" % id)
 		verifier_faux(texte.contains("'"), "%s : apostrophe typographique" % id)
 

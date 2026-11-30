@@ -51,7 +51,9 @@ func test_le_csv_ne_porte_que_des_noms_du_catalogue() -> void:
 	for id: String in _catalogue():
 		attendues[NomsOffres.cle(id)] = true
 	for cle: String in CsvTextes.lire(CSV):
-		verifier(attendues.has(cle), "clé orpheline dans le CSV : %s" % cle)
+		# Les descriptions (`DESC_`) et les unités (`UNITE_`) sont contrôlées par test_textes_i18n.
+		if cle.begins_with("NOM_"):
+			verifier(attendues.has(cle), "clé orpheline dans le CSV : %s" % cle)
 
 
 func test_aucun_json_du_catalogue_ne_garde_de_nom_d_offre() -> void:

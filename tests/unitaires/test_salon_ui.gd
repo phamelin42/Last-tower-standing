@@ -392,7 +392,7 @@ func test_un_skin_verrouille_dit_son_defi_et_ne_peut_pas_etre_choisi() -> void:
 		var defi := _defi_du_skin(donnees, ids[i])
 		_salon_ui.selectionner_skin(i)
 		verifier(
-			_salon_ui.texte_skin().contains(String(defi["nom"])),
+			_salon_ui.texte_skin().contains(TextesDefis.nom(String(defi["id"]))),
 			"%s : le défi à réussir (%s)" % [ids[i], _salon_ui.texte_skin()]
 		)
 		verifier(
