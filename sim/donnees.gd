@@ -450,6 +450,12 @@ static func _valider_difficulte(d: Dictionary, err: Array[String]) -> void:
 		for spec: Dictionary in paliers:
 			_nombre(apres, spec, f, "apres_table", err)
 	_nombre(d, _ratio("resistance_plancher"), f, "", err)
+	_nombre(d, _pos("multiplicateur_degats"), f, "", err)
+	var lineaire_ok := _objet(d, "lineaire", f, "", err)
+	if lineaire_ok:
+		var lineaire: Dictionary = d["lineaire"]
+		for spec: Dictionary in [_nn("pv_par_manche"), _nn("degats_par_manche")]:
+			_nombre(lineaire, spec, f, "lineaire", err)
 
 
 static func _valider_boutique(b: Dictionary, err: Array[String]) -> void:

@@ -33,7 +33,9 @@ func avant_chaque() -> void:
 			"difficulte.json":
 			[
 				[["paliers"], TABLE_UNIFORME.duplicate(true)],
-				[["apres_table"], APRES_TABLE.duplicate()]
+				[["apres_table"], APRES_TABLE.duplicate()],
+				[["lineaire"], {"pv_par_manche": 0.0, "degats_par_manche": 0.0}],
+				[["multiplicateur_degats"], 1.0],
 			]
 		}
 	)

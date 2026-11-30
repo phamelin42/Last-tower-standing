@@ -79,8 +79,10 @@ func _familles_disponibles(manche: int) -> Array[int]:
 
 
 ## {pv, degats, vitesse, resistance_controle} d'une manche commencée au temps `temps` (s de jeu).
-## Au-delà du dernier palier de la table, `apres_table` s'applique une fois par manche de plus ;
-## chaque accélération dont le temps est atteint multiplie pv, dégâts et vitesse.
+## Au-delà du dernier palier de la table, `lineaire` ajoute une quantité fixe de PV et de dégâts
+## par manche de plus (D25 : une courbe sans palier) et `apres_table` multiplie vitesse et
+## résistance une fois par manche de plus ; les dégâts passent par `multiplicateur_degats`
+## (D25) ; chaque accélération dont le temps est atteint multiplie pv, dégâts et vitesse.
 static func multiplicateurs(donnees: Donnees, manche: int, temps: float) -> Dictionary:
 	var diff: Dictionary = donnees.difficulte
 	var paliers: Array = diff["paliers"]
@@ -91,6 +93,12 @@ static func multiplicateurs(donnees: Donnees, manche: int, temps: float) -> Dict
 	for cle: String in ["pv", "degats", "vitesse", "resistance_controle"]:
 		var base := donnees.palier(paliers, manche, cle)
 		m[cle] = base * pow(float(apres.get(cle, 1.0)), en_plus)
+	var lineaire: Dictionary = diff["lineaire"]
+	m["pv"] = float(m["pv"]) + float(lineaire["pv_par_manche"]) * float(en_plus)
+	m["degats"] = (
+		(float(m["degats"]) + float(lineaire["degats_par_manche"]) * float(en_plus))
+		* float(diff["multiplicateur_degats"])
+	)
 	var accelerations: Array = diff["accelerations"]
 	for entree: Variant in accelerations:
 		var a: Dictionary = entree

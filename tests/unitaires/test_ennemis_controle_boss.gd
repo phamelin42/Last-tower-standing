@@ -4,7 +4,7 @@ extends CasDeTest
 ## Cause mesurée : un étourdissement se prolongeait à chaque coup et un gel revenait après huit
 ## coups, sans rien qui laisse le boss respirer ; verrouillé, il n'avançait pas et n'attaquait pas.
 ## Après un étourdissement ou un gel, le boss est immunisé aux deux pendant
-## `partie.json` `controle_boss.immunite_s`. Un ennemi ordinaire reste verrouillable.
+## `partie.json` `controle_boss.immunite_s`. D25 (30/11) : tout ennemi l'est aussi.
 
 const DT := 0.05
 const ENNEMIS_AUTOUR := 700
@@ -134,15 +134,38 @@ func test_apres_l_immunite_le_boss_peut_de_nouveau_etre_controle() -> void:
 	)
 
 
-func test_un_ennemi_ordinaire_reste_etourdi_tant_qu_on_le_renouvelle() -> void:
+func test_un_ennemi_ordinaire_est_immunise_comme_le_boss_apres_un_controle() -> void:
 	var e := Ennemis.new(_d)
 	var i := e.indice_de(_ordinaire(e))
+	e.etourdir(i, 0.6, 1.0)
+	verifier((e.statuts[i] & Types.STATUT_ETOURDI) != 0, "le premier étourdissement porte")
+	var libre := 0
 	for pas: int in int(10.0 / DT):
 		if pas % 10 == 0:
 			e.etourdir(i, 0.6, 1.0)
 		e.avancer(DT, Vector2.ZERO, RAYON_TOUR, 1.0, 1.0)
-		verifier((e.statuts[i] & Types.STATUT_ETOURDI) != 0, "libre à t=%.2f" % (float(pas) * DT))
-	verifier_proche(e.pos[i].x, 1300.0, 0.001, "il n'a pas bougé")
+		if (e.statuts[i] & Types.STATUT_ETOURDI) == 0:
+			libre += 1
+	# Étourdi 0,6 s sur chaque période de 0,6 + 2 s : il bouge la plus grande partie du temps.
+	verifier(float(libre) * DT > 10.0 * 0.6, "libre %.1f s sur 10 s" % (float(libre) * DT))
+	verifier(e.pos[i].x < 1300.0, "il a avancé")
+
+
+func test_un_ennemi_ordinaire_gele_est_immunise_ensuite() -> void:
+	var e := Ennemis.new(_d)
+	var i := e.indice_de(_ordinaire(e))
+	for _k: int in 8:
+		e.givrer(i, 1.0)
+	verifier((e.statuts[i] & Types.STATUT_GELE) != 0, "huit coups gèlent")
+	var pas := 0
+	while (e.statuts[i] & Types.STATUT_GELE) != 0 and pas < 400:
+		e.avancer(DT, Vector2.ZERO, RAYON_TOUR, 1.0, 1.0)
+		pas += 1
+	e.etourdir(i, 0.6, 1.0)
+	for _k: int in 8:
+		e.givrer(i, 1.0)
+	e.avancer(DT, Vector2.ZERO, RAYON_TOUR, 1.0, 1.0)
+	verifier_faux((e.statuts[i] & (Types.STATUT_ETOURDI | Types.STATUT_GELE)) != 0, "immunisé")
 
 
 func test_l_immunite_du_boss_est_une_donnee_positive_validee() -> void:

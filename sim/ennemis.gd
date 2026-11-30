@@ -84,9 +84,9 @@ var _vuln_plafond: float
 var _vuln_duree_max: float
 var _maudit_plafond: float
 var _repousse_max: float
-## Secondes d'immunité du boss à l'étourdissement et au gel après chacun (`controle_boss`). Elle se
-## range dans `etourdi` en valeur négative qui remonte vers 0 : un boss libre n'a pas de tableau
-## de plus, et un ennemi ordinaire n'a jamais d'immunité.
+## Secondes d'immunité de tout ennemi à l'étourdissement et au gel après chacun (`controle_boss`). Elle se
+## range dans `etourdi` en valeur négative qui remonte vers 0 : un ennemi libre n'a pas de tableau
+## de plus (D25 : l'immunité vaut pour tous, plus seulement pour le boss).
 var _immunite_boss: float
 var _rayon_spawn: float
 ## Ce que les siphons ont versé pendant le pas en cours (remis à zéro par `avancer`).
@@ -380,9 +380,9 @@ func givrer(i: int, resistance: float) -> void:
 func etourdir(i: int, duree: float, resistance: float) -> void:
 	if not _vivant(i) or not duree > 0.0 or not is_finite(duree) or _immunise(i):
 		return
-	# Un boss déjà étourdi ne l'est pas plus longtemps : renouveler le coup avant la fin le
+	# Un ennemi déjà étourdi ne l'est pas plus longtemps : renouveler le coup avant la fin le
 	# garderait étourdi à jamais, et l'immunité qui suit la fin n'arriverait jamais.
-	if etourdi[i] > 0.0 and armure[i] == Types.Armure.BOSS and _immunite_boss > 0.0:
+	if etourdi[i] > 0.0 and _immunite_boss > 0.0:
 		return
 	var effective := Combat.duree_etourdissement(duree, _resistance_saine(resistance))
 	if effective > etourdi[i]:
@@ -390,15 +390,15 @@ func etourdir(i: int, duree: float, resistance: float) -> void:
 		_recalculer_bits(i)
 
 
-## Vrai pour un boss dans la fenêtre d'immunité qui suit un étourdissement ou un gel.
+## Vrai pour un ennemi dans la fenêtre d'immunité qui suit un étourdissement ou un gel.
 func _immunise(i: int) -> bool:
 	return etourdi[i] < 0.0
 
 
-## Ouvre la fenêtre d'immunité d'un boss que ni le gel ni l'étourdissement ne tiennent plus. Sans
+## Ouvre la fenêtre d'immunité d'un ennemi que ni le gel ni l'étourdissement ne tiennent plus. Sans
 ## elle, des armes qui renouvellent le contrôle le gardent immobile, sans qu'il attaque.
 func _proteger_boss(i: int) -> void:
-	if armure[i] == Types.Armure.BOSS and _immunite_boss > 0.0 and etourdi[i] == 0.0:
+	if _immunite_boss > 0.0 and etourdi[i] == 0.0:
 		etourdi[i] = -_immunite_boss
 
 
@@ -561,7 +561,7 @@ func avancer(
 		if mort[i] != 0:
 			continue
 		var bits: int = statuts[i]
-		# L'immunité du boss n'a pas de bit : son minuteur avance seul.
+		# L'immunité n'a pas de bit : son minuteur avance seul.
 		if bits != 0 or etourdi[i] < 0.0:
 			_avancer_statuts(i, dt)
 			if mort[i] != 0:
