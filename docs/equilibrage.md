@@ -336,3 +336,18 @@ boss. Aucune graine n'atteint le boss **sans** le vaincre ; le boss tombe en 21 
 **Répartition brute** (affichée en tête du résumé du rapport, avant les classes), « bonne », graines 1 à 50 : boss vaincu en 600 s ou moins
 33 (66 %), boss vaincu en plus de 600 s 13 (26 %), boss atteint et jamais vaincu 0, tour tombée avant le boss 4 (8 %). C'est la
 difficulté réelle, sans grille de classes (`ScenariosDifficulte.devenir`).
+
+## Courbe linéaire, dégâts ×3, immunité de tous (D25, T12.13)
+
+Réglages de Phil (30/11) : PV = 1,754 + pente × (manche − 20), dégâts = 0,417 + 0,1 × (manche − 20), dégâts ennemis ×3,
+immunité de 2 s à l'étourdissement et au gel pour tout ennemi, plancher de défense à 15 %. Boss tué en moins de 600 s, 50 graines :
+
+| Robot, réglage                   | Boss tué < 600 s | Morts avant la manche 20 | Morts à partir de la 20 |
+| -------------------------------- | ---------------- | ------------------------ | ----------------------- |
+| « Bonne », pente 700             | 23               | 7                        | 19                      |
+| « Bonne », pente 500             | 23               | 7                        | 20                      |
+| « Raisonnable », pente 700       | 16               | 11                       | 23                      |
+| « Bonne », pente 700, sans le ×3 | 36               | 2                        | 11                      |
+
+La pente entre 500 et 1 000 ne change rien : les parties se perdent avant le boss, et c'est le ×3, appliqué dès la manche 1,
+qui fait mourir avant la 20 (D16 et D17) et coûte 13 victoires. Cible (25 sur 50) non tenue : les six scénarios T12.11 ne sont pas recalés.
