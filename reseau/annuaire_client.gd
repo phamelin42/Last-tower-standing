@@ -53,6 +53,9 @@ var _annonce_active: bool = false
 var _echange_annonce: _Echange = null
 var _echange_liste: _Echange = null
 var _echange_retrait: _Echange = null
+## Ports dont le retrait attend que le créneau `_echange_retrait` se libère : un changement de port
+## pendant un retrait en cours n'en perd aucun.
+var _retraits_en_attente: Array[int] = []
 var _derniere: Dictionary = {}
 var _port_annonce: int = 0
 var _dernier_envoi_ms: int = -1_000_000
@@ -162,18 +165,12 @@ func retirer_et_quitter() -> void:
 	_echange_annonce = null
 	_abandonner(_echange_liste)
 	_echange_liste = null
-	var cible := analyser_adresse(adresse)
-	if _port_annonce > 0 and not cible.is_empty():
-		_echange_retrait = _ouvrir(
-			AnnuaireProtocole.Type.RETRAIT,
-			AnnuaireProtocole.encoder_retrait(_port_annonce),
-			cible,
-			delai_reponse_annonce_ms
-		)
+	_retirer_port(_port_annonce)
+	_port_annonce = 0
+	_lancer_retrait_suivant()
 	if _echange_retrait == null:
 		queue_free()
 		return
-	_port_annonce = 0
 	if is_inside_tree():
 		var racine := get_tree().root
 		if get_parent() != racine:
@@ -200,9 +197,10 @@ func avancer() -> void:
 		annonce_terminee.emit(e.etat, e.statut)
 	if _echange_retrait != null and _avancer(_echange_retrait, t):
 		_echange_retrait = null
-		if _quitte:
-			queue_free()
-			return
+	_lancer_retrait_suivant()
+	if _quitte and _echange_retrait == null:
+		queue_free()
+		return
 	_planifier(t)
 
 
@@ -215,16 +213,9 @@ func _planifier(t: int) -> void:
 	var salon: Dictionary = voulue
 	if salon.is_empty():
 		_annonce_active = false
-		if _port_annonce > 0:
-			var cible := analyser_adresse(adresse)
-			if not cible.is_empty():
-				_echange_retrait = _ouvrir(
-					AnnuaireProtocole.Type.RETRAIT,
-					AnnuaireProtocole.encoder_retrait(_port_annonce),
-					cible,
-					delai_reponse_annonce_ms
-				)
-			_port_annonce = 0
+		_retirer_port(_port_annonce)
+		_port_annonce = 0
+		_lancer_retrait_suivant()
 		return
 	var change := not _meme_salon(salon, _derniere)
 	var due := t >= _prochaine_ms
@@ -237,12 +228,40 @@ func _planifier(t: int) -> void:
 	var octets := _encoder(salon)
 	if octets.is_empty():
 		return
+	# Le salon change de port (la box UPnP a répondu tard) : l'entrée de l'ancien port resterait
+	# listée jusqu'à son expiration. Son retrait part avant l'annonce du nouveau port.
+	if _port_annonce > 0 and _port_annonce != int(salon["port"]):
+		_retirer_port(_port_annonce)
+		_lancer_retrait_suivant()
 	_derniere = salon.duplicate()
 	_dernier_envoi_ms = t
 	_port_annonce = int(salon["port"])
 	annonces_envoyees += 1
 	_echange_annonce = _ouvrir(
 		AnnuaireProtocole.Type.ANNONCE, octets, cible, delai_reponse_annonce_ms
+	)
+
+
+## Met le retrait du port `port` en file (ignoré si `port` n'est pas un port annoncé).
+func _retirer_port(port: int) -> void:
+	if port > 0 and not _retraits_en_attente.has(port):
+		_retraits_en_attente.append(port)
+
+
+## Ouvre le retrait suivant si le créneau est libre ; sans annuaire valide, la file est abandonnée.
+func _lancer_retrait_suivant() -> void:
+	if _echange_retrait != null or _retraits_en_attente.is_empty():
+		return
+	var cible := analyser_adresse(adresse)
+	if cible.is_empty():
+		_retraits_en_attente.clear()
+		return
+	var port: int = _retraits_en_attente.pop_front()
+	_echange_retrait = _ouvrir(
+		AnnuaireProtocole.Type.RETRAIT,
+		AnnuaireProtocole.encoder_retrait(port),
+		cible,
+		delai_reponse_annonce_ms
 	)
 
 

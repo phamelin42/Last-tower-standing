@@ -151,6 +151,12 @@ func _joueurs_listes() -> int:
 	return int(salons[0]["joueurs"]) if not salons.is_empty() else -1
 
 
+## Vrai quand l'annuaire ne liste qu'un salon, à ce port.
+func _seul_port_liste(port: int) -> bool:
+	var salons := _noeud.service.salons()
+	return salons.size() == 1 and int(salons[0]["port"]) == port
+
+
 func _fournisseur(nom: String, joueurs: int, port: int) -> Callable:
 	return func() -> Dictionary: return {"nom": nom, "joueurs": joueurs, "max": 8, "port": port}
 
@@ -531,6 +537,47 @@ func test_fermer_pendant_une_annonce_en_cours_retire_le_salon() -> void:
 	var r := await _lister(_client(port))
 	verifier_egal(r.get("etat"), AnnuaireClient.Etat.OK)
 	verifier_egal((r["salons"] as Array).size(), 0, "aucun salon fantôme après la fermeture")
+
+
+func test_un_salon_qui_change_de_port_ne_laisse_pas_l_ancien_dans_la_liste() -> void:
+	# La box UPnP répond tard : le salon est d'abord annoncé au port local, puis au port externe.
+	# L'ancien port doit disparaître tout de suite, pas à l'expiration (30 s) de son entrée.
+	var port := _annuaire()
+	var cible: Array[int] = [7777]
+	var hote := _client(port)
+	hote.periode_ms = 150
+	hote.intervalle_min_ms = 0
+	hote.demarrer_annonce(
+		func() -> Dictionary: return {"nom": "Salon", "joueurs": 2, "max": 8, "port": cible[0]}
+	)
+	verifier(await _jusqua(func() -> bool: return _noeud.service.salons().size() == 1), "annoncé")
+	cible[0] = 7778
+	verifier(
+		await _jusqua(func() -> bool: return _seul_port_liste(7778)),
+		"le nouveau port est listé et l'ancien est retiré, bien avant l'expiration"
+	)
+	verifier_egal(_noeud.service.salons().size(), 1, "jamais deux entrées pour un même salon")
+
+
+func test_un_retrait_demande_pendant_un_autre_n_est_pas_perdu() -> void:
+	# Le créneau de retrait est unique : trois ports retirés d'affilée, le deuxième et le troisième
+	# demandés pendant que le premier est en vol, partent tous les trois, dans l'ordre.
+	var port := _faux_annuaire(AnnuaireProtocole.encoder_reponse(AnnuaireProtocole.Statut.ACCEPTE))
+	var hote := _client(port)
+	hote._retirer_port(7777)
+	hote._lancer_retrait_suivant()
+	hote._retirer_port(7778)
+	hote._lancer_retrait_suivant()
+	hote._retirer_port(7779)
+	verifier_egal(
+		hote._retraits_en_attente, [7778, 7779] as Array[int], "en file derrière le premier"
+	)
+	verifier(await _jusqua(func() -> bool: return _faux.recus.size() >= 3), "trois retraits reçus")
+	var ports: Array[int] = []
+	for cadre: PackedByteArray in _faux.recus:
+		var corps: PackedByteArray = AnnuaireProtocole.analyser(cadre)["corps"]
+		ports.append(int(AnnuaireProtocole.decoder_retrait(corps)["port"]))
+	verifier_egal(ports, [7777, 7778, 7779] as Array[int], "chaque port retiré, dans l'ordre")
 
 
 func test_une_partie_lancee_retire_l_annonce_une_seule_fois() -> void:
