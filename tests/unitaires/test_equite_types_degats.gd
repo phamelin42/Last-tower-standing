@@ -1,9 +1,10 @@
 extends CasDeTest
-## Équité des types de dégâts (Phil, 30/11/2026 : « Les armes doivent être équitables »). Le DPS d'un
-## type, pondéré par les armures qu'il rencontre vraiment, ne s'écarte pas de plus de 15 % de celui
-## des cinq types en moyenne : ce que le joueur obtient d'une arme ne dépend pas de son type. Le
-## DPS vient des armes du catalogue (une arme seule, dix ennemis immobiles, une manche de 30 s), les
-## armures de la vraie composition des manches (`Planning`), et la matrice de `efficacite.json`.
+## Équité des types de dégâts (Phil, 30/11/2026 : « Les armes doivent être équitables »). Le DPS
+## d'un type, pondéré par les armures qu'il rencontre vraiment, ne s'écarte pas de plus de 15 % de
+## celui des cinq types en moyenne : ce que le joueur obtient d'une arme ne dépend pas de son type.
+## Le DPS vient des armes du catalogue (une arme seule, dix ennemis immobiles, une manche de 30 s),
+## les armures de la vraie composition des manches (`Planning`), et la matrice de
+## `efficacite.json`.
 
 const DT := 0.05
 const GRAINE := 7
@@ -28,7 +29,7 @@ func avant_chaque() -> void:
 
 
 ## DPS de l'arme seule, au niveau 1 et sans amélioration, contre des ennemis d'armure « aucune »
-## (on divise ensuite par l'efficacité du type contre cette armure : on mesure l'arme, pas la matrice).
+## (on divise ensuite par l'efficacité du type contre cette armure : on mesure l'arme).
 func _dps(id: String) -> float:
 	var a := Arene.new(d, GRAINE)
 	a.inventaire.ajouter(id)
@@ -56,7 +57,7 @@ func _dps_par_type() -> PackedFloat64Array:
 		if KINDS_POSES.has(str(fiche["effets"][0]["kind"])):
 			continue
 		var type_degats := int(fiche["type_degats"])
-		# Les ennemis mesurés ont l'armure « aucune » : on retire son efficacité pour ne garder que l'arme.
+		# Les ennemis mesurés ont l'armure « aucune » : on retire son efficacité de la mesure.
 		var neutre := float((d.efficacite[type_degats] as Array)[Types.Armure.AUCUNE])
 		somme_log[type_degats] += log(maxf(_dps(id) / neutre, 1.0))
 		nombre[type_degats] += 1
