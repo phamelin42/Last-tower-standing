@@ -41,16 +41,16 @@ func test_chaque_icone_citee_existe_et_chaque_couleur_est_connue() -> void:
 		var e: Dictionary = ImagesOffres.entree(id)
 		var chemin: String = ImagesOffres.chemin_icone(String(e["icone"]))
 		verifier(FileAccess.file_exists(chemin), "%s : icône %s" % [id, chemin])
-		verifier(ImagesOffres.COULEURS.has(e["couleur"]), "%s : couleur %s" % [id, e["couleur"]])
+		verifier(ImagesOffres.couleurs().has(e["couleur"]), "%s : couleur %s" % [id, e["couleur"]])
 
 
 func test_les_armes_prennent_la_couleur_de_leur_type_de_degats() -> void:
 	var attendu: Dictionary = {
 		"tranchant": "brique",
-		"perçant": "vert",
+		"perçant": "azur",
 		"magique": "violet",
 		"siège": "brun",
-		"chaos": "pourpre",
+		"chaos": "vert",
 	}
 	for id: Variant in _donnees.armes:
 		var arme: Dictionary = _donnees.armes[id]
@@ -64,10 +64,10 @@ func test_les_armes_prennent_la_couleur_de_leur_type_de_degats() -> void:
 func test_un_bonus_de_degats_d_un_type_prend_la_couleur_de_ce_type() -> void:
 	var attendu: Dictionary = {
 		"tranchant": "brique",
-		"perçant": "vert",
+		"perçant": "azur",
 		"magique": "violet",
 		"siège": "brun",
-		"chaos": "pourpre",
+		"chaos": "vert",
 	}
 	var vus: int = 0
 	for id: Variant in _donnees.ameliorations:
@@ -93,12 +93,6 @@ func test_deux_offres_n_ont_jamais_la_meme_icone_avec_la_meme_couleur() -> void:
 		var cle: String = "%s/%s" % [e["icone"], e["couleur"]]
 		verifier(not vues.has(cle), "%s et %s : même case (%s)" % [id, vues.get(cle, ""), cle])
 		vues[cle] = id
-
-
-func test_les_rapprochements_faibles_sont_des_offres_connues() -> void:
-	var ids: PackedStringArray = ImagesOffres.ids()
-	for id: String in ImagesOffres.RAPPROCHEMENTS_FAIBLES:
-		verifier(ids.has(id), "%s est une offre" % id)
 
 
 func test_chaque_case_composee_existe_et_fait_128_sur_128() -> void:
@@ -138,20 +132,27 @@ func test_le_script_regenere_toutes_les_cases_au_octet_pres() -> void:
 
 
 func test_chaque_dossier_d_icones_a_sa_licence_et_aucune_icone_versionnee_ne_dort() -> void:
-	for pack: String in ["ravenmore", "ludicarts"]:
-		var dossier: String = "res://assets/icones/%s/" % pack
-		verifier(FileAccess.file_exists(dossier + "LICENCE.md"), "%s : LICENCE.md" % pack)
 	var utilisees: Dictionary = {}
 	for id: String in ImagesOffres.ids():
 		utilisees[ImagesOffres.chemin_icone(String(ImagesOffres.entree(id)["icone"]))] = true
-	for f: String in DirAccess.get_files_at("res://assets/icones/ludicarts/"):
-		if f.ends_with(".png"):
-			var chemin: String = "res://assets/icones/ludicarts/" + f
-			verifier(utilisees.has(chemin), "%s ne sert à aucune offre" % chemin)
+	for pack: String in ["ravenmore", "ludicarts", "painterly", "dustychest"]:
+		var dossier: String = "res://assets/icones/%s/" % pack
+		verifier(FileAccess.file_exists(dossier + "LICENCE.md"), "%s : LICENCE.md" % pack)
+		if pack == "ravenmore":
+			continue
+		for f: String in DirAccess.get_files_at(dossier):
+			if f.ends_with(".png"):
+				verifier(utilisees.has(dossier + f), "%s%s ne sert à aucune offre" % [dossier, f])
 
 
-func test_un_rapprochement_faible_n_est_jamais_un_doublon_ni_une_offre_inconnue() -> void:
-	var vus: Dictionary = {}
-	for id: String in ImagesOffres.RAPPROCHEMENTS_FAIBLES:
-		verifier(not vus.has(id), "%s est listé deux fois" % id)
-		vus[id] = true
+func test_chaque_type_de_degats_a_sa_teinte_et_les_familles_gardent_la_leur() -> void:
+	var types: Array[String] = ["brique", "azur", "violet", "brun", "vert"]
+	var teintes: Dictionary = {}
+	for nom: Variant in ImagesOffres.couleurs():
+		var groupe: Dictionary = ImagesOffres.couleurs()[nom]
+		if types.has(String(nom)):
+			verifier_non_nul(groupe["teinte"], "%s : une teinte de type" % nom)
+			verifier(not teintes.has(groupe["teinte"]), "%s : teinte déjà prise" % nom)
+			teintes[groupe["teinte"]] = nom
+		else:
+			verifier_egal(groupe["teinte"], null, "%s : une famille n'est pas teintée" % nom)

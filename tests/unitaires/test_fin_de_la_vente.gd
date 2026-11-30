@@ -47,8 +47,12 @@ func test_on_ne_peut_plus_vendre() -> void:
 	verifier_faux(arene.boutique.has_method(nom), "Boutique")
 	verifier_faux(arene.inventaire.has_method("retirer_arme"), "Inventaire")
 	verifier_faux(Partie.new(d, AidesPartie.config(1)).has_method("intention_" + nom), "Partie")
-	verifier_faux(SourceLocale.new().has_method(nom), "SourceLocale")
-	verifier_faux(Client.new().has_method(nom), "Client")
+	var source := SourceLocale.new()
+	verifier_faux(source.has_method(nom), "SourceLocale")
+	source.free()
+	var client := Client.new()
+	verifier_faux(client.has_method(nom), "Client")
+	client.free()
 	verifier_faux(d.partie.has("vente_" + "ratio"), "partie.json")
 
 

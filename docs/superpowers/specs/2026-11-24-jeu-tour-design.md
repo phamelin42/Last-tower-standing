@@ -124,8 +124,10 @@ tools/           install-godot.sh, scripts de vérification
 
 ### 5.3 Boutique
 
-- À chaque manche, **4 offres** tirées selon leur rareté : commune, peu commune, rare, épique.
-  Les poids de chaque rareté évoluent au fil des manches (`data/boutique.json`).
+- À chaque manche, **8 offres** sur deux lignes de quatre, comme dans la map : **quatre armes**
+  puis **quatre améliorations** (T12.12, Phil, 27/11/2026). Chacune est tirée selon sa rareté :
+  commune, peu commune, rare, épique (puis ancestrale et souveraine en fin de partie). Les poids de
+  chaque rareté évoluent au fil des manches (`data/boutique.json`).
 - **Relancer** coûte de l'or ; le coût augmente à chaque relance dans la même manche, puis
   revient au départ à la manche suivante. Certains objets donnent des relances gratuites.
 - Une offre achetée disparaît de l'offre en cours.

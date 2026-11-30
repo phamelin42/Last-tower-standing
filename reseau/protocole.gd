@@ -52,7 +52,8 @@ enum Intention {
 ## 11 : plus d'intention `VENDRE` (la vente disparaît du jeu, D23) ; son numéro est refusé.
 ## 12 : chaque arme de l'état d'arène porte son niveau (1 octet de plus par arme, D23).
 ## 13 : la rareté d'une offre tient sur trois bits (six raretés, ancestrale et souveraine, T12.6).
-const VERSION: int = 13
+## 14 : la boutique a huit offres, quatre armes puis quatre améliorations (T12.12).
+const VERSION: int = 14
 ## Taille du jeton d'hôte ; un bonjour sans jeton en porte 0.
 const JETON_OCTETS: int = 8
 const MAX_ENNEMIS: int = 2000

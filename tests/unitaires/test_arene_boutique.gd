@@ -208,7 +208,7 @@ func test_relance_debite_puis_augmente() -> void:
 	verifier_egal(_vue(a).cout_relance, 75, "la suivante coûte 25 de plus")
 	verifier_egal(a.relancer(), Types.Resultat.OK)
 	verifier_egal(a.economie.argent, 375)
-	verifier_egal(_vue(a).offres.size(), 4, "toujours quatre offres")
+	verifier_egal(_vue(a).offres.size(), 8, "toujours huit offres")
 	a.economie.argent = 10
 	verifier_egal(a.relancer(), Types.Resultat.OR_INSUFFISANT)
 	verifier_egal(a.economie.argent, 10)

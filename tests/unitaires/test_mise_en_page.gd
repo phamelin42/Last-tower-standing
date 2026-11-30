@@ -21,6 +21,11 @@ const OPACITE_MIN := 0.9
 const SURFACE_AVANT: Array[float] = [328080.0, 427280.0, 454456.0, 585360.0]
 ## Avance exigée sur la part maximale dans le cas pire de la boutique (suivi S15).
 const MARGE_PIRE_CAS := 2.0
+## Part de la surface d'avant T8.20 que la boutique ne dépasse pas : huit cartes sur deux lignes
+## (T12.12) ont remplacé l'exigence d'être 30 % plus petite (0,7).
+const PART_SURFACE_MAX := 0.9
+## La croix qui précède le prix d'une offre que l'or ne paie pas (T12.12, plus de ligne de note).
+const MARQUE_OR_MANQUANT := "✗"
 const ECHELLES_EXTREMES: Array[float] = [0.75, 1.25]
 
 var _donnees: Donnees
@@ -343,7 +348,13 @@ func test_aucun_texte_ne_deborde_ni_ne_se_coupe_a_75_et_125_pour_cent() -> void:
 			var jeu := await _jeu_a(zone)
 			var ecran := Rect2(Vector2.ZERO, zone)
 			verifier(ecran.encloses(jeu.hud.rect_barre()), "barre dans la fenêtre")
-			verifier(ecran.encloses(jeu.boutique.rect_bandeau()), "bandeau dans la fenêtre")
+			verifier(
+				ecran.encloses(jeu.boutique.rect_bandeau()),
+				(
+					"bandeau %s dans la fenêtre %s (échelle %s)"
+					% [jeu.boutique.rect_bandeau(), zone, echelle]
+				)
+			)
 			for panneau: Control in [jeu.hud, jeu.boutique]:
 				for noeud: Node in panneau.find_children("*", "Label", true, false):
 					var libelle := noeud as Label
@@ -449,12 +460,29 @@ func test_aucun_libelle_ne_se_coupe_avec_les_plus_longs_noms_reels_a_75_et_125_p
 					. get_string_size(libelle.text, 0, -1, libelle.get_theme_font_size("font_size"))
 					. x
 				)
-				if libelle.text.begins_with(tr("BOUTIQUE_OR_INSUFFISANT")):
+				if (
+					libelle.name.begins_with("Prix")
+					and libelle.text.begins_with(MARQUE_OR_MANQUANT)
+				):
 					notes_or += 1
 				if libelle.autowrap_mode == TextServer.AUTOWRAP_OFF:
 					verifier(
 						largeur <= libelle.size.x + 1.0, "« %s » coupé %s" % [libelle.text, ou]
 					)
+				elif libelle.name.begins_with("Nom"):
+					# Huit cartes sur deux lignes (T12.12) : un nom prend deux lignes au plus ;
+					# au-delà il finit par des points de suspension, et l'infobulle de la carte le
+					# donne entier.
+					var carte := jeu.boutique.find_child(
+						"Carte" + libelle.name.trim_prefix("Nom"), true, false
+					)
+					var entier := libelle.get_visible_line_count() == libelle.get_line_count()
+					var tronque := (
+						libelle.max_lines_visible == 2
+						and libelle.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS
+						and (carte as Control).tooltip_text.contains(libelle.text)
+					)
+					verifier(entier or tronque, "« %s » : nom perdu %s" % [libelle.text, ou])
 				else:
 					verifier_egal(
 						libelle.get_visible_line_count(),
@@ -489,7 +517,6 @@ func test_aucun_libelle_ne_se_coupe_avec_les_plus_longs_noms_reels_a_75_et_125_p
 func test_la_note_or_insuffisant_tient_entiere_sans_depasser_les_seuils() -> void:
 	_donnees = AidesPartie.donnees({"economie.json": [[["or_depart"], 0]]})
 	var police := ThemeJeu.police()
-	var texte := tr("BOUTIQUE_OR_INSUFFISANT")
 	for echelle: float in ECHELLES_EXTREMES:
 		for resolution: Vector2 in RESOLUTIONS:
 			var zone := resolution / echelle
@@ -498,19 +525,17 @@ func test_la_note_or_insuffisant_tient_entiere_sans_depasser_les_seuils() -> voi
 			var ou := "à %s, échelle %s" % [resolution, echelle]
 			var vues := 0
 			for i: int in BoutiqueUi.NB_OFFRES:
-				var note := jeu.boutique.find_child("Note%d" % i, true, false) as Label
-				if note == null or not note.visible:
+				var prix := jeu.boutique.find_child("Prix%d" % i, true, false) as Label
+				if (
+					prix == null
+					or not prix.visible
+					or not prix.text.begins_with(MARQUE_OR_MANQUANT)
+				):
 					continue
 				vues += 1
-				verifier_egal(note.text, texte, "note de la carte %d %s" % [i, ou])
-				verifier(not note.clip_text, "note non rognée %s" % ou)
-				verifier_egal(
-					note.get_visible_line_count(), note.get_line_count(), "ligne masquée %s" % ou
-				)
-				var largeur := police.get_string_size(note.text, 0, -1, 16).x
-				verifier(
-					note.get_line_count() > 1 or largeur <= note.size.x + 1.0, "note coupée %s" % ou
-				)
+				# Le prix d'une offre que l'or ne paie pas porte la croix : il tient entier.
+				var largeur := police.get_string_size(prix.text, 0, -1, 16).x
+				verifier(largeur <= prix.size.x + 1.0, "prix coupé %s (%s)" % [ou, prix.text])
 			verifier(vues > 0, "au moins une note affichée %s" % ou)
 			verifier(
 				jeu.boutique.rect_bandeau_minimal().y <= MiseEnPage.PART_MAX_BOUTIQUE * zone.y,
@@ -575,8 +600,8 @@ func test_le_pire_cas_de_la_boutique_tient_dans_la_part_maximale_a_125_pour_cent
 			var ou := "à %s, échelle %s" % [resolution, echelle]
 			var notes_or := 0
 			for i: int in BoutiqueUi.NB_OFFRES:
-				var note := jeu.boutique.find_child("Note%d" % i, true, false) as Label
-				if note != null and note.visible and note.text == tr("BOUTIQUE_OR_INSUFFISANT"):
+				var prix := jeu.boutique.find_child("Prix%d" % i, true, false) as Label
+				if prix != null and prix.visible and prix.text.begins_with(MARQUE_OR_MANQUANT):
 					notes_or += 1
 			verifier_egal(
 				notes_or, BoutiqueUi.NB_OFFRES, "« Or insuffisant » sur chaque carte %s" % ou
@@ -628,7 +653,8 @@ func _noms_les_plus_longs() -> Array[String]:
 	return noms
 
 
-## D13 : la boutique prenait trop de place, elle doit perdre au moins 30 % de sa surface.
+## D13 : la boutique prenait trop de place (T8.20 : 30 % de moins) ; avec huit offres (T12.12) elle
+## ne dépasse plus 90 % de la surface d'avant.
 func test_la_boutique_est_au_moins_30_pour_cent_plus_petite_qu_avant() -> void:
 	_donnees = AidesPartie.donnees()
 	verifier_egal(SURFACE_AVANT.size(), RESOLUTIONS.size())
@@ -640,7 +666,7 @@ func test_la_boutique_est_au_moins_30_pour_cent_plus_petite_qu_avant() -> void:
 				var rect := panneau.get_global_rect()
 				surface += rect.size.x * rect.size.y
 		verifier(
-			surface <= 0.7 * SURFACE_AVANT[i],
+			surface <= PART_SURFACE_MAX * SURFACE_AVANT[i],
 			"à %s : %.0f px² pour %.0f avant" % [RESOLUTIONS[i], surface, SURFACE_AVANT[i]]
 		)
 		_liberer(jeu)

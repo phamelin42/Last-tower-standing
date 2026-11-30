@@ -284,6 +284,7 @@ func test_la_vignette_lit_les_pv_de_la_vue_globale_meme_d_une_arene_jamais_regar
 	m.definir_pv(_id(4), 50.0, 100.0)
 	m.afficher(_vue(), globale, LOCAL, Rect2())
 	verifier_proche(float(m.vignettes[3]["pv"]), 0.5, 0.0001, "repli sur les PV vus en regardant")
+	m.free()
 
 
 func test_une_vignette_par_autre_joueur_avec_son_nom_et_sa_barre_de_pv() -> void:

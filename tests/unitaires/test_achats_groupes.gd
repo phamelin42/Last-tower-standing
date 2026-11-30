@@ -63,14 +63,16 @@ func _vue(prix: Array[int], argent: int) -> VueArene:
 	vue.argent = argent
 	var armes := _ids(_donnees.armes)
 	var amelios := _ids(_donnees.ameliorations)
+	# Quatre offres : trois armes et une amélioration ; huit : quatre armes puis quatre améliorations.
+	var nb_armes := 3 if prix.size() <= 4 else 4
 	for i: int in prix.size():
-		var arme := i < 3
+		var arme := i < nb_armes
 		(
 			vue
 			. offres
 			. append(
 				{
-					"id": armes[i] if arme else amelios[0],
+					"id": armes[i] if arme else amelios[i],
 					"genre": Types.Genre.ARME if arme else Types.Genre.AMELIORATION,
 					"rarete": Types.Rarete.COMMUNE,
 					"prix": prix[i],
@@ -83,15 +85,6 @@ func _vue(prix: Array[int], argent: int) -> VueArene:
 
 func _bouton(nom: String) -> Button:
 	return _ui.find_child(nom, true, false) as Button
-
-
-func _boutons_achat() -> Array[Button]:
-	var sortie: Array[Button] = []
-	for noeud: Node in _ui.find_children("*", "Button", true, false):
-		var b := noeud as Button
-		if b.theme_type_variation in [ThemeJeu.TYPE_ACHAT, ThemeJeu.TYPE_ACHAT_INSUFFISANT]:
-			sortie.append(b)
-	return sortie
 
 
 func _touche(code: Key) -> InputEventKey:
@@ -147,25 +140,90 @@ func test_tout_acheter_ecarte_une_arme_nouvelle_quand_les_emplacements_sont_plei
 # --- Touches affichées ---------------------------------------------------------------------
 
 
-func test_chaque_bouton_acheter_porte_la_touche_de_son_offre() -> void:
-	_ui.afficher(_vue([100, 200, 300, 400], 1000))
-	var boutons := _boutons_achat()
-	verifier_egal(boutons.size(), 4)
-	for i: int in 4:
-		verifier_egal(boutons[i].text, "Acheter (%d)" % (i + 1), "offre %d" % (i + 1))
+func _touche_affichee(i: int) -> String:
+	return (_ui.find_child("Touche%d" % i, true, false) as Label).text
+
+
+func test_chaque_carte_porte_la_touche_de_son_offre_de_1_a_8() -> void:
+	_ui.afficher(_vue([100, 200, 300, 400, 500, 600, 700, 800], 1000))
+	for i: int in 8:
+		verifier_egal(_touche_affichee(i), "[%d]" % (i + 1), "offre %d" % (i + 1))
 
 
 func test_la_touche_affichee_suit_la_table_d_entrees() -> void:
 	InputMap.action_erase_events(ACTIONS_OFFRES[0])
 	InputMap.action_add_event(ACTIONS_OFFRES[0], _touche(KEY_Q))
 	_ui.afficher(_vue([100, 200, 300, 400], 1000))
-	verifier_egal(_boutons_achat()[0].text, "Acheter (Q)")
+	verifier_egal(_touche_affichee(0), "[Q]")
 
 
-func test_sans_touche_liee_le_bouton_reste_lisible() -> void:
+func test_sans_touche_liee_la_carte_n_affiche_pas_de_crochets() -> void:
 	InputMap.action_erase_events(ACTIONS_OFFRES[2])
 	_ui.afficher(_vue([100, 200, 300, 400], 1000))
-	verifier_egal(_boutons_achat()[2].text, "Acheter")
+	verifier_egal(_touche_affichee(2), "")
+
+
+# --- Deux lignes de quatre -----------------------------------------------------------------
+
+
+func test_huit_cartes_sur_deux_lignes_de_quatre_les_armes_en_haut() -> void:
+	_ui.afficher(_vue([100, 200, 300, 400, 500, 600, 700, 800], 1000))
+	await attendre_images(3)
+	var haut := (_ui.find_child("Carte0", true, false) as Control).get_global_rect().position.y
+	var bas := (_ui.find_child("Carte4", true, false) as Control).get_global_rect().position.y
+	verifier(bas > haut + 50.0, "la seconde ligne est sous la première (%s, %s)" % [haut, bas])
+	for i: int in 8:
+		var carte := _ui.find_child("Carte%d" % i, true, false) as Control
+		var attendu := haut if i < 4 else bas
+		verifier_proche(carte.get_global_rect().position.y, attendu, 1.0, "carte %d" % i)
+		if i % 4 > 0:
+			var voisine := _ui.find_child("Carte%d" % (i - 1), true, false) as Control
+			verifier(
+				carte.get_global_rect().position.x > voisine.get_global_rect().position.x,
+				"carte %d à droite de la précédente" % i
+			)
+
+
+func test_la_carte_entiere_est_le_bouton_d_achat_et_garde_un_focus_visible() -> void:
+	_ui.afficher(_vue([100, 200, 300, 400, 500, 600, 700, 800], 1000))
+	await attendre_images(3)
+	for i: int in 8:
+		var carte := _ui.find_child("Carte%d" % i, true, false) as Control
+		var achat := _ui.find_child("Achat%d" % i, true, false) as Button
+		verifier_non_nul(achat, "bouton de la carte %d" % i)
+		verifier(
+			achat.size.x >= carte.size.x - 12.0 and achat.size.y >= carte.size.y - 6.0,
+			"le bouton couvre la carte %d : %s pour %s" % [i, achat.size, carte.size]
+		)
+		verifier(achat.focus_mode == Control.FOCUS_ALL, "carte %d : focalisable" % i)
+		var filet := achat.get_theme_stylebox("focus") as StyleBoxFlat
+		verifier(filet != null and filet.border_width_left >= 2, "carte %d : filet de focus" % i)
+
+
+func test_un_clic_sur_la_carte_envoie_l_achat_de_son_indice() -> void:
+	_ui.afficher(_vue([100, 200, 300, 400, 500, 600, 700, 800], 1000))
+	for i: int in 8:
+		(_ui.find_child("Achat%d" % i, true, false) as Button).pressed.emit()
+	var indices: Array[int] = []
+	for appel: Dictionary in _source.appels:
+		if appel["nom"] == "acheter":
+			indices.append(int(appel["args"][0]))
+	verifier_egal(indices, [0, 1, 2, 3, 4, 5, 6, 7] as Array[int])
+
+
+func test_vendu_et_or_insuffisant_s_ecrivent_sur_la_carte_pas_seulement_en_couleur() -> void:
+	var vue := _vue([100, 5000, 300, 400, 500, 600, 700, 800], 1000)
+	vue.offres[0]["vendu"] = true
+	_ui.afficher(vue)
+	var prix0 := (_ui.find_child("Prix0", true, false) as Label).text
+	var prix1 := (_ui.find_child("Prix1", true, false) as Label).text
+	var prix2 := (_ui.find_child("Prix2", true, false) as Label).text
+	verifier_egal(prix0, "Vendu")
+	verifier(prix1.begins_with("✗"), "or insuffisant : croix devant le prix (%s)" % prix1)
+	verifier_faux(prix2.begins_with("✗") or prix2 == "Vendu", "offre payable : prix seul")
+	var infobulle := (_ui.find_child("Carte1", true, false) as Control).tooltip_text
+	verifier(infobulle.contains("Or insuffisant"), "l'infobulle le dit : " + infobulle)
+	verifier(infobulle.contains(Nombres.groupe(4000)), "et dit combien d'or manque : " + infobulle)
 
 
 # --- Le bouton et la touche ----------------------------------------------------------------

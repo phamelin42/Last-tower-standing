@@ -20,6 +20,25 @@ lanceur() {
 	godot --headless --path . --script res://tests/lanceur.gd -- "$@"
 }
 
+# Avertissement du moteur à la sortie quand des objets ne sont pas libérés (S4). Sa présence dans le
+# journal d'une suite verte est un échec ; le contrôle du lanceur, dont un test fuit exprès
+# (`tests/controle/test_orphelin_volontaire.gd`), prouve que ce texte est bien celui du moteur.
+AVERTISSEMENT_FUITE="ObjectDB instances were leaked"
+
+# Lance le lanceur, garde son journal pour y chercher l'avertissement de fuite, rend son code.
+lanceur_et_fuites() {
+	local journal code=0
+	journal=$(mktemp)
+	lanceur "$@" 2>&1 | tee "$journal" || code=$?
+	if grep -q "$AVERTISSEMENT_FUITE" "$journal"; then
+		FUITE_VUE=1
+	else
+		FUITE_VUE=0
+	fi
+	rm -f "$journal"
+	return "$code"
+}
+
 # Chaque script GDScript suivi par git doit avoir son `.gd.uid` suivi, et réciproquement : un
 # `.uid` absent de l'index est recréé par Godot dans une autre copie, et la fusion échoue.
 # `.claude/` est ignoré (worktrees des agents).
@@ -109,10 +128,20 @@ executer_etape() {
 		gdformat --check "${dossiers[@]}"
 		;;
 	tests)
-		lanceur
+		lanceur_et_fuites || return "$?"
+		if [[ "$FUITE_VUE" -ne 0 ]]; then
+			echo "étape tests : le moteur signale « $AVERTISSEMENT_FUITE » : un test crée un objet sans" \
+				"le libérer (voir « nœud(s) orphelin(s) » ci-dessus, ou lancer avec --verbose)" >&2
+			return 1
+		fi
 		;;
 	controle)
-		lanceur --controle
+		lanceur_et_fuites --controle || return "$?"
+		if [[ "$FUITE_VUE" -ne 1 ]]; then
+			echo "étape controle : le test qui fuit exprès n'a pas produit « $AVERTISSEMENT_FUITE » :" \
+				"le texte du moteur a changé, ou la fuite n'est plus détectée" >&2
+			return 1
+		fi
 		;;
 	integration)
 		if [[ -f tools/integration.sh ]]; then
