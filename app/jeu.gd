@@ -87,6 +87,7 @@ func _ready() -> void:
 	fin.observer.connect(_observer)
 	fin.continuer_sans_fin.connect(_continuer_sans_fin)
 	boutique.repli_change.connect(_sur_repli)
+	boutique.hauteur_changee.connect(_placer)
 	_construire_minicarte()
 	_sons = LecteurSons.new()
 	_sons.name = "Sons"

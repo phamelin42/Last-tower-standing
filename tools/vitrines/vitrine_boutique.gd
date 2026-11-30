@@ -1,19 +1,27 @@
 class_name VitrineBoutique
 extends Node
 ## Vitrine de la boutique réelle (S25), à capturer par `tools/capturer.sh` : une vraie partie solo
-## (`scenes/jeu.tscn`) dont la boutique montre quatre offres choisies (trois armes de types, de
-## mécaniques et de statuts différents, une amélioration) et les armes équipées. `-- --sans-reperes`
-## cache les repères d'arme (icônes de la carte et du type dans la grille) : l'état d'avant.
-## `-- --echelle 1.25` règle la taille de l'interface, `-- --offres a,b,c,d` choisit les offres.
+## (`scenes/jeu.tscn`) dont la boutique montre huit offres choisies sur deux lignes (quatre armes de
+## types, de mécaniques et de statuts différents, puis quatre améliorations) et les armes équipées.
+## `-- --sans-reperes` cache les repères d'arme (icônes de la carte et du type dans la grille) :
+## l'état d'avant.
+## `-- --echelle 1.25` règle la taille de l'interface, `-- --offres a,b,…` choisit les offres.
 
 const OPTION_SANS := "--sans-reperes"
 const OPTION_ECHELLE := "--echelle"
 const OPTION_OFFRES := "--offres"
 const OFFRES_DEFAUT: Array[String] = [
-	"lame_de_fil", "tempete_de_malefices", "colosse_de_pierre", "affutage_fin"
+	"lame_de_fil",
+	"tempete_de_malefices",
+	"colosse_de_pierre",
+	"guillotine_a_vapeur",
+	"affutage_fin",
+	"forge_du_maitre",
+	"coeur_du_desordre",
+	"fondations_de_pierre",
 ]
 const ARMES_EQUIPEES := 6
-const OR := 5000
+const OR := 1200
 const ZONE := Vector2(1152.0, 648.0)
 
 var _jeu: Jeu

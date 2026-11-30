@@ -75,6 +75,8 @@ func _texte_carte(i: int) -> String:
 	for noeud: Node in carte.find_children("*", "Label", true, false):
 		var l := noeud as Label
 		morceaux.append(l.text if l.visible else "")
+	# Huit cartes compactes (T12.12) : le niveau suivant et son gain se lisent dans l'infobulle.
+	morceaux.append((carte as Control).tooltip_text)
 	return "\n".join(morceaux)
 
 

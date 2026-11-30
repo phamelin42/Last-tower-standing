@@ -9,7 +9,7 @@ static var _cache: Dictionary = {}
 
 ## Texture de la case de l'offre, ou `null` si l'identifiant est inconnu.
 static func texture(id: String) -> Texture2D:
-	if not ImagesOffres.OFFRES.has(id):
+	if ImagesOffres.entree(id).is_empty():
 		return null
 	if not _cache.has(id):
 		_cache[id] = load(ImagesOffres.chemin_case(id)) as Texture2D
