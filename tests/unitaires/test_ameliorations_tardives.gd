@@ -22,6 +22,11 @@ const FAMILLES: Dictionary = {
 	"braise_de_phenix": ["cendre_des_ages", "flamme_souveraine"],
 }
 
+## D24 (T12.9b) : deux ancestrales et deux souveraines de plus, qui ajoutent à chaque coup un
+## pourcentage des PV max de la cible (`degats_pct_pv_max`).
+const PCT_ANCESTRALES: Array[String] = ["fendoir_des_ages", "serre_des_ancetres"]
+const PCT_SOUVERAINES: Array[String] = ["faucheur_souverain", "couperet_souverain"]
+
 var d: Donnees
 
 
@@ -37,7 +42,7 @@ func _effet(id: String) -> Dictionary:
 	return ((d.ameliorations[id] as Dictionary)["effets"] as Array)[0]
 
 
-func test_il_y_a_vingt_ameliorations_de_fin_de_partie_dix_par_rarete() -> void:
+func test_il_y_a_vingt_quatre_ameliorations_de_fin_de_partie_douze_par_rarete() -> void:
 	verifier_egal(FAMILLES.size(), 10, "les dix familles des épiques")
 	var anc := 0
 	var sou := 0
@@ -47,8 +52,32 @@ func test_il_y_a_vingt_ameliorations_de_fin_de_partie_dix_par_rarete() -> void:
 				anc += 1
 			Types.Rarete.SOUVERAINE:
 				sou += 1
-	verifier_egal(anc, 10, "ancestrales")
-	verifier_egal(sou, 10, "souveraines")
+	verifier_egal(anc, 10 + PCT_ANCESTRALES.size(), "ancestrales")
+	verifier_egal(sou, 10 + PCT_SOUVERAINES.size(), "souveraines")
+
+
+func test_les_ameliorations_de_pourcentage_de_pv_max_ont_leur_rarete_leur_prix_et_leur_stat(
+) -> void:
+	var groupes: Array = [
+		[PCT_ANCESTRALES, Types.Rarete.ANCESTRALE, PRIX_ANCESTRALE],
+		[PCT_SOUVERAINES, Types.Rarete.SOUVERAINE, PRIX_SOUVERAINE],
+	]
+	for groupe: Array in groupes:
+		for id: String in groupe[0]:
+			verifier(d.ameliorations.has(id), id + " existe")
+			if not d.ameliorations.has(id):
+				continue
+			verifier_egal(_rarete(id), int(groupe[1]), id + " : rareté")
+			var prix := int((d.ameliorations[id] as Dictionary)["prix"])
+			var bornes: Array[int] = groupe[2]
+			verifier(prix >= bornes[0] and prix <= bornes[1], "%s : prix %d" % [id, prix])
+			var effet := _effet(id)
+			verifier_egal(effet["stat"], "degats_pct_pv_max", id + " : statistique")
+			var plafond := float((d.partie["ameliorations"] as Dictionary)["pct_pv_max_plafond"])
+			verifier(
+				float(effet["valeur"]) > 0.0 and float(effet["valeur"]) <= plafond,
+				"%s : valeur %s dans le plafond" % [id, effet["valeur"]]
+			)
 
 
 func test_chaque_famille_a_son_ancestrale_et_sa_souveraine_aux_ratios_de_phil() -> void:

@@ -127,6 +127,7 @@ func _stats_valides() -> Dictionary:
 		"mana_max_mult": {"stat": "mana_max_mult", "valeur": 0.1},
 		"mana_rupture_etourdit": {"stat": "mana_rupture_etourdit", "rayon": 100.0, "duree": 2.0},
 		"degats_tant_que_mana": {"stat": "degats_tant_que_mana", "valeur": 0.1},
+		"degats_pct_pv_max": {"stat": "degats_pct_pv_max", "valeur": 0.01},
 		"reduction_tant_que_mana": {"stat": "reduction_tant_que_mana", "valeur": 0.1},
 		"revenu_contre_pv": {"stat": "revenu_contre_pv", "pv": 100.0, "or": 20},
 		"copie_prochaine_offre": {"stat": "copie_prochaine_offre", "raretes_max": "rare"},
@@ -732,6 +733,7 @@ func test_les_stats_neutres_au_depart() -> void:
 		"armure_croissante",
 		"armure_croissante_max",
 		"degats_tant_que_mana",
+		"degats_pct_pv_max",
 		"reduction_tant_que_mana",
 	]:
 		verifier_proche(float(s.get(nom)), 0.0, 0.000001, nom)

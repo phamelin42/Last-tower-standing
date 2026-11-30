@@ -1,7 +1,7 @@
 extends CasDeTest
 ## D24 : une amélioration de fin de partie ajoute à chaque coup un pourcentage des PV max de la
-## cible. Cumulable jusqu'à un plafond (`partie.json`, `ameliorations.pct_pv_max_plafond`), bien plus
-## bas contre le boss (`pct_pv_max_boss_ratio`). Sans la stat, un coup ne change pas.
+## cible. Cumulable jusqu'à un plafond (`partie.json`, `ameliorations.pct_pv_max_plafond`), bien
+## plus bas contre le boss (`pct_pv_max_boss_ratio`). Sans la stat, un coup ne change pas.
 
 const DT := 0.05
 const PV_MAX := 1.0e6

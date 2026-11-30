@@ -41,8 +41,9 @@ const CIBLES: Dictionary = {
 	"critique": 2,
 }
 const TOTAL_LOT_9 := 87
-## Améliorations de fin de partie (D23, T12.7b) : une ancestrale et une souveraine par épique.
-const TARDIVES := 20
+## Améliorations de fin de partie : 20 de D23 (T12.7b, une ancestrale et une souveraine par
+## épique) et 4 de D24 (T12.9b, dégâts en % des PV max).
+const TARDIVES := 24
 const TOTAL_FINAL := TOTAL_LOT_9 + TARDIVES
 
 ## Les 18 améliorations de T9.10 : id → [famille, stat, clé du paramètre (type, classe ou état)].
@@ -111,7 +112,7 @@ func test_les_familles_terminees_atteignent_leur_cible() -> void:
 
 
 func test_aucune_famille_ne_depasse_le_total_final() -> void:
-	verifier(_donnees.ameliorations.size() <= TOTAL_FINAL, "au plus 107 améliorations")
+	verifier(_donnees.ameliorations.size() <= TOTAL_FINAL, "au plus 111 améliorations")
 
 
 func test_les_quinze_familles_sont_terminees_et_le_lot_ne_derive_pas() -> void:
@@ -133,7 +134,7 @@ func test_chaque_famille_atteint_sa_cible_et_le_total_est_87() -> void:
 		)
 	for famille: Variant in effectifs:
 		verifier(CIBLES.has(famille), "famille inconnue : %s" % famille)
-	verifier_egal(_donnees.ameliorations.size(), TOTAL_FINAL, "87 du lot 9 et 20 de fin de partie")
+	verifier_egal(_donnees.ameliorations.size(), TOTAL_FINAL, "87 du lot 9 et 24 de fin de partie")
 
 
 func test_les_87_ameliorations_ont_un_id_un_nom_une_image_et_une_description_uniques() -> void:

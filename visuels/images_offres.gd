@@ -250,7 +250,7 @@ const OFFRES: Dictionary = {
 	"fendoir_des_ages": ["axe2", "dore"],
 	"serre_des_ancetres": ["axeDouble", "dore"],
 	"faucheur_souverain": ["upg_axeDouble", "dore"],
-	"couperet_souverain": ["axe2", "acier"],
+	"couperet_souverain": ["axe2", "or"],
 }
 
 ## Offres dont l'icône n'est qu'un rapprochement faible, à faire valider par Phil.

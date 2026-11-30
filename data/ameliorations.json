@@ -1736,7 +1736,7 @@
  {
   "id": "faucheur_souverain",
   "nom": "Faucheur souverain",
-  "description": "Chaque coup entame la vie de sa cible bien plus profondément.",
+  "description": "Chaque coup entame profondément la vie de sa cible.",
   "rarete": "souveraine",
   "prix": 9000,
   "categorie": "amelioration",
