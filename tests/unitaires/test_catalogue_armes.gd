@@ -238,7 +238,7 @@ func test_toute_nouvelle_arme_a_une_image_et_un_nom_original() -> void:
 	for type_degats in Types.NOMS_TYPES:
 		for arme in _nouvelles(type_degats):
 			var id: String = arme["id"]
-			verifier(ImagesOffres.OFFRES.has(id), "%s : pas d'image" % id)
+			verifier(not ImagesOffres.entree(id).is_empty(), "%s : pas d'image" % id)
 			verifier(
 				FileAccess.file_exists(ImagesOffres.chemin_case(id)), "%s : case non composée" % id
 			)

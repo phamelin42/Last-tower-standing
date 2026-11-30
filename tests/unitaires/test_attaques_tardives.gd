@@ -13,6 +13,12 @@ func avant_chaque() -> void:
 	m.place = 400
 
 
+func apres_chaque() -> void:
+	# Un `Node2D` hors de l'arbre, avec ses sprites et ses particules : à libérer à la main.
+	if is_instance_valid(m):
+		m.free()
+
+
 func _tardives() -> Array[String]:
 	var ids: Array[String] = []
 	for id: String in d.armes:

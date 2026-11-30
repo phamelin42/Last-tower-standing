@@ -267,7 +267,7 @@ func test_convoi_verse_une_prime_elevee_et_n_inflige_aucun_degat() -> void:
 # --- Vue ---------------------------------------------------------------------------------------
 
 
-func test_vue_quatre_offres_huit_armes_tableaux_alignes() -> void:
+func test_vue_huit_offres_huit_armes_tableaux_alignes() -> void:
 	var a := Arene.new(d, GRAINE)
 	a.demarrer_manche(1, Composition.unique(0), _mult(1.0))
 	for i: int in 8:
@@ -275,7 +275,7 @@ func test_vue_quatre_offres_huit_armes_tableaux_alignes() -> void:
 	a.synchroniser()
 	_avancer(a, 300)
 	var v := _vue(a)
-	verifier_egal(v.offres.size(), 4, "quatre offres")
+	verifier_egal(v.offres.size(), 8, "huit offres")
 	verifier_egal(v.armes.size(), 8, "huit armes")
 	var n := v.ennemis_id.size()
 	verifier_egal(v.ennemis_pos.size(), n)
@@ -364,7 +364,7 @@ func test_intentions_invalides_sont_refusees_sans_effet() -> void:
 	a.inventaire.ajouter("de_pipe")
 	a.synchroniser()
 	var avant := _vue(a).to_dict()
-	for i: int in [-1, 4, 8, 99]:
+	for i: int in [-1, 8, 9, 99]:
 		verifier_egal(a.acheter(i), Types.Resultat.INDICE_INVALIDE, "acheter(%d)" % i)
 	verifier_egal(_vue(a).to_dict(), avant, "aucun effet")
 

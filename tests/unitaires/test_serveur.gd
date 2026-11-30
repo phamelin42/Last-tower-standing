@@ -332,7 +332,7 @@ func test_un_argument_hors_bornes_est_refuse_pour_chaque_genre_a_indice_et_la_ve
 	var s := _serveur()
 	var ids := _lancer(s, 1)
 	for genre: int in [Protocole.Intention.ACHETER]:
-		for arg: int in [-1, 4, 8, 255, 1 << 30, -(1 << 30)]:
+		for arg: int in [-1, 8, 9, 255, 1 << 30, -(1 << 30)]:
 			_attendre(s, 1.0)
 			var r := _intention(s, ids[0], genre, arg)
 			verifier(r != Types.Resultat.OK, "genre %d, argument %d refusé (%d)" % [genre, arg, r])

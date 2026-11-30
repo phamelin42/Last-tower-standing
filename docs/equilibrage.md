@@ -46,8 +46,8 @@ l'arsenal des premières manches :
 - **L'or** : les primes du palier jaune (la bonne stratégie tombait en manche 8 faute d'or) ;
 - **L'offre** : avec 75 armes, la boutique de départ ne proposait parfois aucune arme abordable
   (les communes sont cinq sur dix-huit communes ; les rares coûtent plus de 500 or). Le poids de
-  genre (`poids_genre` de `data/boutique.json`, lu par `Boutique`) règle la part d'armes dans les
-  offres sans toucher aux raretés.
+  genre (`poids_genre`, retiré en T12.12) réglait la part d'armes dans les offres sans toucher aux
+  raretés ; la boutique a depuis deux lignes fixes de quatre offres (armes puis améliorations).
 
 ## Réglages retenus
 
@@ -229,7 +229,7 @@ Robots « bonne » (combat contre le boss jusqu'à 600 s), « bonne » avec prio
   manche 20. La cible « pas avant 20 sur les graines 1 à 10 » est à vérifier sur ces dix graines après la prochaine
   passe de leviers.
 - **Armes en manche 2** : médiane 3, de 1 à 4 (« bonne »), 1 à 5 (« raisonnable ») ; la part d'armes en manche 1
-  (`PART_ARMES_AVANT`) se règle avec le levier de poids de genre, à mesurer avec les gains de puissance.
+  (`PART_ARMES_AVANT`) n'est plus un levier : depuis T12.12 elle vaut toujours une moitié (4 armes sur 8).
 
 ### Vol de vie (Phil l'avait dans son build)
 

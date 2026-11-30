@@ -45,7 +45,7 @@ func test_de_1_a_8_joueurs_600_pas_et_vues_coherentes() -> void:
 			verifier_egal(v.tick, 600)
 			verifier_egal(v.manche, 1, "la manche 1 commence après la préparation")
 			verifier_egal(v.phase, Types.Phase.MANCHE)
-			verifier_egal(v.offres.size(), 4)
+			verifier_egal(v.offres.size(), 8)
 
 
 func test_neuvieme_joueur_refuse() -> void:

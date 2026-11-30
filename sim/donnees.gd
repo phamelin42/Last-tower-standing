@@ -345,7 +345,6 @@ static func _valider_partie(p: Dictionary, err: Array[String]) -> void:
 		_ent("manche_boss", 1.0),
 		_pos("rayon_spawn"),
 		_nn("spawn_baisse_par_manche"),
-		_ent("nb_offres", 1.0),
 		_nn("gel_max_s"),
 		_pos("esquive_k"),
 		_spec("reduction_degats_max", 0.0, true, 0.99),
@@ -459,10 +458,11 @@ static func _valider_boutique(b: Dictionary, err: Array[String]) -> void:
 	for nom in Types.NOMS_RARETES:
 		poids.append(_nn(nom))
 	_table(b, "poids", f, "", err, "manche", poids, false, true)
-	if b.has("poids_genre"):
-		_table(
-			b, "poids_genre", f, "", err, "manche", [_nn("arme"), _nn("amelioration")], false, true
-		)
+	var lignes_ok := _objet(b, "lignes", f, "", err)
+	if lignes_ok:
+		var lignes: Dictionary = b["lignes"]
+		for spec: Dictionary in [_ent("armes", 1.0), _ent("ameliorations", 1.0)]:
+			_nombre(lignes, spec, f, "lignes", err)
 	var relance_ok := _objet(b, "relance", f, "", err)
 	if relance_ok:
 		var relance: Dictionary = b["relance"]

@@ -99,6 +99,9 @@ var _anneau: Texture2D = null
 var _pause_eclat: float = 0.0
 var _nb_salves: int = 0
 var _nb_effets: int = 0
+## Effets « piege » vivants : tant qu'il n'y en a aucun, un impact n'a rien à retirer et ne parcourt
+## pas les effets (`retirer_pieges` tourne à chaque impact).
+var _nb_pieges: int = 0
 var _emetteurs: Array[Dictionary] = []
 var _carre: Texture2D = null
 var _degrade: Gradient = null
@@ -348,6 +351,8 @@ func piege(element: String, depart: Vector2, arrivee: Vector2) -> bool:
 
 ## Le piège posé en `ou` a servi : ses objets au sol disparaissent, ceux d'un autre piège restent.
 func retirer_pieges(ou: Vector2) -> void:
+	if _nb_pieges == 0:
+		return
 	for i: int in range(_vivants.size() - 1, -1, -1):
 		var effet: Dictionary = _vivants[i]
 		if (
@@ -512,6 +517,8 @@ func nouveau(kind: String, planche: String, duree: float) -> Dictionary:
 ## L'état d'un effet qui naît sur le nœud `n`.
 func _fiche(n: Node2D, kind: String, planche: String, duree: float) -> Dictionary:
 	_nb_effets += 1
+	if kind == "piege":
+		_nb_pieges += 1
 	return {
 		"id": _nb_effets,
 		"n": n,
@@ -865,6 +872,8 @@ func _liberer(i: int) -> void:
 	var effet: Dictionary = _vivants[i]
 	var n: Node2D = effet["n"]
 	n.visible = false
+	if String(effet["kind"]) == "piege":
+		_nb_pieges -= 1
 	if String(effet["kind"]) == "eclair":
 		_eclairs_libres.append(n)
 	else:

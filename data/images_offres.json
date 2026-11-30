@@ -1,0 +1,887 @@
+{
+	"packs": {
+		"ravenmore": {
+			"dossier": "res://assets/icones/ravenmore/",
+			"teinter": false,
+			"cadre": false,
+			"fond_sombre": false
+		},
+		"ludicarts": {
+			"dossier": "res://assets/icones/ludicarts/",
+			"teinter": false,
+			"cadre": false,
+			"fond_sombre": false
+		},
+		"sablier": {
+			"dossier": "res://assets/icones/sablier/",
+			"teinter": false,
+			"cadre": false,
+			"fond_sombre": false
+		},
+		"painterly": {
+			"dossier": "res://assets/icones/painterly/",
+			"teinter": true,
+			"cadre": false,
+			"fond_sombre": true
+		},
+		"dustychest": {
+			"dossier": "res://assets/icones/dustychest/",
+			"teinter": true,
+			"cadre": true,
+			"fond_sombre": false
+		}
+	},
+	"couleurs": {
+		"brique": {
+			"centre": "#a8453a",
+			"bord": "#4a1a1c",
+			"teinte": 0.0
+		},
+		"azur": {
+			"centre": "#3f93d4",
+			"bord": "#123a64",
+			"teinte": 205.0
+		},
+		"violet": {
+			"centre": "#6f60c8",
+			"bord": "#2a2060",
+			"teinte": 270.0
+		},
+		"brun": {
+			"centre": "#c9772a",
+			"bord": "#5a2c0c",
+			"teinte": 28.0
+		},
+		"vert": {
+			"centre": "#4f9a4a",
+			"bord": "#1c4220",
+			"teinte": 120.0
+		},
+		"dore": {
+			"centre": "#ece0a8",
+			"bord": "#7a6a2a",
+			"teinte": null
+		},
+		"or": {
+			"centre": "#d0a22e",
+			"bord": "#5c4210",
+			"teinte": null
+		},
+		"pierre": {
+			"centre": "#8d8678",
+			"bord": "#383228",
+			"teinte": null
+		},
+		"sarcelle": {
+			"centre": "#2f9a9a",
+			"bord": "#0f4446",
+			"teinte": null
+		}
+	},
+	"offres": {
+		"lame_de_fil": {
+			"icone": "dustychest/52",
+			"couleur": "brique"
+		},
+		"disque_scie": {
+			"icone": "painterly/powerslash",
+			"couleur": "brique"
+		},
+		"moulinet_de_cuivre": {
+			"icone": "painterly/blades",
+			"couleur": "brique"
+		},
+		"guillotine_a_vapeur": {
+			"icone": "dustychest/83",
+			"couleur": "brique"
+		},
+		"tourbillon_d_acier": {
+			"icone": "dustychest/85",
+			"couleur": "brique"
+		},
+		"arbalete_de_bureau": {
+			"icone": "dustychest/10",
+			"couleur": "azur"
+		},
+		"chausse_trape": {
+			"icone": "painterly/entangle",
+			"couleur": "azur"
+		},
+		"carreau_ricochet": {
+			"icone": "painterly/icearrow",
+			"couleur": "azur"
+		},
+		"herse_de_ressorts": {
+			"icone": "painterly/lazoor",
+			"couleur": "azur"
+		},
+		"baliste_de_guet": {
+			"icone": "painterly/firestream",
+			"couleur": "azur"
+		},
+		"pluie_d_aiguilles": {
+			"icone": "painterly/sparkrain",
+			"couleur": "azur"
+		},
+		"etincelle_runique": {
+			"icone": "painterly/electron",
+			"couleur": "violet"
+		},
+		"orbe_de_brume": {
+			"icone": "painterly/mageofelectro-0",
+			"couleur": "violet"
+		},
+		"chaine_d_arcanes": {
+			"icone": "painterly/chain-lightning",
+			"couleur": "violet"
+		},
+		"cercle_de_givre": {
+			"icone": "painterly/icecircle",
+			"couleur": "violet"
+		},
+		"nova_d_ambre": {
+			"icone": "painterly/frostnova",
+			"couleur": "violet"
+		},
+		"tempete_astrale": {
+			"icone": "painterly/lightning-storm",
+			"couleur": "violet"
+		},
+		"bombarde_de_poche": {
+			"icone": "painterly/fireball_2",
+			"couleur": "brun"
+		},
+		"petard_de_rempart": {
+			"icone": "painterly/fireburst",
+			"couleur": "brun"
+		},
+		"trebuchet_de_chambre": {
+			"icone": "dustychest/21",
+			"couleur": "brun"
+		},
+		"mine_de_forge": {
+			"icone": "painterly/firepits",
+			"couleur": "brun"
+		},
+		"canon_de_cloche": {
+			"icone": "painterly/exploding-corpse",
+			"couleur": "brun"
+		},
+		"grande_bombarde": {
+			"icone": "painterly/meteor",
+			"couleur": "brun"
+		},
+		"de_pipe": {
+			"icone": "dustychest/5",
+			"couleur": "vert"
+		},
+		"sablier_fele": {
+			"icone": "painterly/hibernation",
+			"couleur": "vert"
+		},
+		"cornue_instable": {
+			"icone": "ravenmore/potionGreen",
+			"couleur": "vert"
+		},
+		"miroir_brise": {
+			"icone": "painterly/gorgon-shards",
+			"couleur": "vert"
+		},
+		"vortex_de_verre": {
+			"icone": "dustychest/11",
+			"couleur": "vert"
+		},
+		"horloge_folle": {
+			"icone": "painterly/fastcast-0",
+			"couleur": "vert"
+		},
+		"serpe_de_vigne": {
+			"icone": "dustychest/62",
+			"couleur": "brique"
+		},
+		"rasoir_tournoyant": {
+			"icone": "dustychest/59",
+			"couleur": "brique"
+		},
+		"couperet_a_epines": {
+			"icone": "dustychest/99",
+			"couleur": "brique"
+		},
+		"lame_de_brume": {
+			"icone": "dustychest/56",
+			"couleur": "brique"
+		},
+		"faucheuse_double": {
+			"icone": "painterly/gorgon-shards",
+			"couleur": "brique"
+		},
+		"fleau_de_rasoirs": {
+			"icone": "dustychest/98",
+			"couleur": "brique"
+		},
+		"hache_de_garde": {
+			"icone": "dustychest/47",
+			"couleur": "brique"
+		},
+		"scie_a_ruban": {
+			"icone": "dustychest/68",
+			"couleur": "brique"
+		},
+		"moissonneuse_d_acier": {
+			"icone": "dustychest/71",
+			"couleur": "brique"
+		},
+		"javeline_de_jet": {
+			"icone": "ravenmore/upg_spear",
+			"couleur": "azur"
+		},
+		"trait_en_gerbe": {
+			"icone": "painterly/firearrow-lvl3",
+			"couleur": "azur"
+		},
+		"fleche_marquante": {
+			"icone": "dustychest/96",
+			"couleur": "azur"
+		},
+		"arc_de_remparts": {
+			"icone": "ravenmore/bow",
+			"couleur": "azur"
+		},
+		"herse_de_pieux": {
+			"icone": "painterly/firearrow-lvl2",
+			"couleur": "azur"
+		},
+		"lance_epineuse": {
+			"icone": "dustychest/97",
+			"couleur": "azur"
+		},
+		"carquois_en_rafale": {
+			"icone": "ludicarts/fleches",
+			"couleur": "azur"
+		},
+		"mur_de_pointes": {
+			"icone": "painterly/firebolt",
+			"couleur": "azur"
+		},
+		"couronne_de_pointes": {
+			"icone": "painterly/sting",
+			"couleur": "azur"
+		},
+		"faucille_a_ressort": {
+			"icone": "dustychest/20",
+			"couleur": "brique"
+		},
+		"rune_de_veille": {
+			"icone": "painterly/charged-0",
+			"couleur": "violet"
+		},
+		"eclat_siphonneur": {
+			"icone": "painterly/electrostatics",
+			"couleur": "violet"
+		},
+		"lueur_vagabonde": {
+			"icone": "painterly/ball-lightning",
+			"couleur": "violet"
+		},
+		"prisme_de_faille": {
+			"icone": "painterly/blizzard",
+			"couleur": "violet"
+		},
+		"orage_en_cage": {
+			"icone": "painterly/lightning-shield",
+			"couleur": "violet"
+		},
+		"couronne_d_etoiles": {
+			"icone": "painterly/resonator",
+			"couleur": "violet"
+		},
+		"vasque_d_arcanes": {
+			"icone": "painterly/meditation",
+			"couleur": "violet"
+		},
+		"nuee_d_etincelles": {
+			"icone": "painterly/forked-lightning",
+			"couleur": "violet"
+		},
+		"nova_celeste": {
+			"icone": "painterly/freezing-blast",
+			"couleur": "violet"
+		},
+		"baril_a_retardement": {
+			"icone": "dustychest/49",
+			"couleur": "brun"
+		},
+		"maillet_de_rempart": {
+			"icone": "ravenmore/upg_hammer",
+			"couleur": "brun"
+		},
+		"catapulte_a_contrepoids": {
+			"icone": "painterly/firestream",
+			"couleur": "brun"
+		},
+		"obusier_de_breche": {
+			"icone": "painterly/firecircle",
+			"couleur": "brun"
+		},
+		"braise_de_siege": {
+			"icone": "painterly/firewall",
+			"couleur": "brun"
+		},
+		"ecrasement_de_tour": {
+			"icone": "dustychest/18",
+			"couleur": "brun"
+		},
+		"champ_de_ruines": {
+			"icone": "painterly/gloryhole-0",
+			"couleur": "brun"
+		},
+		"salve_du_rempart": {
+			"icone": "painterly/dragonbreath",
+			"couleur": "brun"
+		},
+		"colosse_de_pierre": {
+			"icone": "painterly/basher",
+			"couleur": "brun"
+		},
+		"urne_des_ombres": {
+			"icone": "painterly/curse-0",
+			"couleur": "vert"
+		},
+		"pacte_de_sang": {
+			"icone": "painterly/sacriffice-0",
+			"couleur": "vert"
+		},
+		"engrenage_jumeau": {
+			"icone": "painterly/acidcircus",
+			"couleur": "vert"
+		},
+		"serment_brise": {
+			"icone": "painterly/transfusion",
+			"couleur": "vert"
+		},
+		"archere_fantome": {
+			"icone": "painterly/frevenge-0",
+			"couleur": "vert"
+		},
+		"miroir_de_discorde": {
+			"icone": "dustychest/13",
+			"couleur": "vert"
+		},
+		"coupe_d_oubli": {
+			"icone": "dustychest/24",
+			"couleur": "vert"
+		},
+		"legion_de_cendre": {
+			"icone": "dustychest/100",
+			"couleur": "vert"
+		},
+		"tempete_de_malefices": {
+			"icone": "dustychest/88",
+			"couleur": "vert"
+		},
+		"lame_des_aieux": {
+			"icone": "dustychest/28",
+			"couleur": "brique"
+		},
+		"ouragan_de_lames": {
+			"icone": "dustychest/41",
+			"couleur": "brique"
+		},
+		"faux_du_dernier_jour": {
+			"icone": "painterly/sting",
+			"couleur": "brique"
+		},
+		"carquois_des_ancetres": {
+			"icone": "ludicarts/fleches_givre",
+			"couleur": "azur"
+		},
+		"epine_de_mille_ans": {
+			"icone": "dustychest/95",
+			"couleur": "azur"
+		},
+		"pique_du_souverain": {
+			"icone": "painterly/firearrow",
+			"couleur": "azur"
+		},
+		"sceptre_des_astres": {
+			"icone": "ravenmore/upg_wand",
+			"couleur": "violet"
+		},
+		"sablier_d_aurore": {
+			"icone": "painterly/haste",
+			"couleur": "violet"
+		},
+		"oeil_du_firmament": {
+			"icone": "painterly/masterofweakness-0",
+			"couleur": "violet"
+		},
+		"catapulte_des_anciens": {
+			"icone": "painterly/hellfire_0",
+			"couleur": "brun"
+		},
+		"lance_braise_du_conquerant": {
+			"icone": "painterly/mageoffire-0",
+			"couleur": "brun"
+		},
+		"canon_du_dernier_rempart": {
+			"icone": "painterly/blazing-feet",
+			"couleur": "brun"
+		},
+		"urne_des_mille_ombres": {
+			"icone": "dustychest/78",
+			"couleur": "vert"
+		},
+		"pendule_du_desordre": {
+			"icone": "painterly/acidspray",
+			"couleur": "vert"
+		},
+		"couronne_du_vide": {
+			"icone": "painterly/poison-cloud",
+			"couleur": "vert"
+		},
+		"affutage_fin": {
+			"icone": "ravenmore/sword",
+			"couleur": "brique"
+		},
+		"pointes_trempees": {
+			"icone": "ludicarts/fleches_feu",
+			"couleur": "azur"
+		},
+		"encre_d_arcane": {
+			"icone": "ludicarts/parchemin_bleu",
+			"couleur": "violet"
+		},
+		"poudre_noire": {
+			"icone": "dustychest/12",
+			"couleur": "brun"
+		},
+		"poussiere_d_entropie": {
+			"icone": "ravenmore/gemGreen",
+			"couleur": "vert"
+		},
+		"forge_du_maitre": {
+			"icone": "ravenmore/upg_sword",
+			"couleur": "brique"
+		},
+		"carquois_sans_fond": {
+			"icone": "ravenmore/backpack",
+			"couleur": "azur"
+		},
+		"grimoire_des_cimes": {
+			"icone": "dustychest/86",
+			"couleur": "violet"
+		},
+		"poudriere_renforcee": {
+			"icone": "dustychest/36",
+			"couleur": "brun"
+		},
+		"coeur_du_desordre": {
+			"icone": "dustychest/72",
+			"couleur": "vert"
+		},
+		"etincelle_d_ame": {
+			"icone": "painterly/power-0",
+			"couleur": "dore"
+		},
+		"couronne_de_rouages": {
+			"icone": "ravenmore/tools",
+			"couleur": "dore"
+		},
+		"renfort_de_poutres": {
+			"icone": "ravenmore/swordWood",
+			"couleur": "pierre"
+		},
+		"fondations_de_pierre": {
+			"icone": "ravenmore/shield",
+			"couleur": "pierre"
+		},
+		"mousse_de_guerison": {
+			"icone": "painterly/regeneration-0",
+			"couleur": "pierre"
+		},
+		"seve_d_ambre": {
+			"icone": "ravenmore/heart",
+			"couleur": "pierre"
+		},
+		"plaques_de_laiton": {
+			"icone": "ravenmore/armor",
+			"couleur": "pierre"
+		},
+		"cuirasse_de_bronze": {
+			"icone": "ravenmore/upg_armor",
+			"couleur": "pierre"
+		},
+		"meurtrieres_biaisees": {
+			"icone": "ravenmore/shieldSmall",
+			"couleur": "pierre"
+		},
+		"herisson_de_fer": {
+			"icone": "ravenmore/helmet",
+			"couleur": "pierre"
+		},
+		"couronne_d_epines": {
+			"icone": "ravenmore/upg_helmet",
+			"couleur": "pierre"
+		},
+		"oeil_de_lynx": {
+			"icone": "ravenmore/gemGreen",
+			"couleur": "sarcelle"
+		},
+		"de_de_fortune": {
+			"icone": "ravenmore/gemRed",
+			"couleur": "sarcelle"
+		},
+		"balancier_rapide": {
+			"icone": "dustychest/48",
+			"couleur": "sarcelle"
+		},
+		"engrenage_affole": {
+			"icone": "ravenmore/tools",
+			"couleur": "sarcelle"
+		},
+		"double_encoche": {
+			"icone": "ravenmore/bow",
+			"couleur": "sarcelle"
+		},
+		"eclats_multiples": {
+			"icone": "ravenmore/gemBlue",
+			"couleur": "sarcelle"
+		},
+		"lentille_fixe": {
+			"icone": "ludicarts/cristal_vert",
+			"couleur": "sarcelle"
+		},
+		"gorgee_de_sang": {
+			"icone": "ravenmore/potionRed",
+			"couleur": "pierre"
+		},
+		"calice_des_vaincus": {
+			"icone": "dustychest/60",
+			"couleur": "pierre"
+		},
+		"cagnotte_du_guet": {
+			"icone": "ravenmore/coin",
+			"couleur": "or"
+		},
+		"atelier_de_tisserands": {
+			"icone": "dustychest/82",
+			"couleur": "or"
+		},
+		"placement_de_rente": {
+			"icone": "ravenmore/scroll",
+			"couleur": "or"
+		},
+		"livre_de_comptes": {
+			"icone": "ravenmore/tome",
+			"couleur": "or"
+		},
+		"fonderie_de_pieces": {
+			"icone": "ravenmore/upg_hammer",
+			"couleur": "or"
+		},
+		"prime_du_guet": {
+			"icone": "ravenmore/envelope",
+			"couleur": "or"
+		},
+		"chasse_aux_trophees": {
+			"icone": "ravenmore/helmet",
+			"couleur": "or"
+		},
+		"tirelire_d_honneur": {
+			"icone": "dustychest/31",
+			"couleur": "or"
+		},
+		"bourse_de_rebut": {
+			"icone": "ludicarts/sac",
+			"couleur": "sarcelle"
+		},
+		"jeton_de_l_arriere_boutique": {
+			"icone": "dustychest/81",
+			"couleur": "sarcelle"
+		},
+		"fiole_d_azur": {
+			"icone": "ravenmore/potionBlue",
+			"couleur": "sarcelle"
+		},
+		"cristal_de_reserve": {
+			"icone": "ludicarts/cristal_violet",
+			"couleur": "sarcelle"
+		},
+		"source_vive": {
+			"icone": "painterly/mana-0",
+			"couleur": "violet"
+		},
+		"meule_des_lames": {
+			"icone": "ravenmore/dagger",
+			"couleur": "brique"
+		},
+		"carquois_des_siecles": {
+			"icone": "dustychest/90",
+			"couleur": "azur"
+		},
+		"chaire_des_arcanes": {
+			"icone": "dustychest/25",
+			"couleur": "violet"
+		},
+		"arsenal_des_remparts": {
+			"icone": "painterly/flaming-mantle",
+			"couleur": "brun"
+		},
+		"fracas_du_desordre": {
+			"icone": "dustychest/16",
+			"couleur": "vert"
+		},
+		"metronome_patient": {
+			"icone": "sablier/sablier",
+			"couleur": "dore"
+		},
+		"caisse_d_echo": {
+			"icone": "painterly/devolution",
+			"couleur": "sarcelle"
+		},
+		"garde_rapprochee": {
+			"icone": "dustychest/21",
+			"couleur": "sarcelle"
+		},
+		"longue_vue": {
+			"icone": "ravenmore/upg_bow",
+			"couleur": "sarcelle"
+		},
+		"fierte_du_rang": {
+			"icone": "dustychest/58",
+			"couleur": "sarcelle"
+		},
+		"venin_concentre": {
+			"icone": "ravenmore/potionGreen",
+			"couleur": "sarcelle"
+		},
+		"charbon_ardent": {
+			"icone": "ludicarts/torche",
+			"couleur": "sarcelle"
+		},
+		"ampoule_tenace": {
+			"icone": "ludicarts/fiole_violette",
+			"couleur": "sarcelle"
+		},
+		"braises_couvees": {
+			"icone": "ludicarts/lame_feu",
+			"couleur": "sarcelle"
+		},
+		"maillet_de_plomb": {
+			"icone": "ravenmore/hammer",
+			"couleur": "sarcelle"
+		},
+		"frappe_du_vertige": {
+			"icone": "dustychest/35",
+			"couleur": "sarcelle"
+		},
+		"dard_du_fievreux": {
+			"icone": "dustychest/44",
+			"couleur": "sarcelle"
+		},
+		"proie_a_la_traine": {
+			"icone": "ludicarts/fleches_givre",
+			"couleur": "sarcelle"
+		},
+		"piquants_affutes": {
+			"icone": "dustychest/98",
+			"couleur": "pierre"
+		},
+		"ronce_vorace": {
+			"icone": "painterly/entangle",
+			"couleur": "pierre"
+		},
+		"piege_d_accueil": {
+			"icone": "painterly/electric-snare",
+			"couleur": "pierre"
+		},
+		"rosee_des_ronces": {
+			"icone": "dustychest/57",
+			"couleur": "pierre"
+		},
+		"gambison_hirsute": {
+			"icone": "dustychest/27",
+			"couleur": "pierre"
+		},
+		"epines_venimeuses": {
+			"icone": "dustychest/16",
+			"couleur": "pierre"
+		},
+		"piquants_incandescents": {
+			"icone": "painterly/ignite",
+			"couleur": "pierre"
+		},
+		"givre_des_ronces": {
+			"icone": "dustychest/63",
+			"couleur": "pierre"
+		},
+		"pointes_assommantes": {
+			"icone": "dustychest/42",
+			"couleur": "pierre"
+		},
+		"armature_massive": {
+			"icone": "dustychest/43",
+			"couleur": "pierre"
+		},
+		"rempart_colossal": {
+			"icone": "ravenmore/upgShieldSmall",
+			"couleur": "pierre"
+		},
+		"onguent_de_manche": {
+			"icone": "dustychest/89",
+			"couleur": "pierre"
+		},
+		"puissance_de_la_pierre": {
+			"icone": "dustychest/29",
+			"couleur": "pierre"
+		},
+		"braise_de_phenix": {
+			"icone": "dustychest/22",
+			"couleur": "pierre"
+		},
+		"racines_patientes": {
+			"icone": "dustychest/54",
+			"couleur": "pierre"
+		},
+		"pouls_du_rempart": {
+			"icone": "painterly/health-0",
+			"couleur": "pierre"
+		},
+		"patine_du_temps": {
+			"icone": "ravenmore/upg_shield",
+			"couleur": "pierre"
+		},
+		"cuirasse_de_givre": {
+			"icone": "dustychest/19",
+			"couleur": "pierre"
+		},
+		"cotte_de_venin": {
+			"icone": "dustychest/14",
+			"couleur": "pierre"
+		},
+		"citerne_d_arcanes": {
+			"icone": "dustychest/66",
+			"couleur": "violet"
+		},
+		"bouclier_en_eclats": {
+			"icone": "painterly/armor-0",
+			"couleur": "sarcelle"
+		},
+		"grimoire_de_surcharge": {
+			"icone": "dustychest/17",
+			"couleur": "sarcelle"
+		},
+		"voile_de_brume": {
+			"icone": "ludicarts/fiole_jaune",
+			"couleur": "sarcelle"
+		},
+		"commerce_a_credit": {
+			"icone": "ravenmore/map",
+			"couleur": "or"
+		},
+		"echo_de_l_aubaine": {
+			"icone": "ludicarts/bouclier_bois",
+			"couleur": "sarcelle"
+		},
+		"brume_de_vie": {
+			"icone": "dustychest/54",
+			"couleur": "vert"
+		},
+		"balancier_des_ages": {
+			"icone": "ludicarts/anneau_vert",
+			"couleur": "dore"
+		},
+		"cadran_souverain": {
+			"icone": "painterly/chant-0",
+			"couleur": "dore"
+		},
+		"rouage_des_tempetes": {
+			"icone": "painterly/lightning_2",
+			"couleur": "sarcelle"
+		},
+		"volant_d_eternite": {
+			"icone": "dustychest/45",
+			"couleur": "sarcelle"
+		},
+		"forge_des_tresors": {
+			"icone": "ravenmore/gemRed",
+			"couleur": "or"
+		},
+		"tresor_du_royaume": {
+			"icone": "dustychest/94",
+			"couleur": "or"
+		},
+		"affiloir_des_ages": {
+			"icone": "ravenmore/upg_dagger",
+			"couleur": "brique"
+		},
+		"lame_du_souverain": {
+			"icone": "ravenmore/axe2",
+			"couleur": "brique"
+		},
+		"carquois_des_legendes": {
+			"icone": "painterly/magic-missile-lvl2",
+			"couleur": "azur"
+		},
+		"arc_du_souverain": {
+			"icone": "painterly/magic-missile",
+			"couleur": "azur"
+		},
+		"chaire_des_veilleurs": {
+			"icone": "dustychest/32",
+			"couleur": "violet"
+		},
+		"grimoire_du_souverain": {
+			"icone": "dustychest/75",
+			"couleur": "violet"
+		},
+		"bastion_des_machines": {
+			"icone": "ravenmore/tools",
+			"couleur": "brun"
+		},
+		"arsenal_du_souverain": {
+			"icone": "painterly/burning-hands",
+			"couleur": "brun"
+		},
+		"vacarme_des_ages": {
+			"icone": "dustychest/65",
+			"couleur": "vert"
+		},
+		"tumulte_souverain": {
+			"icone": "dustychest/57",
+			"couleur": "vert"
+		},
+		"rempart_des_ages": {
+			"icone": "dustychest/30",
+			"couleur": "pierre"
+		},
+		"citadelle_souveraine": {
+			"icone": "dustychest/37",
+			"couleur": "pierre"
+		},
+		"cendre_des_ages": {
+			"icone": "dustychest/53",
+			"couleur": "pierre"
+		},
+		"flamme_souveraine": {
+			"icone": "dustychest/55",
+			"couleur": "pierre"
+		},
+		"fendoir_des_ages": {
+			"icone": "ravenmore/axe2",
+			"couleur": "dore"
+		},
+		"serre_des_ancetres": {
+			"icone": "ravenmore/axeDouble",
+			"couleur": "dore"
+		},
+		"faucheur_souverain": {
+			"icone": "ravenmore/upg_axeDouble",
+			"couleur": "dore"
+		},
+		"couperet_souverain": {
+			"icone": "ravenmore/axe",
+			"couleur": "or"
+		}
+	}
+}

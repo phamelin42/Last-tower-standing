@@ -145,6 +145,7 @@ func _executer_methode(
 	cas.nom_fichier = chemin.get_file()
 	cas.nom_methode = nom
 	cas.noter_noeuds_initiaux()
+	var orphelins_avant := _orphelins()
 	var suivi := SuiviMethode.new()
 	_derouler(cas, nom, suivi)
 	var debut := Time.get_ticks_msec()
@@ -160,6 +161,22 @@ func _executer_methode(
 	cas.liberer_ajouts()
 	cas.supprimer_dossier_temporaire()
 	await arbre.process_frame
+	# Un nœud créé hors de l'arbre et jamais libéré : l'avertissement « ObjectDB instances were
+	# leaked » à la sortie du moteur (S4). Compté par méthode, pour la nommer.
+	var orphelins := _orphelins() - orphelins_avant
+	if suivi.fini and orphelins > 0:
+		(
+			messages
+			. append(
+				(
+					(
+						"%d nœud(s) orphelin(s) non libéré(s) : libérer par `free()` dans `apres_chaque` "
+						+ "ce que le test crée sans l'ajouter à l'arbre"
+					)
+					% orphelins
+				)
+			)
+		)
 	_rapprocher_erreurs(cas, _journal.prendre(), messages)
 	if cas.nb_assertions == 0:
 		messages.append("aucune assertion")
@@ -171,6 +188,12 @@ func _executer_methode(
 	var lignes: PackedStringArray = bilan["lignes"]
 	for message in messages:
 		lignes.append("ECHEC %s::%s — %s" % [chemin, nom, message])
+
+
+## Nœuds sans parent hors de l'arbre, comptés par le moteur (monitor des versions de débogage,
+## dont l'éditeur : le contrôle `tests/controle/test_orphelin_volontaire.gd` l'éprouve).
+func _orphelins() -> int:
+	return int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
 
 
 ## Déroule avant, test et après dans une coroutine que le moteur surveille.
