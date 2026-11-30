@@ -332,3 +332,7 @@ boss. Aucune graine n'atteint le boss **sans** le vaincre ; le boss tombe en 21 
 - **`GARDE` vaut `true`** : l'issue attendue est exigée par `tools/scenarios_difficulte.gd -- --scenarios` et par
   `SCENARIOS_COMPLETS=1` devant le lanceur. Un changement d'équilibrage (robot, rampes, boutique) qui déplace une issue doit
   recaler les graines (`--sortie` sur 50 graines, `--depuis` pour requalifier).
+
+**Répartition brute** (affichée en tête du résumé du rapport, avant les classes), « bonne », graines 1 à 50 : boss vaincu en 600 s ou moins
+33 (66 %), boss vaincu en plus de 600 s 13 (26 %), boss atteint et jamais vaincu 0, tour tombée avant le boss 4 (8 %). C'est la
+difficulté réelle, sans grille de classes (`ScenariosDifficulte.devenir`).

@@ -34,6 +34,24 @@ func test_l_issue_distingue_victoire_boss_atteint_et_defaite() -> void:
 	)
 
 
+func test_la_repartition_brute_separe_les_quatre_cas() -> void:
+	var d := AidesPartie.donnees()
+	var boss := int(d.partie["manche_boss"])
+	var limite := ScenariosDifficulte.DUREE_BOSS_MAX_S
+	verifier_egal(
+		ScenariosDifficulte.devenir(d, _boss(boss, true, limite)),
+		ScenariosDifficulte.VICTOIRE_RAPIDE
+	)
+	verifier_egal(
+		ScenariosDifficulte.devenir(d, _boss(boss, true, limite + 1.0)),
+		ScenariosDifficulte.VICTOIRE_LENTE
+	)
+	verifier_egal(ScenariosDifficulte.devenir(d, _boss(boss)), ScenariosDifficulte.BOSS_NON_BATTU)
+	verifier_egal(ScenariosDifficulte.devenir(d, _boss(boss - 1)), ScenariosDifficulte.MORT_AVANT)
+	for cas: String in ScenariosDifficulte.DEVENIRS:
+		verifier(ScenariosDifficulte.libelle_devenir(cas) != "", "devenir %s sans libellé" % cas)
+
+
 func test_une_victoire_doit_venir_en_moins_de_600_secondes_de_boss() -> void:
 	var limite := ScenariosDifficulte.DUREE_BOSS_MAX_S
 	verifier_egal(limite, 600.0)
