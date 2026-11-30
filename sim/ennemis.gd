@@ -84,7 +84,8 @@ var _vuln_plafond: float
 var _vuln_duree_max: float
 var _maudit_plafond: float
 var _repousse_max: float
-## Secondes d'immunité de tout ennemi à l'étourdissement et au gel après chacun (`controle_boss`). Elle se
+## Secondes d'immunité de tout ennemi à l'étourdissement et au gel après chacun
+## (`controle_boss`). Elle se
 ## range dans `etourdi` en valeur négative qui remonte vers 0 : un ennemi libre n'a pas de tableau
 ## de plus (D25 : l'immunité vaut pour tous, plus seulement pour le boss).
 var _immunite_boss: float

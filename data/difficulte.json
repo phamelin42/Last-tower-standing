@@ -28,6 +28,6 @@
 	],
 	"apres_table": {"pv": 1.0, "degats": 1.0, "vitesse": 1.01, "resistance_controle": 0.97},
 	"lineaire": {"pv_par_manche": 700.0, "degats_par_manche": 0.1},
-	"multiplicateur_degats": 3.0,
+	"rampe_degats": {"manche_debut": 14, "manche_fin": 30, "facteur_final": 3.0},
 	"resistance_plancher": 0.1
 }

@@ -78,11 +78,18 @@ func _familles_disponibles(manche: int) -> Array[int]:
 	return disponibles
 
 
+static func _facteur_rampe_degats(rampe: Dictionary, manche: int) -> float:
+	var debut := float(rampe["manche_debut"])
+	var part := clampf((float(manche) - debut) / (float(rampe["manche_fin"]) - debut), 0.0, 1.0)
+	return 1.0 + (float(rampe["facteur_final"]) - 1.0) * part
+
+
 ## {pv, degats, vitesse, resistance_controle} d'une manche commencée au temps `temps` (s de jeu).
 ## Au-delà du dernier palier de la table, `lineaire` ajoute une quantité fixe de PV et de dégâts
 ## par manche de plus (D25 : une courbe sans palier) et `apres_table` multiplie vitesse et
-## résistance une fois par manche de plus ; les dégâts passent par `multiplicateur_degats`
-## (D25) ; chaque accélération dont le temps est atteint multiplie pv, dégâts et vitesse.
+## résistance une fois par manche de plus. Les dégâts suivent aussi `rampe_degats` (×1 jusqu'à
+## `manche_debut`, `facteur_final` à `manche_fin`, en ligne droite entre les deux). Chaque
+## accélération dont le temps est atteint multiplie pv, dégâts et vitesse.
 static func multiplicateurs(donnees: Donnees, manche: int, temps: float) -> Dictionary:
 	var diff: Dictionary = donnees.difficulte
 	var paliers: Array = diff["paliers"]
@@ -97,7 +104,7 @@ static func multiplicateurs(donnees: Donnees, manche: int, temps: float) -> Dict
 	m["pv"] = float(m["pv"]) + float(lineaire["pv_par_manche"]) * float(en_plus)
 	m["degats"] = (
 		(float(m["degats"]) + float(lineaire["degats_par_manche"]) * float(en_plus))
-		* float(diff["multiplicateur_degats"])
+		* _facteur_rampe_degats(diff["rampe_degats"], manche)
 	)
 	var accelerations: Array = diff["accelerations"]
 	for entree: Variant in accelerations:
