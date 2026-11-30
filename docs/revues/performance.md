@@ -90,17 +90,20 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 - **Règle** : « Cut draw calls » (skill, motif 5) : atlas de textures, matériaux partagés.
 - **Proposition** : une feuille commune pour toutes les familles (atlas). Cela touche l'import des assets et `Apparence`, donc un lot à part. Le gain en GPU réel n'est pas mesuré : le lavapipe n'en donne qu'un ordre de grandeur.
 
-### C5 : les marqueurs d'état coûtent 539 draw calls (amélioration, M)
+### C5 : les marqueurs d'état coûtent 539 draw calls (amélioration, M) : fait
 
 - **Preuve** : le nœud `Marques` (256 marqueurs, plafond de `visuels/marques_statut.gd:9`) disparaît : -539 draw calls sur 1 458, 37 % du total, avec 90 armes. Chaque marqueur est un fond (disque) puis une forme : deux textures qui alternent, aucun regroupement. Un essai jetable (`z_index = -1` sur les fonds, 1 sur le nœud) fait passer le total de 1 460 à 1 210 (-250) et l'image médiane de 47,7 à 43,4 ms en lavapipe (une seule exécution de chaque, ordre de grandeur).
 - **Règle** : motif 5, avec le reste du regroupement par texture.
-- **Proposition** : tous les fonds, puis les formes triées par forme. L'ordre de dessin change là où deux marqueurs se recouvrent : décision visuelle, avec nouvelles captures. Non appliquée.
+- **Proposition** : tous les fonds, puis les formes triées par forme. L'ordre de dessin change là où deux marqueurs se recouvrent : décision visuelle, avec nouvelles captures. Non appliquée telle quelle : P2 a gardé l'ordre exact (voir ci-dessous).
+- **Fait (P2)** : `MarquesStatut` dessine tous ses marqueurs dans son propre `_draw`, fond puis forme, marqueur après marqueur (même ordre qu'avant), à partir d'un atlas unique (disque et trois formes, 1 px de marge entre les cases). Plus aucun nœud ni sprite. Lavapipe, 700 ennemis et 90 armes (même scène que la revue) : 1 462 → 952 draw calls (-510, 35 %) ; scène de comparaison (700 ennemis, 256 marqueurs, recouvrements) : 1 204 → 693. Les 24 images de la scène de comparaison sont identiques au pixel avant et après (0 pixel différent). Coût CPU de la pose de 256 marqueurs : rapport à l'étalon 7,5 → 2,1. Gardé en CI (sans moteur de rendu, le moniteur de draw calls vaut 0) par `test_marques_regroupees.gd` (aucun enfant quel que soit le nombre de marqueurs, rapport à l'étalon) et `test_atlas_marques.gd` (une texture partagée, pixels identiques aux formes d'origine, rien hors des cases).
 
 ### C6 : le rendu CPU à 1 400 ennemis frôle le budget d'une image à 60 i/s (amélioration, L, à relativiser)
 
 - **Preuve** : à 1 400 ennemis et 90 armes, `_process` coûte 9,3 ms (10e centile), 10,8 ms (médiane), 20 ms (99e centile). Avec 3,2 à 3,5 ms de simulation si la partie est locale, cela fait environ 12,5 ms (10e centile) à 14 ms (médiane) avant le moteur et le GPU, sur 16,7 ms.
 - **Règle** : budget de l'image (skill, motif 1).
 - **Lecture** : à 700 ennemis (une manche chargée) la marge est de 2 fois. Le seuil de 1 400 est un pire cas des tests (`test_cout_du_pas`). Voir P3 et P4.
+- **Fait (C6)** : profil par ligne de `_afficher_echantillon` (700 ennemis, 2,3 ms) : recherches par id (recul, gel) 0,9 ms, animation et phase 0,6, marqueurs 0,4, couleur et teinte 0,6. Une foule sans réaction ne devait rien chercher par id : indicateur « calme » par image, `ReactionsCoups.suit`, couleur de chaque famille précalculée (pleine et sous la tour), teinte lue dans le `Lutin` plutôt que par `modulate`, teintes remplies d'un bloc. Banc de la revue (10e centile, machine bruitée), avant → après : affichage des sprites 2,3 → 1,7 ms à 700 ennemis et 4,8 → 3,4 ms à 1 400 ; `_process` 3,9 → 3,2 ms et 6,8 → 5,2 ms. Test de budget `test_cout_affichage_ennemis.gd` : rapport à l'étalon 16,8 → 6,3, plafond 10 (rouge sur l'ancien code, 17,7). 24 images de la scène de comparaison identiques au pixel.
+- **Reste (C6)** : `Effets.avancer` (1,1 ms) n'a rien de mesurable à corriger : une vingtaine d'effets seulement sont posés par image, le reste est le travail utile des impacts qui arrivent et des effets élémentaires qui s'animent (hisser `String(effet["kind"])` et inliner `_animation` n'ont rien donné). À 1 400 ennemis `_process` reste vers 5 ms.
 
 ### C7 : « pire image de 15 à 20 ms » du banc : non reproduit, pas de cause dans le code (conforme)
 
@@ -119,8 +122,8 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 ## Propositions pour la suite
 
 - **P1** (C1, M) : décaler la première recharge des armes (décision d'équilibrage de Phil).
-- **P2** (C5, M) : regrouper les marqueurs d'état par texture, avec nouvelles captures.
-- **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté.
+- **P2** (C5, M) : regrouper les marqueurs d'état : **fait** (un seul `_draw` et un atlas, apparence identique au pixel, -510 draw calls).
+- **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté. Les gains par ennemi qui ne changent pas la structure sont pris (C6, -25 à 35 % sur l'affichage des sprites) ; ce qui reste est la mise à jour de la position et de l'image de chaque sprite.
 - **P4** (C4, L) : atlas des familles d'ennemis. À mesurer sur un vrai GPU avant de s'engager (le lavapipe ne départage pas).
 - **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel.
 

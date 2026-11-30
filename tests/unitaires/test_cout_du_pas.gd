@@ -20,6 +20,9 @@ const RAPPORT_500_ENNEMIS_MAX := 40.0
 ## Mille ennemis à portée de toutes les armes, ou mille ennemis et 64 alliés : le pire cas de la
 ## manche 31 (10,1 et 11,0 ms avant S27, 5,3 et 5,6 ms après). Le plan en vise 5 : voir T12.9.
 const RAPPORT_EXTREME_MAX := 65.0
+## Rapports mesurés le 30/11/2026 (500 ennemis, 90 armes) : 535 à 587 avant le décalage (59 à
+## 66 ms), 59 à 94 après (10,4 à 10,7 ms). Le plafond tient entre les deux.
+const RAPPORT_PIRE_PAS_MAX := 200.0
 ## Plafond en millisecondes, très large : il ne sert que si l'étalon lui-même se déréglait.
 const PLAFOND_ABSOLU_MS := 20.0
 
@@ -103,6 +106,38 @@ func test_le_catalogue_complet_contre_500_ennemis_reste_dans_son_budget_relatif(
 	_monter_a(a, 500)
 	_juger(
 		a, RAPPORT_500_ENNEMIS_MAX, "%d armes, %d ennemis" % [a.armes.size(), a.nombre_ennemis()]
+	)
+
+
+## Le pire pas des 100 premiers (C1 de la revue de performance) : avant le décalage des premières
+## recharges, les 90 armes tiraient ensemble au même pas. Meilleur de trois lancements, car une
+## machine chargée gonfle un pas isolé.
+func _pire_pas_ms(a: Arene) -> float:
+	var pire := 0.0
+	for _i: int in 100:
+		var debut := Time.get_ticks_usec()
+		a.avancer(DT)
+		pire = maxf(pire, float(Time.get_ticks_usec() - debut) / 1000.0)
+	return pire
+
+
+func test_le_pire_pas_des_90_armes_montees_ensemble_reste_sous_son_budget_relatif() -> void:
+	var etalon := MesurePas.etalon_ms()
+	var meilleur := INF
+	for _lancement: int in 3:
+		var a := _arene()
+		_monter_a(a, 500)
+		meilleur = minf(meilleur, _pire_pas_ms(a))
+	var rapport := meilleur / etalon
+	print(
+		(
+			"  [mesure] pire pas des 100 premiers : %.2f ms, étalon %.3f ms, rapport %.1f"
+			% [meilleur, etalon, rapport]
+		)
+	)
+	verifier(
+		rapport < RAPPORT_PIRE_PAS_MAX,
+		"pire pas : rapport %.1f (plafond %.1f)" % [rapport, RAPPORT_PIRE_PAS_MAX]
 	)
 
 
