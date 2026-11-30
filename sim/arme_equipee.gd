@@ -3,6 +3,9 @@ extends RefCounted
 ## Une arme montée sur la tour : sa définition (celle de `Donnees.armes`) et l'état qui survit
 ## d'un pas à l'autre (recharge, mines posées, ondes en route, minuteur d'aura).
 
+## Inverse du nombre d'or : suites de fractions bien réparties pour des rangs consécutifs.
+const PAS_D_OR := 0.6180339887498949
+
 var id: String
 var def: Dictionary
 ## Secondes avant le prochain tir ; 0 = prête. Reste à 0 tant qu'aucune cible n'est à portée.
@@ -52,6 +55,21 @@ func recharge_ratio(stats: StatsTour) -> float:
 	if not duree > 0.0:
 		return 0.0
 	return clampf(recharge_restante / duree, 0.0, 1.0)
+
+
+## Décale la première recharge (et la première frappe d'aura) d'une fraction de leur intervalle,
+## fonction du seul rang d'achat : 90 armes montées au même instant ne tirent plus au même pas
+## (revue de performance C1). Le pas d'or répartit les rangs sans hasard, donc identique chez
+## l'hôte et les clients ; le rang 0 (première arme) tire sans attendre, comme avant. La cadence
+## moyenne ne change pas : seul le premier tir est retardé.
+func decaler_premiere_recharge(rang: int, stats: StatsTour) -> void:
+	var fraction := fmod(float(rang) * PAS_D_OR, 1.0)
+	recharge_restante = fraction * recharge_effective(stats)
+	if a_aura:
+		for effet: Dictionary in def["effets"]:
+			if effet["kind"] == "aura":
+				aura_restante = fraction * float(effet["periode"]) / (1.0 + cadence_totale(stats))
+				break
 
 
 ## Pose le niveau et la cadence qu'il apporte : `gain_cadence` par niveau au-dessus du premier,
