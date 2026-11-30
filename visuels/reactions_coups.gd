@@ -127,6 +127,11 @@ func image_animation(id: int, image: int) -> int:
 	return _gel.image_animation(id, image)
 
 
+## Vrai si l'ennemi `id` réagit à un coup (flash, recul ou gel) : sinon rien ne change pour lui.
+func suit(id: int) -> bool:
+	return _suivis.has(id)
+
+
 func nombre_suivis() -> int:
 	return _suivis.size()
 

@@ -104,6 +104,8 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 - **Preuve** : à 1 400 ennemis et 90 armes, `_process` coûte 9,3 ms (10e centile), 10,8 ms (médiane), 20 ms (99e centile). Avec 3,2 à 3,5 ms de simulation si la partie est locale, cela fait environ 12,5 ms (10e centile) à 14 ms (médiane) avant le moteur et le GPU, sur 16,7 ms.
 - **Règle** : budget de l'image (skill, motif 1).
 - **Lecture** : à 700 ennemis (une manche chargée) la marge est de 2 fois. Le seuil de 1 400 est un pire cas des tests (`test_cout_du_pas`). Voir P3 et P4.
+- **Fait (C6)** : profil par ligne de `_afficher_echantillon` (700 ennemis, 2,3 ms) : recherches par id (recul, gel) 0,9 ms, animation et phase 0,6, marqueurs 0,4, couleur et teinte 0,6. Une foule sans réaction ne devait rien chercher par id : indicateur « calme » par image, `ReactionsCoups.suit`, couleur de chaque famille précalculée (pleine et sous la tour), teinte lue dans le `Lutin` plutôt que par `modulate`, teintes remplies d'un bloc. Banc de la revue (10e centile, machine bruitée), avant → après : affichage des sprites 2,3 → 1,7 ms à 700 ennemis et 4,8 → 3,4 ms à 1 400 ; `_process` 3,9 → 3,2 ms et 6,8 → 5,2 ms. Test de budget `test_cout_affichage_ennemis.gd` : rapport à l'étalon 16,8 → 6,3, plafond 10 (rouge sur l'ancien code, 17,7). 24 images de la scène de comparaison identiques au pixel.
+- **Reste (C6)** : `Effets.avancer` (1,1 ms) n'a rien de mesurable à corriger : une vingtaine d'effets seulement sont posés par image, le reste est le travail utile des impacts qui arrivent et des effets élémentaires qui s'animent (hisser `String(effet["kind"])` et inliner `_animation` n'ont rien donné). À 1 400 ennemis `_process` reste vers 5 ms.
 
 ### C7 : « pire image de 15 à 20 ms » du banc : non reproduit, pas de cause dans le code (conforme)
 
@@ -123,7 +125,7 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 
 - **P1** (C1, M) : décaler la première recharge des armes (décision d'équilibrage de Phil).
 - **P2** (C5, M) : regrouper les marqueurs d'état : **fait** (un seul `_draw` et un atlas, apparence identique au pixel, -510 draw calls).
-- **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté.
+- **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté. Les gains par ennemi qui ne changent pas la structure sont pris (C6, -25 à 35 % sur l'affichage des sprites) ; ce qui reste est la mise à jour de la position et de l'image de chaque sprite.
 - **P4** (C4, L) : atlas des familles d'ennemis : **fait** (-672 draw calls sur la scène de comparaison, -109 Mo de textures, identique au pixel). Alliés, crânes et accessoire restent à y verser.
 - **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel.
 
