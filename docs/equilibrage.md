@@ -293,52 +293,42 @@ dont la classe de tirage fixe l'issue attendue : **chanceux → victoire, moyen 
   peu commune.
 - **Mesures d'un tirage** : bonnes armes et part dans l'arsenal, bonnes améliorations et part, améliorations de revenu, or
   dépensé et or gagné (bilan de la partie).
-- **Classes** (`QualiteTirage.SEUILS`) : chanceux = 3 bonnes armes, 38 bonnes améliorations et 30 revenus au moins ; pauvre =
-  moins de 2 bonnes armes ou moins de 15 revenus ; moyen sinon. Calibrés sur le robot « bonne » et la boutique à 8 offres
-  (T12.12), graines 1 à 50 ; ils ne disent rien du robot « raisonnable » (voir la mesure).
+- **Classes** (`QualiteTirage.SEUILS`) : chanceux, moyen, pauvre ; seuils recalés sur le robot « bonne » (voir « Recalage du 30/11/2026 » plus bas).
 - **Rapport** : `godot --headless --path . --script res://tools/scenarios_difficulte.gd -- --graines 10 --strategie bonne
 --sortie <fichier>` ; `--depuis <fichier>` requalifie sans rejouer (changer un seuil ne coûte pas dix minutes) ;
   `--scenarios` rejoue `ScenariosDifficulte.TOUS`.
-- **Deux modes** : `ScenariosDifficulte.GARDE` à `false` (rapport : le test exige seulement que chaque tirage ait la classe
-  annoncée et imprime l'issue), à `true` (garde : l'issue attendue est aussi exigée). À passer à `true` quand T12.9 aura
-  trouvé son levier de puissance : le scénario « chanceux gagne » est une cible, pas un acquis.
+- **Deux modes** : `ScenariosDifficulte.GARDE` à `false` (rapport : seule la classe du tirage est exigée, l'issue est imprimée) ou `true` (garde : l'issue attendue est exigée aussi). Il vaut `true` depuis le recalage.
 
-Mesure du 30/11/2026, boutique à 8 offres (T12.12), mur ×2,8, graines 1 à 50 :
+Première mesure (matin du 30/11/2026, avant #180 et #184 ; **périmée**, gardée pour l'historique), boutique à 8 offres (T12.12), graines 1 à 50 :
 
 | Robot       | Tirages (chanceux / moyen / pauvre) | Issues par classe                                                                                               |
 | ----------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | bonne       | 14 / 33 / 3                         | aucune victoire ; boss atteint : 14/14 chanceux, 31/33 moyens, 1/3 pauvres ; perdus avant : 2 moyens, 2 pauvres |
 | raisonnable | 22 / 15 / 13 (seuils de « bonne »)  | 22 victoires sur 50, réparties sur toutes les classes ; 5 perdus avant le boss                                  |
 
-- **Aujourd'hui aucun tirage « chanceux » ne bat le boss avec la « bonne »** : le scénario « chanceux gagne » est la cible de T12.9.
-  Le tirage moyen atteint bien le boss (31 sur 33) ; les perdants sont les graines 13, 44 (moyens, manches 26 et 25) et 17, 43
-  (pauvres, manches 24 et 9).
 - **À signaler à T12.9** : le robot « raisonnable » bat le boss 22 fois sur 50, la « bonne » jamais. Il bâtit 6 armes et achète
   55 à 72 améliorations distinctes (63 à 256 revenus) contre 25 à 51 (14 à 44 revenus) pour la « bonne » : la victoire vient du volume d'améliorations de
   fin de partie, que le robot « bonne » ne cumule pas. Les classes de tirage sont calées sur la « bonne » seule.
 - **Limite** : un tirage se qualifie sur ce que le robot a porté jusqu'à la fin de sa partie ; une mort précoce (graine 43, manche 9)
   donne mécaniquement peu d'objets. Voulu pour les scénarios (c'est le tirage « pauvre » que l'on veut voir perdre), à garder en tête
   pour les graines qui meurent tôt.
-- **Rejeu** : six scénarios dans `ScenariosDifficulte.TOUS` (graines 45 et 11 chanceuses, 1 et 10 moyennes, 43 et 17 pauvres).
-  Parties complètes : `tools/scenarios_difficulte.gd -- --scenarios` (code de sortie 1 au moindre écart, quelques minutes) ou
-  `SCENARIOS_COMPLETS=1` devant le lanceur de tests ; la suite ordinaire ne joue que leurs premières manches.
+- **Rejeu** : six scénarios dans `ScenariosDifficulte.TOUS` (liste dans « Recalage »). Parties complètes : `tools/scenarios_difficulte.gd -- --scenarios` (code de sortie 1 au moindre écart, quelques minutes) ou `SCENARIOS_COMPLETS=1` devant le lanceur de tests ; la suite ordinaire ne joue que leurs premières manches.
 
-### Décision de Phil (30/11/2026, choix C) et chiffres finaux
+### Recalage du 30/11/2026 : robot corrigé (T12.9c), choix C (D24)
 
-Appliqué : ancestrales à +0,5 % par coup (2 000 or), souveraines à +1,2 % (4 500 or), plafond 6 %, part du boss ÷100
-(0,06 % au plus), huit objets (quatre ancestrales, quatre souveraines). Mesure à 50 graines avant application,
-« bonne » corrigée : **38/50 victoires en moins de 600 s**, quartiles du temps de victoire **125 / 244 / 325 s**, quatre
-morts avant le boss (aucune dans les graines 1 à 10).
+Depuis #180 et #184 (le robot « bonne » lit le type de dégâts entier, relance son surplus dès la manche 14) et le choix C de
+Phil, la « bonne » gagne 46 parties sur 50 (graines 1 à 50, `origin/main` 1e06b6f) : les 4 autres perdent avant le boss (graines 10 et 44
+en manche 24, 31 en manche 8, 43 en manche 9). La difficulté est binaire : un tirage correct gagne, un tirage pauvre perd avant le
+boss. Aucune graine n'atteint le boss **sans** le vaincre ; le boss tombe en 21 s à 2 735 s de combat.
 
-Après la correction du robot (il lisait le type de dégâts des fiches comme un nom : toutes les armes tombaient dans la
-dernière case des types possédés, et l'efficacité contre l'armure suivante valait toujours 1), mesure du choix C
-appliqué, graines 1 à 50, victoire en moins de 600 s :
-
-| Robot           | Victoires | Quartiles du temps de victoire (s) | Morts avant le boss                              |
-| --------------- | --------- | ---------------------------------- | ------------------------------------------------ |
-| « Bonne »       | **33/50** | 70 / 148 / 283                     | 4 : graines 10 et 44 (manche 24), 31 (8), 43 (9) |
-| « Raisonnable » | 23/50     | 129 / 229 / 501                    | 7 : manches 16, 16, 17, 20, 24, 26 et 11         |
-
-Graines 1 à 10, « bonne » : 5 victoires, une mort (graine 10, manche 24) : D17 tient (aucune avant la manche 20). Le
-robot corrigé gagne moins que celui d'avant la correction (38/50) parce qu'il achète des armes et des améliorations
-d'après le vrai type de dégâts ; 33/50 reste au-dessus de la cible de Phil (25/50).
+- **Issue** : `ScenariosDifficulte.issue` rend « victoire » si le boss tombe en 600 s de combat au plus (`DUREE_BOSS_MAX_S`, cible de
+  T12.9), « boss atteint » si sa manche est atteinte sans cela (vaincu plus lentement, ou invaincu), « perdu avant le boss » sinon.
+  `SimulationEquilibrage.jouer` rend pour cela `duree_boss_s`.
+- **Seuils recalés** : chanceux = 3 bonnes armes, 68 bonnes améliorations et 80 revenus au moins ; pauvre = aucune bonne arme ou moins de
+  30 revenus. Sur 50 graines : 8 chanceux (les 8 gagnent en 70 s au plus), 38 moyens (25 gagnent en 600 s ou moins, 13 plus lentement),
+  4 pauvres (les 4 perdent avant le boss). Le revenu et les bonnes améliorations font la vitesse ; le tirage moyen est mixte.
+- **Scénarios** (rejeu complet, tous conformes) : chanceux 45 et 13 (boss en 50 s et 24 s), moyen 1 et 20 (boss en 1 365 s et 1 630 s),
+  pauvre 43 et 10 (perdus en manches 9 et 24).
+- **`GARDE` vaut `true`** : l'issue attendue est exigée par `tools/scenarios_difficulte.gd -- --scenarios` et par
+  `SCENARIOS_COMPLETS=1` devant le lanceur. Un changement d'équilibrage (robot, rampes, boutique) qui déplace une issue doit
+  recaler les graines (`--sortie` sur 50 graines, `--depuis` pour requalifier).

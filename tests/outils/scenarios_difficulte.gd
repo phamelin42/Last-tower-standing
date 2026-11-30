@@ -4,17 +4,15 @@ extends RefCounted
 ## partie où on trouve un peu toutes les bonnes armes et améliorations, il faut aussi trouver
 ## suffisamment d'améliorations d'income. » Plutôt qu'une médiane de graines, chaque scénario fixe
 ## une graine, un robot, la classe de tirage qu'elle donne (`QualiteTirage`) et l'issue attendue :
-## un tirage chanceux gagne, un tirage moyen atteint le boss, un tirage pauvre perd avant lui.
+## un tirage chanceux gagne en `DUREE_BOSS_MAX_S` de combat, un tirage moyen atteint le boss sans
+## le vaincre à temps, un tirage pauvre perd avant lui.
 ##
 ## Deux modes (`GARDE`) :
-## - rapport (`false`) : le test rejoue les scénarios, vérifie que chaque tirage est
-## bien de la classe
-##   annoncée (sinon le scénario est invalide) et imprime l'écart entre l'issue attendue et
-##   l'issue réelle, sans échouer sur l'issue ;
-## - garde (`true`) : l'issue attendue est aussi vérifiée. À activer quand T12.9 a réglé les leviers
-##   de puissance : tant que le boss est invincible, le scénario « chanceux gagne » est une cible.
-
-const GARDE := false
+## - rapport (`false`) : les parties complètes vérifient seulement que chaque tirage est de la
+##   classe annoncée (sinon le scénario est invalide) et impriment l'écart d'issue ;
+## - garde (`true`) : l'issue attendue est aussi exigée. Activé à la clôture de T12.11 : les six
+##   scénarios la tiennent. Les parties complètes (minutes) restent hors de la suite ordinaire.
+const GARDE := true
 ## Vrai si `TOUS` peut être vide (graines pas encore choisies) ; `false` depuis T12.12.
 const ATTEND_BOUTIQUE := false
 
