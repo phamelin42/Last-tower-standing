@@ -118,8 +118,11 @@ privé, lu en direct). Ses lignes vivent dans sa base, pas dans la page :
 - Les contrôles d'accessibilité et de bundle du contexte commun ne s'appliquent pas.
 - Efficacité (Phil, 26/11/2026), à la place du § 4 et du suivi de PR du § 3 du commun :
   - suite complète en local seulement pour une interface partagée (voir « Règles pour les agents ») ;
-  - la PR s'ouvre avec la fusion automatique (`enable_pr_auto_merge`, commit de fusion), puis la session
-    passe à la suite sans attendre la CI ; une CI rouge se corrige dès son événement ;
+  - la PR s'ouvre par `gh api -X POST repos/phamelin42/last-tower-standing/pulls`, avec le titre et le corps
+    passés en `-F` depuis des fichiers. La fusion automatique ne s'active pas ici, faute de règles de branche
+    protégée. La session suit sa CI par `gh api repos/phamelin42/last-tower-standing/commits/<sha>/check-runs`,
+    puis fusionne au vert par `gh api -X PUT repos/phamelin42/last-tower-standing/pulls/<n>/merge -f merge_method=merge`,
+    jamais avant ; une CI rouge se corrige dès son événement ;
   - une PR de Markdown seul ne passe que Prettier en CI (`.github/workflows/ci.yml`) ;
   - jusqu'à trois tâches qui s'enchaînent sur les mêmes fichiers partent dans une seule PR ;
   - la CI de `main` après fusion est vérifiée par la pilote, pas par la session.
@@ -157,7 +160,7 @@ privé, lu en direct). Ses lignes vivent dans sa base, pas dans la page :
 - Un budget de temps par pas se mesure au 10e centile de plusieurs pas (`MesurePas`, PR #71) : une mesure seule échoue sous la charge d'autres agents. Un travail concentré sur un pas sur quatre (envoi réseau à 15 Hz) se mesure par blocs de pas, sinon le 10e centile ne protège rien.
 - Lire un fichier de l'utilisateur : `JSON.new().parse` (code de retour), pas `JSON.parse_string`, qui imprime une erreur du moteur sur un fichier abîmé et fait échouer le test.
 - Après un changement de police, relancer `test_mise_en_page` : les largeurs du HUD et de la boutique en dépendent. Une image ou une icône se charge par `ui/theme.gd`, sinon `test_garde_ressources` (liste fermée) échoue.
-- `enable_pr_auto_merge` qui répond « déjà propre » ne garantit pas une CI verte : les protections n'imposent pas la CI. Attendre le vert (`actions_get`) avant de fusionner soi-même (#166 a été fusionnée CI en cours).
+- Les outils `mcp__github__*` répondent « retired » : utiliser `gh api` (REST) ; GraphQL et les commandes `gh pr`/`gh issue` sont refusés. Un statut « propre » ne garantit pas une CI verte (les protections n'imposent pas la CI) : lire les `check-runs` du dernier commit avant de fusionner (#166 a été fusionnée CI en cours).
 - Une session écrit à la pilote par l'outil `mcp__claude-code-remote__send_message`, pas par `SendMessage` (erreur 401 vers une session cloud).
 - Une classe interne GDScript ne voit pas les fonctions statiques de sa classe englobante : les appeler par la classe interne elle-même ou les y dupliquer (`tools/dessin/planche_outils.gd`).
 - Une signature ajoutée à `SignaturesArmes` est utilisée en jeu par `Effets` : celles qui attendent la validation de Phil vont dans `TABLE_LOT_9`, que garde `SignaturesArmes.en_jeu` (T9.19 la lève).
@@ -166,6 +169,7 @@ privé, lu en direct). Ses lignes vivent dans sa base, pas dans la page :
 - Les garde-fous de totaux du catalogue (`test_catalogue_boutique`, `test_catalogue_armes`) cassent à chaque lot qui ajoute des objets : compter les raretés de fin de partie (ancestrale, souveraine) à part de la cible D18.
 - Un `git add` avec un seul chemin inexistant n'ajoute **rien** (échec atomique) et le `git commit` qui suit n'a rien à valider : relire `git status` et `git log -1` après un `git add` de plusieurs chemins. Un `tools/verifier.sh` lancé en arrière-plan écrase son journal : attendre la fin du processus (`pgrep -f tools/verifier.sh`), pas la présence d'une ligne `FIN` d'un journal plus ancien.
 - gdlint refuse plus de 40 méthodes publiques par fichier, tests compris : un fichier de test qui grossit se répartit en plusieurs `test_*.gd` qui étendent une base à `class_name` sous `tests/outils/` (`CasAttaquesTranchant`).
+- `"a" + "b" % [x]` ne formate que `"b"` : `%` l'emporte sur `+`. Un gabarit coupé sur deux lignes se met dans une `const` entre parenthèses, puis `GABARIT % [...]` (`ScenariosDifficulte.GABARIT_LIGNE`).
 - Une bombe (genre `bombe`) n'explose qu'après son délai : la vitrine l'attend, et la fiche de son élément ne dit jamais `explosion` (c'est l'explosion du pack, en double de celle de l'élément). Un tic de zone posée n'est pas un coup de siège : ni gel ni recul (`Effets._impact_element`, `tic`).
 - Une invocation n'émet qu'un événement `tir` (de la tour à l'allié) et un `impact` par coup de l'allié : l'élément pose l'apparition à l'arrivée de son projectile (`AttaqueChaos.apparaitre`, impact à âge négatif) ; les planches carrées neuves de D22 donnent leur case et leur diamètre visible par `GeometriePlanches`, pas par des constantes (T10.4).
 - Un fichier proche de la limite de 1 000 lignes de gdlint se garde à 950 au plus : deux PR qui passent chacune seule peuvent casser `main` ensemble (`arene_2d.gd` : #130 + #131, 1 001 lignes). Sortir un morceau dans un fichier voisin avant d'y ajouter.

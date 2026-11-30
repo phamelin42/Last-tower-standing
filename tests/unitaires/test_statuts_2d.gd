@@ -126,6 +126,6 @@ func test_les_marqueurs_disparaissent_avec_le_statut_et_restent_sous_un_plafond(
 	_arene.afficher(_vue(1000, Types.STATUT_VULNERABLE | Types.STATUT_MAUDIT), 1.0)
 	var marques: MarquesStatut = _arene.marques_statut()
 	verifier(marques.nombre() > 0 and marques.nombre() <= MarquesStatut.PLAFOND, "plafonné")
-	verifier(marques.noeuds() <= MarquesStatut.PLAFOND + MarquesStatut.RESERVE, "pool borné")
+	verifier(marques.noeuds() <= MarquesStatut.PLAFOND, "pool borné")
 	_arene.afficher(_vue(1000, 0), 1.1)
 	verifier_egal(marques.nombre(), 0, "le statut passé, plus de marqueur")

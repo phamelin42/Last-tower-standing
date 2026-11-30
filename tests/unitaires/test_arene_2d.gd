@@ -410,7 +410,15 @@ func test_le_pied_reste_au_meme_point_de_l_ecran_apres_recadrage_pour_chaque_ima
 					float(colonne * case_px.x) + float(case_px.x) * 0.5,
 					float(ligne * case_px.y) + float(e["pieds"])
 				)
-				var centre: Vector2 = s.region_rect.get_center()
+				# Les sprites lisent l'atlas : le centre se prend dans la feuille d'origine, la
+				# taille de la région affichée doit être la même.
+				var region: Rect2 = _arene.region_feuille(entite, image)
+				verifier_egal(
+					s.region_rect.size,
+					region.size,
+					"région affichée, entité %d image %d" % [entite, image]
+				)
+				var centre: Vector2 = region.get_center()
 				var atterrit := Vector2(
 					(
 						s.offset.x - (pied.x - centre.x)

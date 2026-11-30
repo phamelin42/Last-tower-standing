@@ -84,23 +84,28 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 - **Correctifs** : deux commits. Après : 1,8 fois l'étalon pour les marqueurs, 3,7 pour les réactions. Sur le scénario de rendu, l'affichage des sprites perd environ 6 % (3,1 à 2,9 ms).
 - **Reste** : le travail par ennemi (position affichée, animation, région, teinte, marqueur) reste de l'ordre de 4 µs. Le diminuer encore demande de ne mettre à jour que les sprites dont l'état change, ce qui est un changement de structure (proposition P3).
 
-### C4 : un draw call par ennemi dès que plusieurs familles se mêlent (amélioration, L)
+### C4 : un draw call par ennemi dès que plusieurs familles se mêlent (amélioration, L) : fait
 
 - **Preuve** : 700 ennemis d'une seule famille font 24 draw calls ; 700 ennemis des 8 familles en font 747, soit un par sprite (lavapipe : image médiane de 21 à 25 ms). `Arene2D._ennemis` est trié en profondeur (`visuels/arene_2d.gd:164`) : les sprites alternent de famille donc de texture, et le moteur ne peut plus les regrouper.
 - **Règle** : « Cut draw calls » (skill, motif 5) : atlas de textures, matériaux partagés.
 - **Proposition** : une feuille commune pour toutes les familles (atlas). Cela touche l'import des assets et `Apparence`, donc un lot à part. Le gain en GPU réel n'est pas mesuré : le lavapipe n'en donne qu'un ordre de grandeur.
+- **Fait (P4)** : `AtlasUnites` (`visuels/atlas_unites.gd`) recopie au chargement les seules images qu'une animation peut afficher (régions recadrées de `Apparence.placement`, 578 images des 25 feuilles) dans une texture de 2 048 × 2 048, avec 1 px de marge, et `Arene2D` y lit les régions de ses sprites (aucune géométrie en dur : un autre pack redonne un autre atlas). Partagé entre les arènes ; refusé au-delà de 4 096 de côté (Forward+ garantit 4 096), l'arène garde alors une feuille par entité. Lavapipe, scène de comparaison (700 ennemis, 8 familles, 256 marqueurs) : 693 → 21 draw calls ; mémoire de textures 162 → 53 Mo (les 25 feuilles pèsent 126 Mo, l'atlas 16,8 Mo) ; les 24 images sont identiques au pixel avant et après (0 pixel différent, deux fois). Scène de la revue (700 ennemis, 90 armes) : 960 → 284 draw calls, textures 156 → 52 Mo, temps de `_process` inchangé (5,8 ms médiane), image totale du lavapipe dans le bruit (rastérisation logicielle). Coût de construction : environ 100 ms une fois par processus (+ 15 à 45 ms sur la première arène). Gardé par `test_atlas_unites.gd` et `test_arene_2d_atlas.gd` (une texture pour les 26 entités, pixels de chaque image atteignable identiques à la feuille, marge transparente, refus au-delà de la taille permise, rapport à l'étalon de la construction).
+- **Reste** : les alliés invoqués (`visuels/allies_2d.gd`), l'accessoire du troupeau, la flamme du boss et les crânes gardent leur texture propre et coupent le regroupement là où ils s'intercalent parmi les ennemis. Le gain en GPU réel n'est pas mesuré : le lavapipe n'en donne qu'un ordre de grandeur.
 
-### C5 : les marqueurs d'état coûtent 539 draw calls (amélioration, M)
+### C5 : les marqueurs d'état coûtent 539 draw calls (amélioration, M) : fait
 
 - **Preuve** : le nœud `Marques` (256 marqueurs, plafond de `visuels/marques_statut.gd:9`) disparaît : -539 draw calls sur 1 458, 37 % du total, avec 90 armes. Chaque marqueur est un fond (disque) puis une forme : deux textures qui alternent, aucun regroupement. Un essai jetable (`z_index = -1` sur les fonds, 1 sur le nœud) fait passer le total de 1 460 à 1 210 (-250) et l'image médiane de 47,7 à 43,4 ms en lavapipe (une seule exécution de chaque, ordre de grandeur).
 - **Règle** : motif 5, avec le reste du regroupement par texture.
-- **Proposition** : tous les fonds, puis les formes triées par forme. L'ordre de dessin change là où deux marqueurs se recouvrent : décision visuelle, avec nouvelles captures. Non appliquée.
+- **Proposition** : tous les fonds, puis les formes triées par forme. L'ordre de dessin change là où deux marqueurs se recouvrent : décision visuelle, avec nouvelles captures. Non appliquée telle quelle : P2 a gardé l'ordre exact (voir ci-dessous).
+- **Fait (P2)** : `MarquesStatut` dessine tous ses marqueurs dans son propre `_draw`, fond puis forme, marqueur après marqueur (même ordre qu'avant), à partir d'un atlas unique (disque et trois formes, 1 px de marge entre les cases). Plus aucun nœud ni sprite. Lavapipe, 700 ennemis et 90 armes (même scène que la revue) : 1 462 → 952 draw calls (-510, 35 %) ; scène de comparaison (700 ennemis, 256 marqueurs, recouvrements) : 1 204 → 693. Les 24 images de la scène de comparaison sont identiques au pixel avant et après (0 pixel différent). Coût CPU de la pose de 256 marqueurs : rapport à l'étalon 7,5 → 2,1. Gardé en CI (sans moteur de rendu, le moniteur de draw calls vaut 0) par `test_marques_regroupees.gd` (aucun enfant quel que soit le nombre de marqueurs, rapport à l'étalon) et `test_atlas_marques.gd` (une texture partagée, pixels identiques aux formes d'origine, rien hors des cases).
 
 ### C6 : le rendu CPU à 1 400 ennemis frôle le budget d'une image à 60 i/s (amélioration, L, à relativiser)
 
 - **Preuve** : à 1 400 ennemis et 90 armes, `_process` coûte 9,3 ms (10e centile), 10,8 ms (médiane), 20 ms (99e centile). Avec 3,2 à 3,5 ms de simulation si la partie est locale, cela fait environ 12,5 ms (10e centile) à 14 ms (médiane) avant le moteur et le GPU, sur 16,7 ms.
 - **Règle** : budget de l'image (skill, motif 1).
 - **Lecture** : à 700 ennemis (une manche chargée) la marge est de 2 fois. Le seuil de 1 400 est un pire cas des tests (`test_cout_du_pas`). Voir P3 et P4.
+- **Fait (C6)** : profil par ligne de `_afficher_echantillon` (700 ennemis, 2,3 ms) : recherches par id (recul, gel) 0,9 ms, animation et phase 0,6, marqueurs 0,4, couleur et teinte 0,6. Une foule sans réaction ne devait rien chercher par id : indicateur « calme » par image, `ReactionsCoups.suit`, couleur de chaque famille précalculée (pleine et sous la tour), teinte lue dans le `Lutin` plutôt que par `modulate`, teintes remplies d'un bloc. Banc de la revue (10e centile, machine bruitée), avant → après : affichage des sprites 2,3 → 1,7 ms à 700 ennemis et 4,8 → 3,4 ms à 1 400 ; `_process` 3,9 → 3,2 ms et 6,8 → 5,2 ms. Test de budget `test_cout_affichage_ennemis.gd` : rapport à l'étalon 16,8 → 6,3, plafond 10 (rouge sur l'ancien code, 17,7). 24 images de la scène de comparaison identiques au pixel.
+- **Reste (C6)** : `Effets.avancer` (1,1 ms) n'a rien de mesurable à corriger : une vingtaine d'effets seulement sont posés par image, le reste est le travail utile des impacts qui arrivent et des effets élémentaires qui s'animent (hisser `String(effet["kind"])` et inliner `_animation` n'ont rien donné). À 1 400 ennemis `_process` reste vers 5 ms.
 
 ### C7 : « pire image de 15 à 20 ms » du banc : non reproduit, pas de cause dans le code (conforme)
 
@@ -119,9 +124,9 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 ## Propositions pour la suite
 
 - **P1** (C1, M) : décaler la première recharge des armes (décision d'équilibrage de Phil).
-- **P2** (C5, M) : regrouper les marqueurs d'état par texture, avec nouvelles captures.
-- **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté.
-- **P4** (C4, L) : atlas des familles d'ennemis. À mesurer sur un vrai GPU avant de s'engager (le lavapipe ne départage pas).
+- **P2** (C5, M) : regrouper les marqueurs d'état : **fait** (un seul `_draw` et un atlas, apparence identique au pixel, -510 draw calls).
+- **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté. Les gains par ennemi qui ne changent pas la structure sont pris (C6, -25 à 35 % sur l'affichage des sprites) ; ce qui reste est la mise à jour de la position et de l'image de chaque sprite.
+- **P4** (C4, L) : atlas des familles d'ennemis : **fait** (-672 draw calls sur la scène de comparaison, -109 Mo de textures, identique au pixel). Alliés, crânes et accessoire restent à y verser.
 - **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel.
 
 Hors périmètre ou à ne pas toucher : `sim/boutique.gd`, `ui/boutique*` et `reseau/protocole.gd` (T12.12 les modifie), plafond de 200 effets (borne dure), `Engine.time_scale`. Aucun constat ne les concerne.

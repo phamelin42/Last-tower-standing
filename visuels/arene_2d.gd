@@ -97,9 +97,15 @@ var _a_distance: PackedByteArray = PackedByteArray()
 var _combat: PackedByteArray = PackedByteArray()
 var _explosives: PackedByteArray = PackedByteArray()
 var _regions: Array[PackedFloat32Array] = []
+## Les mêmes régions dans la feuille d'origine, et l'atlas commun (`null` : une feuille par entité).
+var _regions_feuille: Array[PackedFloat32Array] = []
+var _atlas: AtlasUnites = null
 var _decalages: Array[PackedFloat32Array] = []
 var _couvre_x: PackedFloat32Array = PackedFloat32Array()
 var _couvre_h: PackedFloat32Array = PackedFloat32Array()
+## La couleur de chaque famille sans statut ni flash, pleine puis sous la tour (alpha réduit).
+var _pleines: PackedColorArray = PackedColorArray()
+var _recouvertes: PackedColorArray = PackedColorArray()
 var _cranes: CranesArene = null
 ## Les ennemis tués dont l'impact n'est pas encore visible : `{sprite, ou, id, debut}`.
 var _morts: MortsRetenues = MortsRetenues.new(self)
@@ -133,6 +139,8 @@ class Lutin:
 	extends Sprite2D
 	var image: int = -1
 	var miroir: bool = false
+	## La teinte posée : lue ici plutôt que par `modulate`, un appel natif.
+	var teinte: Color = Color(-1.0, -1.0, -1.0, -1.0)
 
 
 ## Les sprites sont nets : plus proche voisin sur toute l'arène.
@@ -600,21 +608,34 @@ func _afficher_echantillon() -> void:
 			decompte[f] += 1
 	for f: int in nb:
 		_dimensionner(f, decompte[f])
+		var teintes: PackedColorArray = _teintes[f]
+		teintes.resize(decompte[f])
+		teintes.fill(Color.WHITE)
+		_teintes[f] = teintes
 		decompte[f] = 0
 	var image_courante: int = int(_horloge * Apparence.images_par_seconde)
+	# Presque aucun ennemi ne réagit à un coup : tant que `calme`, on saute les recherches par id
+	# (recul, gel, flash) qui ne rendraient que la valeur de repos.
+	var calme: bool = _reactions.nombre_suivis() == 0
 	_marques.debut()
 	for i: int in total:
 		var f: int = familles[i]
 		if f >= nb:
 			continue
 		var pool: Array[Sprite2D] = _pools[f]
-		var sprite: Sprite2D = pool[decompte[f]]
-		decompte[f] += 1
+		var rang: int = decompte[f]
+		var sprite: Sprite2D = pool[rang]
+		decompte[f] = rang + 1
 		var p: Vector2 = positions[i]
-		sprite.position = _reactions.position_affichee(ids[i], Apparence.vers_pixels(p))
+		var id: int = ids[i]
+		var pixels: Vector2 = p * Apparence.PX_PAR_UNITE
+		var reagit: bool = not calme and _reactions.suit(id)
+		sprite.position = _reactions.position_affichee(id, pixels) if reagit else pixels
 		var miroir: bool = p.x > 0.0
 		var cle: int = f * NB_ANIMATIONS + _animation(f, p)
-		var phase: int = _reactions.image_animation(ids[i], image_courante) + ids[i]
+		var phase: int = (
+			id + (_reactions.image_animation(id, image_courante) if reagit else image_courante)
+		)
 		var image: int = _lignes[cle] * _colonnes[f] + phase % _images[cle]
 		var lutin: Lutin = sprite as Lutin
 		if lutin.image != image or lutin.miroir != miroir:
@@ -623,23 +644,27 @@ func _afficher_echantillon() -> void:
 			sprite.flip_h = miroir
 			_poser_image(sprite, _regions[f], _decalages[f], image, miroir)
 		var couvre: bool = p.y >= 0.0 and absf(p.x) < _couvre_x[f] and p.y < _couvre_h[f]
-		var alpha: float = ALPHA_RECOUVRE if couvre else 1.0
 		var octet: int = statuts[i] if i < statuts.size() else 0
-		var teinte: Color = teinte_statut(octet)
-		_marques.poser(sprite.position, _couvre_h[f] * Apparence.PX_PAR_UNITE, octet)
-		var base: Color = _entrees[f]["couleur"]
-		var eclat: float = _reactions.eclat(ids[i])
-		var voulue := Color(
-			base.r * teinte.r * eclat, base.g * teinte.g * eclat, base.b * teinte.b * eclat, alpha
-		)
-		if sprite.modulate != voulue:
+		var voulue: Color
+		if octet == 0 and not reagit:
+			voulue = _recouvertes[f] if couvre else _pleines[f]
+		else:
+			var alpha: float = ALPHA_RECOUVRE if couvre else 1.0
+			var teinte: Color = teinte_statut(octet)
+			if octet & MarquesStatut.MASQUE_MARQUES != 0:
+				_marques.poser(sprite.position, _couvre_h[f] * Apparence.PX_PAR_UNITE, octet)
+			var base: Color = _entrees[f]["couleur"]
+			var eclat: float = _reactions.eclat(id)
+			voulue = Color(
+				base.r * teinte.r * eclat,
+				base.g * teinte.g * eclat,
+				base.b * teinte.b * eclat,
+				alpha
+			)
+			_teintes[f][rang] = teinte
+		if lutin.teinte != voulue:
+			lutin.teinte = voulue
 			sprite.modulate = voulue
-		var teintes: PackedColorArray = _teintes[f]
-		var rang: int = decompte[f] - 1
-		if teintes.size() <= rang:
-			teintes.resize(rang + 1)
-		teintes[rang] = teinte
-		_teintes[f] = teintes
 	_marques.fin()
 	_tirs_ennemis.mettre_a_jour(_horloge, ids, positions, familles)
 	_allies.afficher(_interpolation.echantillon_allies(_horloge), image_courante)
@@ -760,7 +785,10 @@ func _preparer_entites() -> void:
 			push_error("Aucun sprite 2D pour l'entité « %s »" % ids[f])
 			e = Apparence.entree(String(Apparence.ids_entites(donnees)[0]))
 		_entrees.append(e)
-		_textures.append(load(String(e["feuille"])) as Texture2D)
+		var couleur: Color = e["couleur"]
+		_pleines.append(Color(couleur.r, couleur.g, couleur.b, 1.0))
+		_recouvertes.append(Color(couleur.r, couleur.g, couleur.b, ALPHA_RECOUVRE))
+		_textures.append(null)
 		_colonnes.append(int(e["colonnes"]))
 		_lignes.append(0)
 		_pools.append(Array([], TYPE_OBJECT, &"Sprite2D", null))
@@ -790,6 +818,23 @@ func _preparer_entites() -> void:
 			var anim: Vector2i = _entrees[f][NOMS_ANIMATIONS[a]]
 			_lignes[f * NB_ANIMATIONS + a] = anim.x
 			_images[f * NB_ANIMATIONS + a] = anim.y
+	_atlas = AtlasUnites.regrouper(
+		_entrees, _colonnes, NOMS_ANIMATIONS, _regions, _regions_feuille, _textures
+	)
+
+
+## Atlas des ennemis, et région d'une image dans l'atlas ou dans sa feuille d'origine.
+func atlas_unites() -> AtlasUnites:
+	_assurer_construite()
+	return _atlas
+
+
+func region_atlas(famille: int, image: int) -> Rect2:
+	return AtlasUnites.region_dans(_regions, famille, image)
+
+
+func region_feuille(famille: int, image: int) -> Rect2:
+	return AtlasUnites.region_dans(_regions_feuille, famille, image)
 
 
 ## Régions recadrées et décalages de chaque image d'une feuille, calculés une fois ; la couverture
