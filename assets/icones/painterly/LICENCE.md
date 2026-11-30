@@ -1,6 +1,6 @@
 # Licence des icônes « Painterly Spell Icons »
 
-Les 70 icônes de ce dossier (64 × 64 px, non modifiées) viennent des quatre parties de « Painterly
+Les 66 icônes de ce dossier (64 × 64 px, non modifiées ; 4 des 70 reçues, sans usage, ont été retirées) viennent des quatre parties de « Painterly
 Spell Icons » de J. W. Bjerk (eleazzaar), déposées par Phil dans la session le 30/11/2026
 (`icons-1.zip` à `icons-4.zip`, fichiers datés du 01/09/2013).
 

@@ -1,6 +1,6 @@
 # Licence des icônes de DustyChest
 
-Les 101 images de ce dossier viennent de l'archive `icons.7z` déposée par Phil dans la session le
+Les 65 images de ce dossier (sur les 101 reçues ; les autres, sans usage, ont été retirées) viennent de l'archive `icons.7z` déposée par Phil dans la session le
 30/11/2026 (dossier `Icons/`, 100 icônes numérotées 1 à 100 sauf 91 à 93, plus `Border.png`). Elles
 sont **réduites à 128 px de côté au plus** (ImageMagick, `-resize 128x128 -strip`, proportions
 gardées) ; les originaux font environ 525 × 500 px. `Preview.png` est laissé de côté.
