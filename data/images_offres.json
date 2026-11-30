@@ -866,6 +866,38 @@
 		"flamme_souveraine": {
 			"icone": "dustychest/55",
 			"couleur": "pierre"
+		},
+		"fendoir_des_ages": {
+			"icone": "ravenmore/axe2",
+			"couleur": "dore"
+		},
+		"serre_des_ancetres": {
+			"icone": "ravenmore/axeDouble",
+			"couleur": "dore"
+		},
+		"faucheur_souverain": {
+			"icone": "ravenmore/upg_axeDouble",
+			"couleur": "dore"
+		},
+		"couperet_souverain": {
+			"icone": "ravenmore/axe",
+			"couleur": "or"
+		},
+		"taillade_des_ages": {
+			"icone": "ravenmore/dagger",
+			"couleur": "dore"
+		},
+		"breche_des_ancetres": {
+			"icone": "ravenmore/upg_axe",
+			"couleur": "dore"
+		},
+		"sillon_souverain": {
+			"icone": "ravenmore/upg_dagger",
+			"couleur": "or"
+		},
+		"glaive_du_trone": {
+			"icone": "ravenmore/sword",
+			"couleur": "or"
 		}
 	}
 }

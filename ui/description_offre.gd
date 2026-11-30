@@ -87,6 +87,7 @@ const STATISTIQUES: Array[String] = [
 	"mana_max_mult",
 	"mana_rupture_etourdit",
 	"degats_tant_que_mana",
+	"degats_pct_pv_max",
 	"reduction_tant_que_mana",
 	"revenu_contre_pv",
 	"copie_prochaine_offre",
@@ -629,6 +630,8 @@ static func _morceaux_statistique_lot9(
 			morceaux.append(_t("BOUTIQUE_EFFET_MANA_RUPTURE_ETOURDIT", rupture))
 		"degats_tant_que_mana":
 			morceaux.append(_t("BOUTIQUE_EFFET_DEGATS_TANT_QUE_MANA", [_pourcent(v)]))
+		"degats_pct_pv_max":
+			morceaux.append(_t("BOUTIQUE_EFFET_DEGATS_PCT_PV_MAX", [_pourcent(v, 2)]))
 		"reduction_tant_que_mana":
 			morceaux.append(_t("BOUTIQUE_EFFET_REDUCTION_TANT_QUE_MANA", [_pourcent(v)]))
 		"revenu_contre_pv":

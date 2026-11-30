@@ -245,6 +245,43 @@ le vol de vie (20 graines, 120 s de boss) : sans plafond 14/20 au boss ; plafond
 les 5 graines les plus soignées (jusqu'à 6 000 PV/s). Aucun plafond n'est appliqué : proposition à Phil si le vol de
 vie reste jugé trop fort.
 
+## Dégâts en % des PV max par coup (D24, T12.9b, 30/11/2026)
+
+Mécanique : chaque coup ajoute `p × PV max` de la cible ; `p` est la somme des exemplaires, bornée par
+`partie.json` `ameliorations.pct_pv_max_plafond`, puis multipliée par `pct_pv_max_boss_ratio` sur le boss. Quatre
+améliorations (deux ancestrales, deux souveraines). Mesure sur `main` avec la boutique à 8 offres (T12.12), robot
+« bonne » (qui valorise la stat), graines 1 à 10, victoire contre le boss en moins de 600 s :
+
+| Réglage (ancestrale / souveraine / plafond / prix)   | Victoires | Graines qui achètent au moins une amélioration D24 |
+| ---------------------------------------------------- | --------- | -------------------------------------------------- |
+| Référence : aucune amélioration D24 achetée          | 0/10      | 0                                                  |
+| 0,25 % / 0,6 % / 3 % / 3 800 à 9 600 or (provisoire) | 2/10      | 4                                                  |
+| 0,25 % / 0,6 % (plus faible : 0,15 % / 0,4 %)        | 0/10      | 4                                                  |
+| 0,4 % / 1 % / 5 % / prix inchangés                   | 3/10      | 4                                                  |
+| 0,5 % / 1,2 % / 6 % / prix inchangés                 | 2/10      | 3                                                  |
+| 0,5 % / 1,2 % / 6 % / **2 000 et 4 500 or**          | **4/10**  | 7                                                  |
+
+Quand la tour en achète plusieurs, le boss tombe vite (huit exemplaires : 94 s ; deux exemplaires : 463 s) : la force
+d'un exemplaire convient. Ce qui limite est l'**acquisition** : six graines sur dix n'en achètent aucune au prix actuel
+(l'or part ailleurs, et quatre offres sur 111 ne sortent pas souvent). Leviers à décider : prix (3 000 à 5 000 et
+8 000 à 10 000 posés par D23), nombre d'améliorations D24 dans le catalogue, poids des raretés tardives.
+
+### Mesure à 50 graines avec la « bonne » corrigée (T12.9c, relance dès la manche 14)
+
+`main` au 30/11/2026 (boutique à 8 offres, mur ×2,8, boss non plafonné, #184), robot « bonne », graines 1 à 50,
+victoire contre le boss en moins de 600 s. Quatre morts avant le boss dans tous les réglages (graines 13 et 16 aux
+manches 24 et 23, graines 27 et 43 à la manche 9) : aucune dans les graines 1 à 10, D17 est intacte.
+
+| Réglage                                                          | Victoires en moins de 600 s | Quartiles du temps de victoire (s) |
+| ---------------------------------------------------------------- | --------------------------- | ---------------------------------- |
+| Référence, aucune amélioration D24                               | 1/50                        | (une victoire en 23 s)             |
+| Provisoire : 0,25 % / 0,6 %, plafond 3 %, prix actuels, 4 objets | 24/50                       | 281 / 388 / 525                    |
+| 0,25 % / 0,6 %, plafond 3 %, prix 2 000 et 4 500, 8 objets       | 36/50                       | 157 / 266 / 397                    |
+| 0,5 % / 1,2 %, plafond 6 %, prix 2 000 et 4 500, 8 objets        | 38/50                       | 125 / 244 / 325                    |
+
+Les valeurs provisoires sont déjà à la cible de Phil (« boss tué en moins de 10 min sur 5 graines sur 10 ») : 24 sur 50. Les achats D24 se font aussi pendant le combat contre le boss, l'or continuant d'arriver : trois graines
+seulement en possèdent une au début du combat, et vingt-quatre gagnent.
+
 ## Scénarios de difficulté (T12.11, 30/11/2026)
 
 Une partie se juge selon son tirage (définition de Phil du 27/11). `QualiteTirage` (`tests/outils/qualite_tirage.gd`) qualifie
@@ -285,3 +322,23 @@ Mesure du 30/11/2026, boutique à 8 offres (T12.12), mur ×2,8, graines 1 à 50 
 - **Rejeu** : six scénarios dans `ScenariosDifficulte.TOUS` (graines 45 et 11 chanceuses, 1 et 10 moyennes, 43 et 17 pauvres).
   Parties complètes : `tools/scenarios_difficulte.gd -- --scenarios` (code de sortie 1 au moindre écart, quelques minutes) ou
   `SCENARIOS_COMPLETS=1` devant le lanceur de tests ; la suite ordinaire ne joue que leurs premières manches.
+
+### Décision de Phil (30/11/2026, choix C) et chiffres finaux
+
+Appliqué : ancestrales à +0,5 % par coup (2 000 or), souveraines à +1,2 % (4 500 or), plafond 6 %, part du boss ÷100
+(0,06 % au plus), huit objets (quatre ancestrales, quatre souveraines). Mesure à 50 graines avant application,
+« bonne » corrigée : **38/50 victoires en moins de 600 s**, quartiles du temps de victoire **125 / 244 / 325 s**, quatre
+morts avant le boss (aucune dans les graines 1 à 10).
+
+Après la correction du robot (il lisait le type de dégâts des fiches comme un nom : toutes les armes tombaient dans la
+dernière case des types possédés, et l'efficacité contre l'armure suivante valait toujours 1), mesure du choix C
+appliqué, graines 1 à 50, victoire en moins de 600 s :
+
+| Robot           | Victoires | Quartiles du temps de victoire (s) | Morts avant le boss                              |
+| --------------- | --------- | ---------------------------------- | ------------------------------------------------ |
+| « Bonne »       | **33/50** | 70 / 148 / 283                     | 4 : graines 10 et 44 (manche 24), 31 (8), 43 (9) |
+| « Raisonnable » | 23/50     | 129 / 229 / 501                    | 7 : manches 16, 16, 17, 20, 24, 26 et 11         |
+
+Graines 1 à 10, « bonne » : 5 victoires, une mort (graine 10, manche 24) : D17 tient (aucune avant la manche 20). Le
+robot corrigé gagne moins que celui d'avant la correction (38/50) parce qu'il achète des armes et des améliorations
+d'après le vrai type de dégâts ; 33/50 reste au-dessus de la cible de Phil (25/50).

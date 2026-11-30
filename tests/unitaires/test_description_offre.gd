@@ -153,7 +153,7 @@ func _chiffres_attendus(entree: Dictionary, genre: int) -> Array[String]:
 				# Le givre ne dure pas : un cran par coup, sans nombre.
 				if effet["statut"] != "givre":
 					attendus.append(_fr(float(effet["valeur"])))
-			"mana_max_mult", "degats_tant_que_mana", "reduction_tant_que_mana":
+			"mana_max_mult", "degats_tant_que_mana", "reduction_tant_que_mana", "degats_pct_pv_max":
 				attendus.append(_fr(float(effet["valeur"]) * 100.0))
 			"mana_rupture_etourdit":
 				attendus.append(_fr(float(effet["duree"])))
@@ -847,6 +847,10 @@ func test_les_stats_de_mana_de_revenu_de_boutique_et_d_aura_se_lisent_en_clair()
 		[
 			{"stat": "degats_tant_que_mana", "valeur": 0.2},
 			["+20" + NBSP + "% de dégâts tant qu’il reste de la mana"],
+		],
+		[
+			{"stat": "degats_pct_pv_max", "valeur": 0.0025},
+			["0,25" + NBSP + "% des PV max de la cible"],
 		],
 		[
 			{"stat": "reduction_tant_que_mana", "valeur": 0.15},

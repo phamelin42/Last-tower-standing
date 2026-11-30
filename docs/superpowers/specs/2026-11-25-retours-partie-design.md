@@ -3,7 +3,7 @@
 > Date : 25/11/2026. Source : 13 retours de Phil après une partie jouée sous Godot, et ses
 > réponses aux questions de cadrage le même soir. Cette conception complète la spec du jeu
 > (`2026-11-24-jeu-tour-design.md`) et l'emporte sur elle là où elles diffèrent. Elle donnera le
-> lot 8 du plan. **Validée par Phil le 25/11/2026** ; D19, D20 et D21 ajoutées le 26/11/2026, D23 le 27/11/2026 (validée).
+> lot 8 du plan. **Validée par Phil le 25/11/2026** ; D19, D20 et D21 ajoutées le 26/11/2026, D23 le 27/11/2026 (validée), D24 le 30/11/2026 (validée, chiffres à confirmer par la mesure).
 
 ## 1. Intention
 
@@ -23,30 +23,31 @@ graphismes originaux.
 
 Ces décisions ne se remettent pas en cause ; une objection se dit dans la PR.
 
-| #   | Sujet               | Décision                                                                                                                                                                                                                                                                      |
-| --- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Icônes              | La barre du haut montre une icône par information (temps, or…).                                                                                                                                                                                                               |
-| D2  | Armes               | **Aucun plafond** au nombre d'armes portées (fin des 8 emplacements de la spec §5.3).                                                                                                                                                                                         |
-| D3  | Zoom                | On peut dézoomer plus loin qu'aujourd'hui.                                                                                                                                                                                                                                    |
-| D4  | Mini-carte          | Une mini-carte permet de se repérer et de **déplacer la vue en cliquant**. Elle **montre aussi les arènes des autres joueurs**.                                                                                                                                               |
-| D5  | Effets d'armes      | Chaque arme a un effet visuel **différent et facilement reconnaissable**, « comme sur Warcraft ».                                                                                                                                                                             |
-| D6  | Portée et vitesse   | Les portées des armes augmentent, et **la vitesse des ennemis** aussi (la tour reste immobile).                                                                                                                                                                               |
-| D7  | Ennemis             | La guêpe maison est retirée : **seulement les ennemis du pack**, **tous présents** dans le jeu, **plusieurs sortes par vague**.                                                                                                                                               |
-| D8  | Portées d'ennemis   | Trois classes : corps à corps, moyenne portée, longue portée.                                                                                                                                                                                                                 |
-| D9  | Police              | Texte net et lisible : « Inquisition » (Woodcutter) n'est pas redistribuable (usage personnel seulement), Phil retient **Metamorphous** (OFL).                                                                                                                                |
-| D10 | Tableau des scores  | Pour chaque joueur, le **revenu** et les **dégâts par seconde**.                                                                                                                                                                                                              |
-| D11 | PV de la tour       | Une **barre de PV au-dessus de la tour**, plus dans la barre du haut.                                                                                                                                                                                                         |
-| D12 | Mécaniques          | Reprendre celles de la map. La **mana** est un **bouclier** : elle absorbe les coups à la place des PV. **Certaines armes font des dégâts en fonction de la mana maximale.**                                                                                                  |
-| D13 | ATH                 | Trop grand : **c'est la boutique qui prend trop de place**.                                                                                                                                                                                                                   |
-| D14 | Catégories          | Dans la boutique, on distingue d'un coup d'œil **les armes, les améliorations et le revenu** (demandé après la première version de cette conception).                                                                                                                         |
-| D15 | Sons des armes      | « Pas assez de diversité dans les sons des armes » : chaque arme a son propre son de tir (demandé après la validation de cette conception).                                                                                                                                   |
-| D16 | Difficulté          | « Jeu beaucoup trop simple : je n'ai rien acheté pendant 10 manches et je ne suis toujours pas mort. » **Sans aucun achat, la tour tombe au plus tard à la fin de la manche 3.**                                                                                              |
-| D17 | Montée en puissance | « Les ennemis doivent faire de plus en plus de dégâts et être de plus en plus résistants avec les manches. » Leurs **dégâts et leurs PV augmentent à chaque manche**, dès la manche 1.                                                                                        |
-| D18 | Catalogue           | « On doit faire le même nombre d'armes dans le même type » que la map : **15 armes par type de dégâts** (75), réparties comme la map ; **84 améliorations** comme la map, plus nos 3 sans homologue (87) ; les **dix mécaniques d'armes** qui nous manquent. Détail au §6.13. |
-| D19 | Tour                | **L'apparence de la tour suit ses améliorations** (demandé le 26/11/2026, « défaut oui pour tout ») : épines, PV, mana, armure, esquive, régénération et vol de vie se voient sur la tour, aussi sur celles des autres joueurs. Détail au §6.14.                              |
-| D20 | Progression         | **Sauvegarde de la progression, défis et skins de tour** (26/11/2026) : défis réussis, skins débloqués et choisis, statistiques, enregistrés en local ; un skin par défi, purement cosmétique. Détail au §6.15.                                                               |
-| D21 | Mouvement           | **Mouvement réduit** (26/11/2026) : aucune secousse de caméra dans le jeu, quel que soit le réglage ; une case « mouvement réduit » dans les réglages, décochée par défaut, coupe le gel d'impact et ne laisse qu'un éclat bref à l'impact. Détail au §6.16.                  |
-| D23 | Fin de partie       | « Oui très bien pour les armes plus puissantes » (27/11/2026) : deux **raretés de fin de partie** à la mesure du revenu ; **une arme achetée en double monte l’arme de niveau** (elle ne s’empile plus). Détail au §6.17.                                                     |
+| #   | Sujet               | Décision                                                                                                                                                                                                                                                                           |
+| --- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Icônes              | La barre du haut montre une icône par information (temps, or…).                                                                                                                                                                                                                    |
+| D2  | Armes               | **Aucun plafond** au nombre d'armes portées (fin des 8 emplacements de la spec §5.3).                                                                                                                                                                                              |
+| D3  | Zoom                | On peut dézoomer plus loin qu'aujourd'hui.                                                                                                                                                                                                                                         |
+| D4  | Mini-carte          | Une mini-carte permet de se repérer et de **déplacer la vue en cliquant**. Elle **montre aussi les arènes des autres joueurs**.                                                                                                                                                    |
+| D5  | Effets d'armes      | Chaque arme a un effet visuel **différent et facilement reconnaissable**, « comme sur Warcraft ».                                                                                                                                                                                  |
+| D6  | Portée et vitesse   | Les portées des armes augmentent, et **la vitesse des ennemis** aussi (la tour reste immobile).                                                                                                                                                                                    |
+| D7  | Ennemis             | La guêpe maison est retirée : **seulement les ennemis du pack**, **tous présents** dans le jeu, **plusieurs sortes par vague**.                                                                                                                                                    |
+| D8  | Portées d'ennemis   | Trois classes : corps à corps, moyenne portée, longue portée.                                                                                                                                                                                                                      |
+| D9  | Police              | Texte net et lisible : « Inquisition » (Woodcutter) n'est pas redistribuable (usage personnel seulement), Phil retient **Metamorphous** (OFL).                                                                                                                                     |
+| D10 | Tableau des scores  | Pour chaque joueur, le **revenu** et les **dégâts par seconde**.                                                                                                                                                                                                                   |
+| D11 | PV de la tour       | Une **barre de PV au-dessus de la tour**, plus dans la barre du haut.                                                                                                                                                                                                              |
+| D12 | Mécaniques          | Reprendre celles de la map. La **mana** est un **bouclier** : elle absorbe les coups à la place des PV. **Certaines armes font des dégâts en fonction de la mana maximale.**                                                                                                       |
+| D13 | ATH                 | Trop grand : **c'est la boutique qui prend trop de place**.                                                                                                                                                                                                                        |
+| D14 | Catégories          | Dans la boutique, on distingue d'un coup d'œil **les armes, les améliorations et le revenu** (demandé après la première version de cette conception).                                                                                                                              |
+| D15 | Sons des armes      | « Pas assez de diversité dans les sons des armes » : chaque arme a son propre son de tir (demandé après la validation de cette conception).                                                                                                                                        |
+| D16 | Difficulté          | « Jeu beaucoup trop simple : je n'ai rien acheté pendant 10 manches et je ne suis toujours pas mort. » **Sans aucun achat, la tour tombe au plus tard à la fin de la manche 3.**                                                                                                   |
+| D17 | Montée en puissance | « Les ennemis doivent faire de plus en plus de dégâts et être de plus en plus résistants avec les manches. » Leurs **dégâts et leurs PV augmentent à chaque manche**, dès la manche 1.                                                                                             |
+| D18 | Catalogue           | « On doit faire le même nombre d'armes dans le même type » que la map : **15 armes par type de dégâts** (75), réparties comme la map ; **84 améliorations** comme la map, plus nos 3 sans homologue (87) ; les **dix mécaniques d'armes** qui nous manquent. Détail au §6.13.      |
+| D19 | Tour                | **L'apparence de la tour suit ses améliorations** (demandé le 26/11/2026, « défaut oui pour tout ») : épines, PV, mana, armure, esquive, régénération et vol de vie se voient sur la tour, aussi sur celles des autres joueurs. Détail au §6.14.                                   |
+| D20 | Progression         | **Sauvegarde de la progression, défis et skins de tour** (26/11/2026) : défis réussis, skins débloqués et choisis, statistiques, enregistrés en local ; un skin par défi, purement cosmétique. Détail au §6.15.                                                                    |
+| D21 | Mouvement           | **Mouvement réduit** (26/11/2026) : aucune secousse de caméra dans le jeu, quel que soit le réglage ; une case « mouvement réduit » dans les réglages, décochée par défaut, coupe le gel d'impact et ne laisse qu'un éclat bref à l'impact. Détail au §6.16.                       |
+| D23 | Fin de partie       | « Oui très bien pour les armes plus puissantes » (27/11/2026) : deux **raretés de fin de partie** à la mesure du revenu ; **une arme achetée en double monte l’arme de niveau** (elle ne s’empile plus). Détail au §6.17.                                                          |
+| D24 | Fin de partie       | « Ok » (30/11/2026) : une statistique de fin de partie, **dégâts en % des PV max par coup**, portée par des améliorations ancestrales et souveraines, cumulable et plafonnée, bien plus basse contre le boss ; le mur de PV ×2,8 et le boss non plafonné restent. Détail au §6.18. |
 
 Les propositions de la session de pilotage acceptées par Phil le même soir :
 
@@ -686,6 +687,26 @@ dans les achats de fin de partie, et d'**or qui s'accumule** (primes) quand la p
 | Q7  | Noms des deux raretés                                    | Défaut : **ancestrale**, **souveraine**                                                                                 |
 | Q8  | Si le boss ne tombe pas assez vite malgré les armes à ×8 | Défaut : **renforcer les raretés tardives**, jamais plafonner les PV ; sinon redemander à Phil                          |
 | Q9  | Les doublons déjà achetés d'une partie en cours          | Sans objet : une partie n'est pas sauvegardée ; **aucune migration**                                                    |
+
+### 6.18 Dégâts en pourcentage des PV max (D24, validée le 30/11/2026)
+
+**Constat (T12.9, `docs/equilibrage.md`).** Au boss, la tour porte environ 1 700 coups par seconde sur la horde pour
+2 500 PV par coup, et 15 coups par seconde sur le boss pour 3 800 PV par coup ; un ennemi de la manche 30 a 10⁶ à
+3 × 10⁷ PV et le boss 1,1 × 10¹⁰. Ni le multiplicateur de puissance, ni la portée, ni la propagation à la mort n'y
+changent rien : les dégâts par coup manquent de plusieurs ordres de grandeur. Phil refuse de toucher au mur de PV
+(×2,8 par manche) et de plafonner le boss.
+
+**Règle.** Chaque coup d'arme, d'aura, de zone ou de bombe ajoute à ses dégâts `p` fois les PV max de la cible, où
+`p` est la statistique `degats_pct_pv_max` (somme des exemplaires), bornée par `partie.json`
+`ameliorations.pct_pv_max_plafond`. Sur le boss (armure `boss`), `p` est multiplié par
+`ameliorations.pct_pv_max_boss_ratio` (de l'ordre de 1/100). Le bonus est ajouté après les facteurs de dégâts et
+leur plafond (`facteur_degats_max`) ; l'efficacité contre l'armure s'y applique comme au coup. Un ennemi tué par ce
+bonus donne sa prime et compte une élimination, comme tout autre coup. Sans la stat, un coup ne change pas.
+
+**Améliorations.** Huit, de la famille des dégâts globaux, par les raretés de fin de partie : quatre ancestrales (dès la
+manche 14, +0,5 % par coup, 2 000 or) et quatre souveraines (dès la manche 22, +1,2 % par coup, 4 500 or). Choix de
+Phil du 30/11/2026 (« C ») : plafond 6 %, part du boss ÷100 (0,06 % au plus), prix baissés. Les manches 1 à 20 ne changent pas : aucune de ces offres
+n'apparaît avant la manche 14, et l'effet est nul sans achat.
 
 ## 7. Découpage proposé pour le plan (lot 8)
 

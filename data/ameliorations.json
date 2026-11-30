@@ -1702,5 +1702,125 @@
     "valeur": 75
    }
   ]
+ },
+ {
+  "id": "fendoir_des_ages",
+  "nom": "Fendoir des âges",
+  "description": "Chaque coup arrache une part de la vie de sa cible.",
+  "rarete": "ancestrale",
+  "prix": 2000,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.005
+   }
+  ]
+ },
+ {
+  "id": "serre_des_ancetres",
+  "nom": "Serre des ancêtres",
+  "description": "Les coups mordent dans la vie de leur cible, même la plus robuste.",
+  "rarete": "ancestrale",
+  "prix": 2000,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.005
+   }
+  ]
+ },
+ {
+  "id": "faucheur_souverain",
+  "nom": "Faucheur souverain",
+  "description": "Chaque coup entame profondément la vie de sa cible.",
+  "rarete": "souveraine",
+  "prix": 4500,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.012
+   }
+  ]
+ },
+ {
+  "id": "couperet_souverain",
+  "nom": "Couperet souverain",
+  "description": "Nul ennemi ne résiste longtemps à des coups qui rongent sa vie.",
+  "rarete": "souveraine",
+  "prix": 4500,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.012
+   }
+  ]
+ },
+ {
+  "id": "taillade_des_ages",
+  "nom": "Taillade des âges",
+  "description": "Chaque coup entaille la vie de sa cible sans la ménager.",
+  "rarete": "ancestrale",
+  "prix": 2000,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.005
+   }
+  ]
+ },
+ {
+  "id": "breche_des_ancetres",
+  "nom": "Brèche des ancêtres",
+  "description": "Les coups ouvrent une brèche dans la vie des plus coriaces.",
+  "rarete": "ancestrale",
+  "prix": 2000,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.005
+   }
+  ]
+ },
+ {
+  "id": "sillon_souverain",
+  "nom": "Sillon souverain",
+  "description": "Chaque coup creuse un sillon dans la vie de sa cible.",
+  "rarete": "souveraine",
+  "prix": 4500,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.012
+   }
+  ]
+ },
+ {
+  "id": "glaive_du_trone",
+  "nom": "Glaive du trône",
+  "description": "Les coups rongent la vie de leur cible jusqu’à sa chute.",
+  "rarete": "souveraine",
+  "prix": 4500,
+  "categorie": "amelioration",
+  "famille": "degats_global",
+  "effets": [
+   {
+    "stat": "degats_pct_pv_max",
+    "valeur": 0.012
+   }
+  ]
  }
 ]

@@ -211,6 +211,8 @@ func _appliquer(
 			s.mana_max_mult += v
 		"degats_tant_que_mana":
 			s.degats_tant_que_mana += v
+		"degats_pct_pv_max":
+			s.degats_pct_pv_max += v
 		"reduction_tant_que_mana":
 			s.reduction_tant_que_mana += v
 

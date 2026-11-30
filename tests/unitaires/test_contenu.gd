@@ -58,6 +58,7 @@ const STATS: Array[String] = [
 	"mana_max_mult",
 	"mana_rupture_etourdit",
 	"degats_tant_que_mana",
+	"degats_pct_pv_max",
 	"reduction_tant_que_mana",
 	"revenu_contre_pv",
 	"copie_prochaine_offre",

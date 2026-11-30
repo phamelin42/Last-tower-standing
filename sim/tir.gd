@@ -109,6 +109,9 @@ class Contexte:
 	## `facteur_degats`.
 	var facteur_fixe: float = 1.0
 	var facteur_max: float = INF
+	## D24 : part des PV max ajoutée à chaque coup, sur un ennemi ordinaire et sur le boss.
+	var pct_pv_max: float = 0.0
+	var pct_pv_max_boss: float = 0.0
 	## `facteur_degats(ctx, 0)`, et `facteur_degats` par état de la cible rencontré : calculés au
 	## premier coup, puisque le contexte ne change plus ensuite (T27 : 4 µs par ennemi touché).
 	var sans_etat: float = NAN
@@ -230,6 +233,11 @@ static func _creer(
 	)
 	var reglages: Dictionary = donnees.partie.get("ameliorations", {})
 	ctx.facteur_max = float(reglages.get("facteur_degats_max", INF))
+	var pct := minf(
+		maxf(stats.degats_pct_pv_max, 0.0), float(reglages.get("pct_pv_max_plafond", 0.0))
+	)
+	ctx.pct_pv_max = pct
+	ctx.pct_pv_max_boss = pct * float(reglages.get("pct_pv_max_boss_ratio", 0.0))
 	var communes := PackedInt32Array([0, 0, 0, 0, 0])
 	if stats.a_des_degats_dynamiques():
 		communes = (
@@ -472,6 +480,8 @@ static func _poser(ctx: Contexte, kind: String, effet: Dictionary) -> bool:
 		"arme": maxi(ctx.index_arme, 0),
 		"proprietaire": ctx.proprietaire,
 		"facteur_fixe": ctx.facteur_fixe,
+		"pct_pv_max": ctx.pct_pv_max,
+		"pct_pv_max_boss": ctx.pct_pv_max_boss,
 		"facteur_max": ctx.facteur_max,
 	}
 	if kind == "zone_posee":
@@ -535,6 +545,8 @@ static func contexte_pose(
 	ctx.genre = genre
 	ctx.index_arme = int(pose["arme"])
 	ctx.facteur_fixe = float(pose.get("facteur_fixe", 1.0))
+	ctx.pct_pv_max = float(pose.get("pct_pv_max", 0.0))
+	ctx.pct_pv_max_boss = float(pose.get("pct_pv_max_boss", 0.0))
 	ctx.facteur_max = float(pose.get("facteur_max", INF))
 	var repousse: Dictionary = donnees.partie["repoussement"]
 	ctx.facteur_boss_repoussement = float(repousse["facteur_boss"])
