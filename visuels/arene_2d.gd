@@ -97,6 +97,9 @@ var _a_distance: PackedByteArray = PackedByteArray()
 var _combat: PackedByteArray = PackedByteArray()
 var _explosives: PackedByteArray = PackedByteArray()
 var _regions: Array[PackedFloat32Array] = []
+## Les mêmes régions dans la feuille d'origine, et l'atlas commun (`null` : une feuille par entité).
+var _regions_feuille: Array[PackedFloat32Array] = []
+var _atlas: AtlasUnites = null
 var _decalages: Array[PackedFloat32Array] = []
 var _couvre_x: PackedFloat32Array = PackedFloat32Array()
 var _couvre_h: PackedFloat32Array = PackedFloat32Array()
@@ -785,7 +788,7 @@ func _preparer_entites() -> void:
 		var couleur: Color = e["couleur"]
 		_pleines.append(Color(couleur.r, couleur.g, couleur.b, 1.0))
 		_recouvertes.append(Color(couleur.r, couleur.g, couleur.b, ALPHA_RECOUVRE))
-		_textures.append(load(String(e["feuille"])) as Texture2D)
+		_textures.append(null)
 		_colonnes.append(int(e["colonnes"]))
 		_lignes.append(0)
 		_pools.append(Array([], TYPE_OBJECT, &"Sprite2D", null))
@@ -815,6 +818,23 @@ func _preparer_entites() -> void:
 			var anim: Vector2i = _entrees[f][NOMS_ANIMATIONS[a]]
 			_lignes[f * NB_ANIMATIONS + a] = anim.x
 			_images[f * NB_ANIMATIONS + a] = anim.y
+	_atlas = AtlasUnites.regrouper(
+		_entrees, _colonnes, NOMS_ANIMATIONS, _regions, _regions_feuille, _textures
+	)
+
+
+## Atlas des ennemis, et région d'une image dans l'atlas ou dans sa feuille d'origine.
+func atlas_unites() -> AtlasUnites:
+	_assurer_construite()
+	return _atlas
+
+
+func region_atlas(famille: int, image: int) -> Rect2:
+	return AtlasUnites.region_dans(_regions, famille, image)
+
+
+func region_feuille(famille: int, image: int) -> Rect2:
+	return AtlasUnites.region_dans(_regions_feuille, famille, image)
 
 
 ## Régions recadrées et décalages de chaque image d'une feuille, calculés une fois ; la couverture
