@@ -68,7 +68,7 @@ const INTERLIGNE_RELANCE := -6
 const INTERLIGNE_NOM := -2
 ## Marges verticales de la carte et du bandeau, au plus juste pour la même raison.
 const MARGE_VERTICALE_CARTE := 1.0
-const MARGE_HORIZONTALE_CARTE := 5.0
+const MARGE_HORIZONTALE_CARTE := 4.0
 const MARGE := 4
 const MARGE_COTE := ThemeJeu.MARGE_PANNEAU
 const OPACITE_VENDUE := 0.45
@@ -146,6 +146,8 @@ func _construire_bandeau() -> void:
 	_bandeau.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bandeau.add_theme_stylebox_override("panel", _style_bandeau())
 	add_child(_bandeau)
+	# Sa hauteur change quand les noms passent à la ligne : le bouton de repli la suit.
+	_bandeau.minimum_size_changed.connect(_placer_repli)
 	var rangee := HBoxContainer.new()
 	_bandeau.add_child(rangee)
 	var lignes := VBoxContainer.new()
@@ -288,7 +290,10 @@ func _raccourci_repli() -> String:
 func _placer_repli() -> void:
 	var dessous := 0.0 if _replie else _bandeau.get_combined_minimum_size().y
 	_bouton_repli.offset_bottom = -(dessous + MiseEnPage.MARGE)
-	_bouton_repli.offset_top = _bouton_repli.offset_bottom - HAUTEUR_CONTROLE
+	_bouton_repli.offset_top = (
+		_bouton_repli.offset_bottom
+		- maxf(HAUTEUR_CONTROLE, _bouton_repli.get_combined_minimum_size().y)
+	)
 
 
 ## Fenêtre libre entre le HUD et le bandeau : le panneau des armes s'y loge.
@@ -683,6 +688,8 @@ func _afficher_carte(i: int, offre: Dictionary, vue: VueArene) -> void:
 				tr("BOUTIQUE_NIVEAU_SUIVANT") % [niveau, niveau + 1, Nombres.groupe(roundi(gain))]
 				+ "\n"
 				+ infobulle
+				+ "\n"
+				+ tr("BOUTIQUE_NIVEAU_GAIN") % Nombres.groupe(roundi(gain))
 			)
 	_cartes[i].tooltip_text = infobulle
 	_achats[i].tooltip_text = infobulle
