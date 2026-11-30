@@ -244,3 +244,27 @@ le vol de vie (20 graines, 120 s de boss) : sans plafond 14/20 au boss ; plafond
 400 PV/s 2/20. Un plafond sous le débit médian du boss (2 300 PV/s) casse le robot ; au-dessus, il ne rognerait que
 les 5 graines les plus soignées (jusqu'à 6 000 PV/s). Aucun plafond n'est appliqué : proposition à Phil si le vol de
 vie reste jugé trop fort.
+
+## Scénarios de difficulté (T12.11, 30/11/2026)
+
+Une partie se juge selon son tirage (définition de Phil du 27/11). `QualiteTirage` (`tests/outils/qualite_tirage.gd`) qualifie
+ce que le joueur a trouvé et porté, puis `ScenariosDifficulte` (`tests/outils/scenarios_difficulte.gd`) rejoue des graines fixes
+dont la classe de tirage fixe l'issue attendue : **chanceux → victoire, moyen → boss atteint, pauvre → perdu avant le boss**.
+
+- **Bonne arme** : dans la meilleure moitié de sa rareté au rendement (`Equilibrage.rendement`). Par rareté, parce qu'un
+  classement global ne garderait que des armes à 10 000 or. **Bonne amélioration** : ni du revenu, ni commune ni
+  peu commune.
+- **Mesures d'un tirage** : bonnes armes et part dans l'arsenal, bonnes améliorations et part, améliorations de revenu, or
+  dépensé et or gagné (bilan de la partie).
+- **Classes** (`QualiteTirage.SEUILS`) : chanceux = 3 bonnes armes, 30 bonnes améliorations et 22 revenus au moins ; pauvre =
+  moins de 2 bonnes armes ou moins de 12 revenus ; moyen sinon. Calibrés sur la boutique à 4 offres, à reprendre sur celle à 8.
+- **Rapport** : `godot --headless --path . --script res://tools/scenarios_difficulte.gd -- --graines 10 --strategie bonne
+--sortie <fichier>` ; `--depuis <fichier>` requalifie sans rejouer (changer un seuil ne coûte pas dix minutes) ;
+  `--scenarios` rejoue `ScenariosDifficulte.TOUS`.
+- **Deux modes** : `ScenariosDifficulte.GARDE` à `false` (rapport : le test exige seulement que chaque tirage ait la classe
+  annoncée et imprime l'issue), à `true` (garde : l'issue attendue est aussi exigée). À passer à `true` quand T12.9 aura
+  trouvé son levier de puissance : le scénario « chanceux gagne » est une cible, pas un acquis.
+
+Mesure du 30/11/2026, robot « bonne », graines 1 à 10, boutique à 4 offres, mur ×2,8 : 1 à 3 bonnes armes sur 8 portées,
+22 à 36 bonnes améliorations, 5 à 28 revenus (jamais 30). Classes : 2 chanceux, 3 moyens, 5 pauvres. Issues : 8 graines
+atteignent le boss, aucune ne le bat, les graines 2 et 6 (5 et 10 revenus) tombent en manches 24 et 26.

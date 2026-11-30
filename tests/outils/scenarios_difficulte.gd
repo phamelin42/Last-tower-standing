@@ -36,6 +36,11 @@ const ISSUE_DE_CLASSE := {
 ## boutique à 8 offres (T12.12) n'est pas fusionnée.
 const TOUS: Array[Dictionary] = []
 
+const GABARIT_LIGNE := (
+	"graine %3d %-11s | %-7s | armes bonnes %d/%d, améliorations bonnes %d/%d, revenus %2d"
+	+ " | or %6.0f dépensés / %6.0f gagnés | manche %2d → %s"
+)
+
 
 ## Issue d'une partie rendue par `SimulationEquilibrage.jouer` : le boss est atteint quand la manche
 ## du boss l'est.
@@ -71,22 +76,19 @@ static func ligne(jeu: Dictionary) -> String:
 	var q: Dictionary = jeu["qualite"]
 	var r: Dictionary = jeu["resultat"]
 	return (
-		"graine %3d %-11s | %-7s | armes bonnes %d/%d, améliorations bonnes %d/%d, revenus %2d"
-		+ (
-			" | or %6.0f dépensés / %6.0f gagnés | manche %2d → %s"
-			% [
-				int(s["graine"]),
-				str(s["strategie"]),
-				str(q["classe"]),
-				int(q["bonnes_armes"]),
-				int(q["armes_portees"]),
-				int(q["bonnes_ameliorations"]),
-				int(q["ameliorations_portees"]),
-				int(q["revenus"]),
-				float(q["or_depense"]),
-				float(q["or_gagne"]),
-				int(r["manche"]),
-				str(jeu["issue"]),
-			]
-		)
+		GABARIT_LIGNE
+		% [
+			int(s["graine"]),
+			str(s["strategie"]),
+			str(q["classe"]),
+			int(q["bonnes_armes"]),
+			int(q["armes_portees"]),
+			int(q["bonnes_ameliorations"]),
+			int(q["ameliorations_portees"]),
+			int(q["revenus"]),
+			float(q["or_depense"]),
+			float(q["or_gagne"]),
+			int(r["manche"]),
+			str(jeu["issue"]),
+		]
 	)
