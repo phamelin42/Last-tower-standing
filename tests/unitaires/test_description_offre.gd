@@ -871,8 +871,8 @@ func test_les_stats_de_mana_de_revenu_de_boutique_et_d_aura_se_lisent_en_clair()
 			verifier(ligne.contains(attendu), "« %s » absent de « %s »" % [attendu, ligne])
 
 
-## Un soin à la mort ne se déclenche que sur un ennemi tué par un coup : la ligne de chaque offre qui
-## en porte un le dit (suivi S8, la mort par poison ou brûlure ne soigne pas).
+## Un soin à la mort ne se déclenche que sur un ennemi tué par un coup : la ligne de chaque
+## offre qui en porte un le dit (suivi S8, la mort par poison ou brûlure ne soigne pas).
 func test_tout_soin_a_la_mort_precise_qu_il_exclut_poison_et_brulure() -> void:
 	var vus := 0
 	for offre: Dictionary in _offres():
