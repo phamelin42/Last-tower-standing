@@ -90,11 +90,12 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 - **Règle** : « Cut draw calls » (skill, motif 5) : atlas de textures, matériaux partagés.
 - **Proposition** : une feuille commune pour toutes les familles (atlas). Cela touche l'import des assets et `Apparence`, donc un lot à part. Le gain en GPU réel n'est pas mesuré : le lavapipe n'en donne qu'un ordre de grandeur.
 
-### C5 : les marqueurs d'état coûtent 539 draw calls (amélioration, M)
+### C5 : les marqueurs d'état coûtent 539 draw calls (amélioration, M) : fait
 
 - **Preuve** : le nœud `Marques` (256 marqueurs, plafond de `visuels/marques_statut.gd:9`) disparaît : -539 draw calls sur 1 458, 37 % du total, avec 90 armes. Chaque marqueur est un fond (disque) puis une forme : deux textures qui alternent, aucun regroupement. Un essai jetable (`z_index = -1` sur les fonds, 1 sur le nœud) fait passer le total de 1 460 à 1 210 (-250) et l'image médiane de 47,7 à 43,4 ms en lavapipe (une seule exécution de chaque, ordre de grandeur).
 - **Règle** : motif 5, avec le reste du regroupement par texture.
-- **Proposition** : tous les fonds, puis les formes triées par forme. L'ordre de dessin change là où deux marqueurs se recouvrent : décision visuelle, avec nouvelles captures. Non appliquée.
+- **Proposition** : tous les fonds, puis les formes triées par forme. L'ordre de dessin change là où deux marqueurs se recouvrent : décision visuelle, avec nouvelles captures. Non appliquée telle quelle : P2 a gardé l'ordre exact (voir ci-dessous).
+- **Fait (P2)** : `MarquesStatut` dessine tous ses marqueurs dans son propre `_draw`, fond puis forme, marqueur après marqueur (même ordre qu'avant), à partir d'un atlas unique (disque et trois formes, 1 px de marge entre les cases). Plus aucun nœud ni sprite. Lavapipe, 700 ennemis et 90 armes (même scène que la revue) : 1 462 → 952 draw calls (-510, 35 %) ; scène de comparaison (700 ennemis, 256 marqueurs, recouvrements) : 1 204 → 693. Les 24 images de la scène de comparaison sont identiques au pixel avant et après (0 pixel différent). Coût CPU de la pose de 256 marqueurs : rapport à l'étalon 7,5 → 2,1. Gardé en CI (sans moteur de rendu, le moniteur de draw calls vaut 0) par `test_marques_regroupees.gd` (aucun enfant quel que soit le nombre de marqueurs, rapport à l'étalon) et `test_atlas_marques.gd` (une texture partagée, pixels identiques aux formes d'origine, rien hors des cases).
 
 ### C6 : le rendu CPU à 1 400 ennemis frôle le budget d'une image à 60 i/s (amélioration, L, à relativiser)
 
@@ -119,7 +120,7 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 ## Propositions pour la suite
 
 - **P1** (C1, M) : décaler la première recharge des armes (décision d'équilibrage de Phil).
-- **P2** (C5, M) : regrouper les marqueurs d'état par texture, avec nouvelles captures.
+- **P2** (C5, M) : regrouper les marqueurs d'état : **fait** (un seul `_draw` et un atlas, apparence identique au pixel, -510 draw calls).
 - **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté.
 - **P4** (C4, L) : atlas des familles d'ennemis. À mesurer sur un vrai GPU avant de s'engager (le lavapipe ne départage pas).
 - **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel.
