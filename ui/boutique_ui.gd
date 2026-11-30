@@ -68,8 +68,10 @@ const HAUTEUR_MARGES_BOUTON := 36.0
 const INTERLIGNE_RELANCE := -6
 ## Interligne du nom d'une carte (deux lignes au plus) : huit cartes tiennent sous 45 % (D13).
 const INTERLIGNE_NOM := -2
+## Hauteur réservée au nom : deux lignes entières (sinon la deuxième est remplacée par « … »).
+const HAUTEUR_NOM := 44.0
 ## Marges verticales de la carte et du bandeau, au plus juste pour la même raison.
-const MARGE_VERTICALE_CARTE := 1.0
+const MARGE_VERTICALE_CARTE := 0.5
 const MARGE_HORIZONTALE_CARTE := 4.0
 const MARGE := 4
 const MARGE_COTE := ThemeJeu.MARGE_PANNEAU
@@ -530,7 +532,7 @@ func _construire_carte(i: int) -> PanelContainer:
 	_touches.append(touche)
 	# La colonne de texte n'a plus que la largeur laissée par l'image : le nom passe à la ligne,
 	# sur deux lignes au plus (le nom entier est dans l'infobulle).
-	nom.custom_minimum_size = Vector2(LARGEUR_MOT_NOM, _hauteur_ligne())
+	nom.custom_minimum_size = Vector2(LARGEUR_MOT_NOM, HAUTEUR_NOM)
 	nom.add_theme_color_override("font_color", ThemeJeu.LAITON_CLAIR)
 	nom.add_theme_constant_override("line_spacing", INTERLIGNE_NOM)
 	nom.max_lines_visible = 2
