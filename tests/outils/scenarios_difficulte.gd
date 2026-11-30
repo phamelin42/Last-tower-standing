@@ -32,10 +32,10 @@ const ISSUE_DE_CLASSE := {
 	QualiteTirage.PAUVRE: PERDU_AVANT_BOSS,
 }
 
-## `{nom, graine, strategie, classe, attendu}`, robot « bonne », boutique à 8 offres (T12.12),
-## choisis sur les graines 1 à 50 (docs/equilibrage.md). Chanceux : les tirages les plus riches
-## (51 et 42 bonnes améliorations, 44 et 42 revenus). Pauvres : la graine 43 (0 bonne
-## amélioration, 1 revenu, perdue en manche 9) et la 17 (14 revenus, perdue en manche 24).
+## `{nom, graine, strategie, classe, attendu}`, robot « bonne » (T12.9c, relance dès la manche 14),
+## boutique à 8 offres, choisis sur les graines 1 à 50 (docs/equilibrage.md). Chanceux : tirages
+## riches dont le boss tombe en 24 et 50 s. Moyens : le boss n'est vaincu qu'en 1 365 et 1 630 s
+## (au-delà de la limite). Pauvres : 2 et 20 revenus, perdus en manches 9 et 24.
 const TOUS: Array[Dictionary] = [
 	{
 		"nom": "chanceux_riche",
@@ -46,21 +46,21 @@ const TOUS: Array[Dictionary] = [
 	},
 	{
 		"nom": "chanceux_revenus",
-		"graine": 11,
+		"graine": 13,
 		"strategie": "bonne",
 		"classe": QualiteTirage.CHANCEUX,
 		"attendu": VICTOIRE,
 	},
 	{
-		"nom": "moyen_ordinaire",
+		"nom": "moyen_lent",
 		"graine": 1,
 		"strategie": "bonne",
 		"classe": QualiteTirage.MOYEN,
 		"attendu": BOSS_ATTEINT,
 	},
 	{
-		"nom": "moyen_second",
-		"graine": 10,
+		"nom": "moyen_tres_lent",
+		"graine": 20,
 		"strategie": "bonne",
 		"classe": QualiteTirage.MOYEN,
 		"attendu": BOSS_ATTEINT,
@@ -74,7 +74,7 @@ const TOUS: Array[Dictionary] = [
 	},
 	{
 		"nom": "pauvre_en_revenu",
-		"graine": 17,
+		"graine": 10,
 		"strategie": "bonne",
 		"classe": QualiteTirage.PAUVRE,
 		"attendu": PERDU_AVANT_BOSS,
@@ -87,10 +87,11 @@ const GABARIT_LIGNE := (
 )
 
 
-## Issue d'une partie rendue par `SimulationEquilibrage.jouer` : le boss est atteint quand la manche
-## du boss l'est.
+## Issue d'une partie rendue par `SimulationEquilibrage.jouer` : victoire si le boss tombe en
+## `DUREE_BOSS_MAX_S` de combat au plus ; sinon boss atteint dès que sa manche l'est (vaincu trop
+## lentement ou invaincu) ; sinon perdu avant lui.
 static func issue(d: Donnees, resultat: Dictionary) -> String:
-	if bool(resultat["victoire"]):
+	if victoire_assez_rapide(resultat):
 		return VICTOIRE
 	if int(resultat["manche"]) >= int(d.partie["manche_boss"]):
 		return BOSS_ATTEINT
@@ -116,8 +117,7 @@ static func jouer(d: Donnees, scenario: Dictionary, manche_arret: int = 0) -> Di
 		"qualite": q,
 		"issue": obtenue,
 		"tirage_conforme": str(q["classe"]) == str(scenario["classe"]),
-		"issue_conforme":
-		obtenue == str(scenario["attendu"]) and (obtenue != VICTOIRE or victoire_assez_rapide(r)),
+		"issue_conforme": obtenue == str(scenario["attendu"]),
 	}
 
 

@@ -12,14 +12,22 @@ func avant_chaque() -> void:
 		delai_max = 3000.0
 
 
-func _boss(manche: int, victoire: bool = false) -> Dictionary:
-	return {"manche": manche, "victoire": victoire}
+func _boss(manche: int, victoire: bool = false, duree_boss: float = 0.0) -> Dictionary:
+	return {"manche": manche, "victoire": victoire, "duree_boss_s": duree_boss}
 
 
 func test_l_issue_distingue_victoire_boss_atteint_et_defaite() -> void:
 	var d := AidesPartie.donnees()
 	var boss := int(d.partie["manche_boss"])
-	verifier_egal(ScenariosDifficulte.issue(d, _boss(boss, true)), ScenariosDifficulte.VICTOIRE)
+	var limite := ScenariosDifficulte.DUREE_BOSS_MAX_S
+	verifier_egal(
+		ScenariosDifficulte.issue(d, _boss(boss, true, limite)), ScenariosDifficulte.VICTOIRE
+	)
+	verifier_egal(
+		ScenariosDifficulte.issue(d, _boss(boss, true, limite + 1.0)),
+		ScenariosDifficulte.BOSS_ATTEINT,
+		"battu trop lentement : le boss est atteint, pas vaincu à temps"
+	)
 	verifier_egal(ScenariosDifficulte.issue(d, _boss(boss)), ScenariosDifficulte.BOSS_ATTEINT)
 	verifier_egal(
 		ScenariosDifficulte.issue(d, _boss(boss - 1)), ScenariosDifficulte.PERDU_AVANT_BOSS
