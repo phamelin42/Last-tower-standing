@@ -78,9 +78,10 @@ func test_la_bonne_strategie_prefere_les_ameliorations_de_revenu_tant_qu_elle_en
 
 
 func test_la_bonne_strategie_achete_des_ameliorations_de_fin_de_partie() -> void:
-	# Graines 3 à 6 : sur la 1, la boutique n'offre aucune fin de partie à ce robot depuis la
-	# correction de la cadence des ennemis (T12.9) ; l'achat reste vérifié sur quatre autres.
-	for graine: int in [3, 4, 5, 6]:
+	# Graines 2 et 3 : la « bonne » dépense son surplus en relances dès la manche 14 (T12.9c) et
+	# n'économise donc que sur certains tirages pour une ancestrale ou une souveraine ; l'achat reste
+	# vérifié là où le tirage l'offre.
+	for graine: int in [2, 3]:
 		var vue := _jusqu_a(graine, 31)
 		verifier_non_nul(vue, "graine %d" % graine)
 		var tardives := 0
@@ -102,3 +103,50 @@ func test_le_boss_n_est_pas_plafonne() -> void:
 	verifier_egal(difficulte.parse(FileAccess.get_file_as_string("res://data/difficulte.json")), OK)
 	var apres: Dictionary = (difficulte.data as Dictionary)["apres_table"]
 	verifier(float(apres["pv"]) >= 2.8, "rampe de PV après la manche 20 : %s" % apres["pv"])
+
+
+func _vue_riche(manche: int, armes: int) -> VueArene:
+	var v := VueArene.new()
+	v.manche = manche
+	v.argent = 100000
+	v.cout_relance = 50
+	for k: int in armes:
+		v.armes.append({"id": d.armes.keys()[k], "recharge_ratio": 0.0, "niveau": 1})
+	return v
+
+
+func test_la_bonne_strategie_relance_tout_son_surplus_des_la_manche_de_defense() -> void:
+	# Une tour qui relance voit plus d'offres et achète plus d'améliorations (mesure T12.9 : à 3 000 s
+	# de boss, 8 graines sur 10 vaincues contre 0 sans relance ; « raisonnable », qui relance toujours
+	# faute d'arsenal plein, en bat 4).
+	for manche: int in range(1, 41):
+		var pleine := _vue_riche(manche, StrategiesJoueur.ARMES_VISEES)
+		var attendu := manche >= StrategiesJoueur.MANCHE_DEFENSE
+		verifier_egal(
+			StrategiesJoueur._veut_relancer(StrategiesJoueur.BONNE, pleine, false),
+			attendu,
+			"manche %d, arsenal plein, hors fin de manche" % manche
+		)
+		verifier(
+			StrategiesJoueur._veut_relancer(StrategiesJoueur.BONNE, pleine, true),
+			"manche %d : en fin de manche, elle relance toujours" % manche
+		)
+
+
+func test_la_bonne_strategie_ne_relance_pas_sans_surplus() -> void:
+	var v := _vue_riche(20, StrategiesJoueur.ARMES_VISEES)
+	v.argent = v.cout_relance + StrategiesJoueur.RESERVE
+	verifier_faux(
+		StrategiesJoueur._veut_relancer(StrategiesJoueur.BONNE, v, true), "pas de surplus"
+	)
+	v.relances_gratuites = 1
+	verifier(StrategiesJoueur._veut_relancer(StrategiesJoueur.BONNE, v, false), "relance gratuite")
+
+
+func test_la_strategie_raisonnable_ne_change_pas_de_relance() -> void:
+	for manche: int in range(1, 41):
+		var v := _vue_riche(manche, StrategiesJoueur.ARMES_VISEES_RAISONNABLE)
+		verifier(
+			StrategiesJoueur._veut_relancer(StrategiesJoueur.RAISONNABLE, v, false),
+			"manche %d : moins de huit armes, elle relance" % manche
+		)
