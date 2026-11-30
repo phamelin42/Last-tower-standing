@@ -77,20 +77,30 @@ func test_la_bonne_strategie_prefere_les_ameliorations_de_revenu_tant_qu_elle_en
 	verifier_proche(r1, r2, 0.0001)
 
 
-func test_la_bonne_strategie_achete_des_ameliorations_de_fin_de_partie() -> void:
-	# Graines 2 et 4 : la « bonne » dépense son surplus en relances dès la manche 14 (T12.9c) et
-	# n'économise donc que sur certains tirages pour une ancestrale ou une souveraine ; l'achat reste
-	# vérifié là où le tirage l'offre.
-	for graine: int in [2, 4]:
-		var vue := _jusqu_a(graine, 31)
-		verifier_non_nul(vue, "graine %d" % graine)
-		var tardives := 0
-		for id: String in vue.ameliorations:
-			if int((d.ameliorations[id] as Dictionary)["rarete"]) >= Types.Rarete.ANCESTRALE:
-				tardives += int(vue.ameliorations[id])
-		verifier(
-			tardives >= 1, "graine %d : %d améliorations de fin de partie" % [graine, tardives]
-		)
+func test_la_bonne_strategie_achete_une_amelioration_de_fin_de_partie_qu_elle_peut_payer() -> void:
+	# Un test de décision, pas une partie : sous la courbe de D25, les graines où la « bonne » arrive
+	# à la manche 31 avec de l'or à placer varient trop d'un réglage de difficulté à l'autre.
+	var vue := _vue_riche(26, StrategiesJoueur.ARMES_VISEES)
+	var verifiees := 0
+	var achetees := 0
+	for id: String in d.ameliorations:
+		var fiche: Dictionary = d.ameliorations[id]
+		if int(fiche["rarete"]) < Types.Rarete.ANCESTRALE:
+			continue
+		vue.offres = [
+			{
+				"id": id,
+				"genre": Types.Genre.AMELIORATION,
+				"rarete": int(fiche["rarete"]),
+				"prix": 3000,
+				"vendu": false
+			}
+		]
+		verifiees += 1
+		if StrategiesJoueur._choisir(StrategiesJoueur.BONNE, vue, d) == 0:
+			achetees += 1
+	verifier(verifiees >= 24, "%d améliorations de fin de partie vérifiées" % verifiees)
+	verifier(achetees >= verifiees / 2, "%d achetées sur %d" % [achetees, verifiees])
 
 
 func test_le_boss_n_est_pas_plafonne() -> void:
