@@ -181,8 +181,14 @@ func preparer(donnees: Donnees, acces: int = 1) -> void:
 ## pour entrer dans le nouveau salon, et l'ancienne partie n'est plus servie.
 func rouvrir_salon() -> void:
 	partie = null
+	var precedent := salon
 	salon = Salon.new()
 	salon.jeton_hote = jeton_hote
+	# Les réglages de l'hôte survivent à la partie : on rejoue sans tout refaire.
+	if precedent != null:
+		salon.vitesse = precedent.vitesse
+		salon.graine = precedent.graine
+		salon.graine_fixe = precedent.graine_fixe
 	_fin_signalee = false
 	_vues_du_pas = {}
 	_tampons = {}
