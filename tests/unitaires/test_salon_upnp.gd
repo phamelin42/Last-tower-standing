@@ -113,46 +113,34 @@ func test_succes_de_la_box_n_affiche_aucune_ligne() -> void:
 	verifier_egal(p.salon().avertissement(), "")
 
 
-func test_echec_puis_retour_au_salon_reussi_efface_la_ligne() -> void:
-	var p := _principal_neuf([true, false])
+func test_retour_au_salon_garde_la_redirection_sans_la_refaire() -> void:
+	var p := _principal_neuf([false, false])
 	_creer_salon(p)
-	verifier(await _jusqua(func() -> bool: return p.salon().avertissement() == MESSAGE))
+	verifier(await _jusqua(func() -> bool: return p.session().port_externe == _port_jeu))
 	verifier(await _hote_pret(p))
 	p.salon().bouton_lancer.pressed.emit()
 	verifier(await _jusqua(func() -> bool: return p.jeu() != null), "la partie s'ouvre")
 	p.jeu().retour_salon.emit()
-	verifier(await _jusqua(func() -> bool: return p.session().port_externe == _port_jeu))
-	verifier_egal(p.salon().avertissement(), "", "la nouvelle redirection a réussi")
-	verifier_egal(_boxes[1].appels_ajout.size(), 1, "la redirection est refaite")
-
-
-func test_retour_au_salon_dont_la_box_echoue_encore_remontre_la_ligne() -> void:
-	var p := _principal_neuf([false, true])
-	_creer_salon(p)
-	verifier(await _jusqua(func() -> bool: return p.session().port_externe == _port_jeu))
+	await attendre_images(3)
+	verifier_egal(p.session().port_externe, _port_jeu, "le port reste ouvert")
 	verifier_egal(p.salon().avertissement(), "")
+	verifier_egal(_boxes[0].appels_ajout.size(), 1, "une seule demande à la box")
+	verifier_egal(_boxes[1].appels_ajout.size(), 0, "la seconde box n’est pas sollicitée")
+
+
+func test_retour_au_salon_garde_la_ligne_d_une_box_en_echec() -> void:
+	var p := _principal_neuf([true])
+	_creer_salon(p)
+	verifier(await _jusqua(func() -> bool: return p.salon().avertissement() == MESSAGE))
 	verifier(await _hote_pret(p))
 	p.salon().bouton_lancer.pressed.emit()
 	verifier(await _jusqua(func() -> bool: return p.jeu() != null))
 	p.jeu().retour_salon.emit()
-	verifier(await _jusqua(func() -> bool: return p.salon().avertissement() == MESSAGE))
+	await attendre_images(3)
+	verifier_egal(p.salon().avertissement(), MESSAGE, "l'alerte reste : le port n'est pas ouvert")
 
 
 func test_le_texte_garde_l_apostrophe_typographique_et_l_espace_insecable() -> void:
 	verifier_egal(String(TranslationServer.translate("CONNEXION_UPNP_ECHEC")), MESSAGE)
 	verifier_contient(MESSAGE, "n’a")
 	verifier_contient(MESSAGE, "port :")
-
-
-func test_retour_au_salon_masque_la_ligne_des_la_nouvelle_tentative() -> void:
-	var p := _principal_neuf([true, false])
-	_boxes[1].barrage = Semaphore.new()
-	_creer_salon(p)
-	verifier(await _jusqua(func() -> bool: return p.salon().avertissement() == MESSAGE))
-	verifier(await _hote_pret(p))
-	p.salon().bouton_lancer.pressed.emit()
-	verifier(await _jusqua(func() -> bool: return p.jeu() != null))
-	p.jeu().retour_salon.emit()
-	verifier_egal(p.salon().avertissement(), "", "l'ancienne alerte ne reste pas pendant l'attente")
-	_boxes[1].barrage.post()
-	verifier(await _jusqua(func() -> bool: return p.session().port_externe == _port_jeu))

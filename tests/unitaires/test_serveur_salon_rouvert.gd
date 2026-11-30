@@ -101,3 +101,14 @@ func test_un_ancien_qui_envoie_un_bonjour_illisible_perd_son_exemption() -> void
 	verifier_egal(s.nb_pairs(), 1, "pas coupé tout de suite")
 	_temps(s, 6.0)
 	verifier_egal(s.nb_pairs(), 0, "muet ensuite : coupé par le délai de bonjour")
+
+
+func test_le_salon_rouvert_garde_les_reglages_de_l_hote() -> void:
+	var s := _serveur()
+	_inscrire(s, 1, "A")
+	verifier(s.salon.regler(1, 1, Salon.VITESSES[2], 42, true), "A règle le salon")
+	s.rouvrir_salon()
+	verifier_egal(s.salon.vitesse, Salon.VITESSES[2], "la vitesse reste")
+	verifier_egal(s.salon.graine, 42, "la graine reste")
+	verifier(s.salon.graine_fixe, "la graine fixée reste")
+	verifier_faux(s.salon.lancee, "mais le salon est ouvert")
