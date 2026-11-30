@@ -1,0 +1,68 @@
+extends CasDeTest
+## Coût, par image, du travail posé sur chacun des ennemis affichés (T10.1). Le profil du
+## 30/11/2026 (700 ennemis, 90 armes) a trouvé ce travail dans `Arene2D._afficher_echantillon` :
+## trois fonctions appelées pour chaque ennemi à chaque image faisaient un travail inutile quand
+## l'ennemi n'a rien de particulier. Le budget se juge au rapport entre le coût et celui d'un
+## étalon mesuré dans la même exécution (10e centile de 60 blocs, comme `test_cout_du_pas`) : une
+## machine chargée ralentit l'un comme l'autre.
+
+const ENNEMIS := 1000
+const RAPPORT_MARQUES_MAX := 3.5
+
+
+## Le coût d'un travail fixe de même nature que le rendu (boucle GDScript, vecteurs, sommes).
+func _etalon_ms() -> float:
+	var somme := 0.0
+	var blocs := PackedInt32Array()
+	for _b: int in 60:
+		var debut := Time.get_ticks_usec()
+		for i: int in ENNEMIS:
+			var p := Vector2(fmod(float(i) * 0.37, 211.0), fmod(float(i) * 0.91, 197.0))
+			if p.distance_squared_to(Vector2.ZERO) < 20000.0:
+				somme += p.x * 0.5
+		blocs.append(Time.get_ticks_usec() - debut)
+	verifier(somme > 0.0, "l'étalon a travaillé")
+	return MesurePas.centile_bas_ms(blocs, 1)
+
+
+## 10e centile de 60 blocs de `ENNEMIS` appels de `travail`, en ms par bloc.
+func _mesurer_ms(travail: Callable) -> float:
+	var blocs := PackedInt32Array()
+	for _b: int in 60:
+		var debut := Time.get_ticks_usec()
+		travail.call()
+		blocs.append(Time.get_ticks_usec() - debut)
+	return MesurePas.centile_bas_ms(blocs, 1)
+
+
+func _juger(travail: Callable, rapport_max: float, titre: String) -> void:
+	var etalon := _etalon_ms()
+	var ms := _mesurer_ms(travail)
+	var rapport := ms / etalon
+	print(
+		(
+			"  [mesure] %s : %.3f ms pour %d ennemis, étalon %.3f ms, rapport %.2f"
+			% [titre, ms, ENNEMIS, etalon, rapport]
+		)
+	)
+	verifier(
+		rapport < rapport_max, "%s : rapport %.2f (plafond %.2f)" % [titre, rapport, rapport_max]
+	)
+
+
+func test_un_ennemi_sans_statut_a_marqueur_ne_coute_presque_rien_aux_marques() -> void:
+	var marques := MarquesStatut.new()
+	var octets := PackedInt32Array(
+		[0, Types.STATUT_BRULE, Types.STATUT_GELE, Types.STATUT_RALENTI, Types.STATUT_ETOURDI]
+	)
+	_juger(
+		func() -> void:
+			marques.debut()
+			for i: int in ENNEMIS:
+				marques.poser(Vector2(float(i), 0.0), 90.0, octets[i % octets.size()])
+			marques.fin(),
+		RAPPORT_MARQUES_MAX,
+		"marqueurs d'état, aucun ennemi marqué"
+	)
+	verifier_egal(marques.nombre(), 0, "aucun marqueur posé")
+	marques.free()
