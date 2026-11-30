@@ -336,3 +336,59 @@ boss. Aucune graine n'atteint le boss **sans** le vaincre ; le boss tombe en 21 
 **Répartition brute** (affichée en tête du résumé du rapport, avant les classes), « bonne », graines 1 à 50 : boss vaincu en 600 s ou moins
 33 (66 %), boss vaincu en plus de 600 s 13 (26 %), boss atteint et jamais vaincu 0, tour tombée avant le boss 4 (8 %). C'est la
 difficulté réelle, sans grille de classes (`ScenariosDifficulte.devenir`).
+
+## Équité des types de dégâts (Phil, 30/11/2026 : « Les armes doivent être équitables »)
+
+Demande : que les cinq types (tranchant, perçant, magique, siège, chaos) aient un DPS pondéré par armure comparable, en ne touchant
+qu'aux valeurs de `data/efficacite.json`. Garde : `tests/unitaires/test_equite_types_degats.gd` (±15 % autour de la moyenne
+géométrique des cinq types) ; la table de référence des tests est `tests/outils/matrice_efficacite.gd`.
+
+**Méthode.**
+
+- **DPS d'un type** : moyenne géométrique des DPS de ses 18 armes (les 90 du catalogue, mines, pièges et zones posées compris), chacune
+  seule, niveau 1, sans amélioration, contre des ennemis d'armure « aucune » (efficacité 1 pour tous les types), 40 s ; puis multiplié
+  par le multiplicateur moyen de sa ligne de la matrice.
+- **Armures** : la vraie composition des manches (`Planning`, graines 1 à 100, manches 1 à 30, chaque manche à poids égal, familles
+  pesées par leurs PV) : légère 10 %, moyenne 27 %, lourde 25 %, fortifiée 25 %, aucune 12 % (stable de la manche 1 à la 30). Une pondération
+  uniforme des six modèles donnait 50 % de fortifiée : fausse.
+- **Trois flots d'ennemis qui marchent** vers la tour (PV énormes, contact à 105) : 12 ennemis apparus un toutes les 1,5 s à vitesse
+  100 ; 30 ennemis un toutes les 0,6 s à vitesse 70 ; 6 ennemis un toutes les 3 s à vitesse 100. Ce sont des choix de mesure : une autre
+  densité peut déplacer les écarts de quelques points.
+
+**Le perçant immobile était un artefact du banc.** Sur dix ennemis immobiles, le perçant paraissait 37 % sous la moyenne (DPS pondéré 391
+contre 618 en moyenne) et une première matrice le relevait de 70 %. En marche, ses armes (qui percent des cibles alignées ou posent
+des pièges) ne sont plus faibles : −5 %, −14 % et +3 % avec la matrice d'avant. Le seul type franchement trop faible est le chaos, et le magique
+et le siège sont un peu trop forts. Un banc d'armes se fait donc avec des cibles qui bougent, et la première matrice (perçant ×2,5) sur-corrigeait.
+
+| Matrice d'avant, écart à la moyenne | tranchant | perçant | magique | siège | chaos |
+| ----------------------------------- | --------- | ------- | ------- | ----- | ----- |
+| 12 ennemis, un toutes les 1,5 s     | +5 %      | −5 %    | +14 %   | +14 % | −23 % |
+| 30 ennemis, un toutes les 0,6 s     | +9 %      | −14 %   | +22 %   | +22 % | −29 % |
+| 6 ennemis, un toutes les 3 s        | 0 %       | +3 %    | +3 %    | +14 % | −17 % |
+| 10 ennemis immobiles (artefact)     | +18 %     | −37 %   | +37 %   | +10 % | −11 % |
+
+**Deux matrices candidates** (colonnes légère, moyenne, lourde, fortifiée ; « aucune » et le boss restent à 1) :
+
+| Type      | Matrice d'avant | B                   | E (sur la branche)  |
+| --------- | --------------- | ------------------- | ------------------- |
+| tranchant | 1, 2, 1, 1      | 0,95, 2, 0,95, 0,95 | 1, 2, 1, 1          |
+| perçant   | 2, 1, 1, 1      | 2, 1,1, 1,1, 1,1    | 2, 1,1, 1,1, 1,1    |
+| magique   | 1, 1, 2, 1      | 0,9, 0,9, 2, 0,85   | 0,95, 0,95, 2, 0,9  |
+| siège     | 1, 1, 1, 2      | 0,85, 0,85, 0,85, 2 | 0,9, 0,9, 0,9, 2    |
+| chaos     | 1, 1, 1, 1      | 1,4, 1,3, 1,25, 1,2 | 1,4, 1,3, 1,3, 1,25 |
+
+Les deux tiennent ±15 % sur les trois flots (pire écart : −14 % pour le chaos du flot dense). Robots, graines 1 à 10, avant le rééquilibrage
+puis avec chacune :
+
+| Mesure                         | Avant        | B                                | E                                                               |
+| ------------------------------ | ------------ | -------------------------------- | --------------------------------------------------------------- |
+| « passive » (D16)              | manche 3     | manche 3                         | non rejouée                                                     |
+| « bonne » : victoires, minimum | 9/10, 24     | 8/10, **manche 18** (D17 rompue) | 10/10, 31                                                       |
+| « raisonnable »                | 7/10, min 20 | 7/10, min 19                     | non rejouée                                                     |
+| Scénarios dans leur classe     | 6 sur 6      | 2 sur 6                          | 0 sur 6 (graines 1, 20 et 43 gagnent à tort ; 45 ne gagne plus) |
+
+B nerfe le tranchant, le magique et le siège : les robots bâtissent leur arsenal sur les mines et zones communes (pétard de rempart, faucille,
+sablier, chausse-trape) et la « bonne » tombe plus tôt. E garde D17 mais rend la partie plus facile. **Aucune matrice n'est choisie** : la
+difficulté change avec T12.13, la matrice sera remesurée sur cette base (équité, D16/D17, boss en moins de 600 s sur au moins 25 graines
+sur 50) et les scénarios recalés à ce moment. Effets de bord de toute matrice qui monte le chaos : les épines et l'aura mixte (type chaos)
+gagnent 20 à 40 % contre les armures de vague, et l'infobulle d'une arme liste ses quatre armures.
