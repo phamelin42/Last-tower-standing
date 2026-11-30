@@ -12,7 +12,8 @@ const JOUEUR := 1
 
 ## `manche_arret` > 0 : la partie s’arrête dès cette manche atteinte (garde rapide).
 ## Résultat : {manche, victoire, duree_s, degats_par_manche, famille_par_manche, achats,
-## eliminations}.
+## eliminations, armes, ameliorations, bilan} ; les trois derniers sont l'état porté à la dernière
+## seconde jouée (id → niveau, id → nombre, `Partie.bilan_joueur`), pour qualifier le tirage.
 static func jouer(d: Donnees, graine: int, strategie: String, manche_arret: int = 0) -> Dictionary:
 	var p := Partie.new(d, AidesPartie.config(graine))
 	p.ajouter_joueur(JOUEUR, "Robot")
@@ -26,6 +27,9 @@ static func jouer(d: Donnees, graine: int, strategie: String, manche_arret: int 
 	var derniere_manche := -1
 	var pv_avant := 0.0
 	var eliminations := 0
+	var armes := {}
+	var ameliorations := {}
+	var bilan := {}
 	while temps < DUREE_MAX_S and not p.est_terminee():
 		var v := p.vue_arene(JOUEUR, JOUEUR)
 		if v == null:
@@ -35,6 +39,11 @@ static func jouer(d: Donnees, graine: int, strategie: String, manche_arret: int 
 			achats[ach] = int(achats.get(ach, 0)) + 1
 		manche_max = maxi(manche_max, v.manche_max)
 		eliminations = v.eliminations
+		armes = {}
+		for arme: Dictionary in v.armes:
+			armes[str(arme["id"])] = int(arme["niveau"])
+		ameliorations = v.ameliorations.duplicate()
+		bilan = p.bilan_joueur(JOUEUR)
 		if v.manche != derniere_manche:
 			derniere_manche = v.manche
 			pv_avant = v.tour_pv
@@ -62,4 +71,7 @@ static func jouer(d: Donnees, graine: int, strategie: String, manche_arret: int 
 		"famille_par_manche": famille_par_manche,
 		"achats": achats,
 		"eliminations": eliminations,
+		"armes": armes,
+		"ameliorations": ameliorations,
+		"bilan": bilan,
 	}
