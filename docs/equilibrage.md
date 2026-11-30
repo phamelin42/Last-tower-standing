@@ -266,6 +266,22 @@ d'un exemplaire convient. Ce qui limite est l'**acquisition** : six graines sur 
 (l'or part ailleurs, et quatre offres sur 111 ne sortent pas souvent). Leviers à décider : prix (3 000 à 5 000 et
 8 000 à 10 000 posés par D23), nombre d'améliorations D24 dans le catalogue, poids des raretés tardives.
 
+### Mesure à 50 graines avec la « bonne » corrigée (T12.9c, relance dès la manche 14)
+
+`main` au 30/11/2026 (boutique à 8 offres, mur ×2,8, boss non plafonné, #184), robot « bonne », graines 1 à 50,
+victoire contre le boss en moins de 600 s. Quatre morts avant le boss dans tous les réglages (graines 13 et 16 aux
+manches 24 et 23, graines 27 et 43 à la manche 9) : aucune dans les graines 1 à 10, D17 est intacte.
+
+| Réglage                                                          | Victoires en moins de 600 s | Quartiles du temps de victoire (s) |
+| ---------------------------------------------------------------- | --------------------------- | ---------------------------------- |
+| Référence, aucune amélioration D24                               | 1/50                        | (une victoire en 23 s)             |
+| Provisoire : 0,25 % / 0,6 %, plafond 3 %, prix actuels, 4 objets | 24/50                       | 281 / 388 / 525                    |
+| 0,25 % / 0,6 %, plafond 3 %, prix 2 000 et 4 500, 8 objets       | 36/50                       | 157 / 266 / 397                    |
+| 0,5 % / 1,2 %, plafond 6 %, prix 2 000 et 4 500, 8 objets        | 38/50                       | 125 / 244 / 325                    |
+
+Les valeurs provisoires sont déjà à la cible de Phil (« boss tué en moins de 10 min sur 5 graines sur 10 ») : 24 sur 50. Les achats D24 se font aussi pendant le combat contre le boss, l'or continuant d'arriver : trois graines
+seulement en possèdent une au début du combat, et vingt-quatre gagnent.
+
 ## Scénarios de difficulté (T12.11, 30/11/2026)
 
 Une partie se juge selon son tirage (définition de Phil du 27/11). `QualiteTirage` (`tests/outils/qualite_tirage.gd`) qualifie
