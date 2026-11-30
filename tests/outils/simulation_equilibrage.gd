@@ -12,8 +12,10 @@ const JOUEUR := 1
 
 ## `manche_arret` > 0 : la partie s’arrête dès cette manche atteinte (garde rapide).
 ## Résultat : {manche, victoire, duree_s, degats_par_manche, famille_par_manche, achats,
-## eliminations, armes, ameliorations, bilan} ; les trois derniers sont l'état porté à la dernière
-## seconde jouée (id → niveau, id → nombre, `Partie.bilan_joueur`), pour qualifier le tirage.
+## eliminations, armes, ameliorations, bilan, duree_boss_s}. `armes`, `ameliorations` et
+## `bilan` sont l'état porté à la dernière seconde jouée (id → niveau, id → nombre,
+## `Partie.bilan_joueur`) ;
+## `duree_boss_s` est le temps passé face au boss (0 s s'il n'est pas atteint).
 static func jouer(d: Donnees, graine: int, strategie: String, manche_arret: int = 0) -> Dictionary:
 	var p := Partie.new(d, AidesPartie.config(graine))
 	p.ajouter_joueur(JOUEUR, "Robot")
@@ -30,6 +32,7 @@ static func jouer(d: Donnees, graine: int, strategie: String, manche_arret: int 
 	var armes := {}
 	var ameliorations := {}
 	var bilan := {}
+	var debut_boss := -1.0
 	while temps < DUREE_MAX_S and not p.est_terminee():
 		var v := p.vue_arene(JOUEUR, JOUEUR)
 		if v == null:
@@ -44,6 +47,8 @@ static func jouer(d: Donnees, graine: int, strategie: String, manche_arret: int 
 			armes[str(arme["id"])] = int(arme["niveau"])
 		ameliorations = v.ameliorations.duplicate()
 		bilan = p.bilan_joueur(JOUEUR)
+		if debut_boss < 0.0 and v.phase == Types.Phase.BOSS:
+			debut_boss = temps
 		if v.manche != derniere_manche:
 			derniere_manche = v.manche
 			pv_avant = v.tour_pv
@@ -67,6 +72,7 @@ static func jouer(d: Donnees, graine: int, strategie: String, manche_arret: int 
 		"manche": manche_max,
 		"victoire": victoire,
 		"duree_s": temps,
+		"duree_boss_s": maxf(temps - debut_boss, 0.0) if debut_boss >= 0.0 else 0.0,
 		"degats_par_manche": degats_par_manche,
 		"famille_par_manche": famille_par_manche,
 		"achats": achats,

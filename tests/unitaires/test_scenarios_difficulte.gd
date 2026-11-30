@@ -12,18 +12,62 @@ func avant_chaque() -> void:
 		delai_max = 3000.0
 
 
-func _boss(manche: int, victoire: bool = false) -> Dictionary:
-	return {"manche": manche, "victoire": victoire}
+func _boss(manche: int, victoire: bool = false, duree_boss: float = 0.0) -> Dictionary:
+	return {"manche": manche, "victoire": victoire, "duree_boss_s": duree_boss}
 
 
 func test_l_issue_distingue_victoire_boss_atteint_et_defaite() -> void:
 	var d := AidesPartie.donnees()
 	var boss := int(d.partie["manche_boss"])
-	verifier_egal(ScenariosDifficulte.issue(d, _boss(boss, true)), ScenariosDifficulte.VICTOIRE)
+	var limite := ScenariosDifficulte.DUREE_BOSS_MAX_S
+	verifier_egal(
+		ScenariosDifficulte.issue(d, _boss(boss, true, limite)), ScenariosDifficulte.VICTOIRE
+	)
+	verifier_egal(
+		ScenariosDifficulte.issue(d, _boss(boss, true, limite + 1.0)),
+		ScenariosDifficulte.BOSS_ATTEINT,
+		"battu trop lentement : le boss est atteint, pas vaincu à temps"
+	)
 	verifier_egal(ScenariosDifficulte.issue(d, _boss(boss)), ScenariosDifficulte.BOSS_ATTEINT)
 	verifier_egal(
 		ScenariosDifficulte.issue(d, _boss(boss - 1)), ScenariosDifficulte.PERDU_AVANT_BOSS
 	)
+
+
+func test_la_repartition_brute_separe_les_quatre_cas() -> void:
+	var d := AidesPartie.donnees()
+	var boss := int(d.partie["manche_boss"])
+	var limite := ScenariosDifficulte.DUREE_BOSS_MAX_S
+	verifier_egal(
+		ScenariosDifficulte.devenir(d, _boss(boss, true, limite)),
+		ScenariosDifficulte.VICTOIRE_RAPIDE
+	)
+	verifier_egal(
+		ScenariosDifficulte.devenir(d, _boss(boss, true, limite + 1.0)),
+		ScenariosDifficulte.VICTOIRE_LENTE
+	)
+	verifier_egal(ScenariosDifficulte.devenir(d, _boss(boss)), ScenariosDifficulte.BOSS_NON_BATTU)
+	verifier_egal(ScenariosDifficulte.devenir(d, _boss(boss - 1)), ScenariosDifficulte.MORT_AVANT)
+	for cas: String in ScenariosDifficulte.DEVENIRS:
+		verifier(ScenariosDifficulte.libelle_devenir(cas) != "", "devenir %s sans libellé" % cas)
+
+
+func test_une_victoire_doit_venir_en_moins_de_600_secondes_de_boss() -> void:
+	var limite := ScenariosDifficulte.DUREE_BOSS_MAX_S
+	verifier_egal(limite, 600.0)
+	var vite := {"victoire": true, "duree_boss_s": limite}
+	var lente := {"victoire": true, "duree_boss_s": limite + 1.0}
+	verifier(ScenariosDifficulte.victoire_assez_rapide(vite), "600 s pile est dans la limite")
+	verifier_faux(ScenariosDifficulte.victoire_assez_rapide(lente), "601 s dépasse la limite")
+	verifier_faux(
+		ScenariosDifficulte.victoire_assez_rapide({"victoire": false, "duree_boss_s": 0.0})
+	)
+
+
+func test_la_partie_rend_le_temps_passe_face_au_boss() -> void:
+	var d := AidesPartie.donnees()
+	var r := SimulationEquilibrage.jouer(d, 3, StrategiesJoueur.BONNE, MANCHE_COURTE)
+	verifier_egal(r["duree_boss_s"], 0.0, "le boss n'est pas atteint à la manche 4")
 
 
 func test_chaque_classe_a_son_issue_attendue() -> void:
