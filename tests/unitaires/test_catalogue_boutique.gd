@@ -10,9 +10,9 @@ const REPARTITION: Array[int] = [1, 6, 6, 2]
 const ARMES_PAR_TYPE := 15
 const ARMES_TOTAL := 75
 const AMELIORATIONS_TOTAL := 87
-## Fin de partie (D23, D24) : 15 armes (T12.7) et 24 améliorations (T12.7b, T12.9b).
+## Fin de partie (D23, D24) : 15 armes (T12.7) et 28 améliorations (T12.7b, T12.9b).
 const ARMES_TARDIVES := 15
-const AMELIORATIONS_TARDIVES := 24
+const AMELIORATIONS_TARDIVES := 28
 const MANCHE_MAX := 40
 const GRAINES: Array[int] = [1, 7, 42]
 const TIRAGES_PAR_MANCHE := 200
@@ -38,7 +38,7 @@ func test_la_cible_d18_est_toujours_tenue() -> void:
 	)
 	verifier_egal(_tardives(_d.armes), ARMES_TARDIVES, "15 armes de fin de partie")
 	verifier_egal(
-		_tardives(_d.ameliorations), AMELIORATIONS_TARDIVES, "24 améliorations de fin de partie"
+		_tardives(_d.ameliorations), AMELIORATIONS_TARDIVES, "28 améliorations de fin de partie"
 	)
 	var comptes: Dictionary = {}
 	for id: String in _d.armes:
@@ -87,7 +87,7 @@ func test_chaque_arme_et_chaque_amelioration_reste_proposable_a_une_manche() -> 
 	verifier_egal(
 		_d.ids_catalogue.size(),
 		ARMES_TOTAL + AMELIORATIONS_TOTAL + ARMES_TARDIVES + AMELIORATIONS_TARDIVES,
-		"201 offres"
+		"205 offres"
 	)
 	for id: String in _d.ids_catalogue:
 		verifier(vus.has(id), "« %s » n'est jamais proposé de la manche 1 à 40" % id)

@@ -24,8 +24,19 @@ const FAMILLES: Dictionary = {
 
 ## D24 (T12.9b) : deux ancestrales et deux souveraines de plus, qui ajoutent à chaque coup un
 ## pourcentage des PV max de la cible (`degats_pct_pv_max`).
-const PCT_ANCESTRALES: Array[String] = ["fendoir_des_ages", "serre_des_ancetres"]
-const PCT_SOUVERAINES: Array[String] = ["faucheur_souverain", "couperet_souverain"]
+const PCT_ANCESTRALES: Array[String] = [
+	"fendoir_des_ages", "serre_des_ancetres", "taillade_des_ages", "breche_des_ancetres"
+]
+const PCT_SOUVERAINES: Array[String] = [
+	"faucheur_souverain", "couperet_souverain", "sillon_souverain", "glaive_du_trone"
+]
+## Phil, 30/11/2026 (choix C) : prix baissés, valeur et plafond de chaque rareté.
+const PCT_PRIX_ANCESTRALE := 2000
+const PCT_PRIX_SOUVERAINE := 4500
+const PCT_VALEUR_ANCESTRALE := 0.005
+const PCT_VALEUR_SOUVERAINE := 0.012
+const PCT_PLAFOND := 0.06
+const PCT_RATIO_BOSS := 0.01
 
 var d: Donnees
 
@@ -59,8 +70,8 @@ func test_il_y_a_vingt_quatre_ameliorations_de_fin_de_partie_douze_par_rarete() 
 func test_les_ameliorations_de_pourcentage_de_pv_max_ont_leur_rarete_leur_prix_et_leur_stat(
 ) -> void:
 	var groupes: Array = [
-		[PCT_ANCESTRALES, Types.Rarete.ANCESTRALE, PRIX_ANCESTRALE],
-		[PCT_SOUVERAINES, Types.Rarete.SOUVERAINE, PRIX_SOUVERAINE],
+		[PCT_ANCESTRALES, Types.Rarete.ANCESTRALE, PCT_PRIX_ANCESTRALE, PCT_VALEUR_ANCESTRALE],
+		[PCT_SOUVERAINES, Types.Rarete.SOUVERAINE, PCT_PRIX_SOUVERAINE, PCT_VALEUR_SOUVERAINE],
 	]
 	for groupe: Array in groupes:
 		for id: String in groupe[0]:
@@ -68,16 +79,20 @@ func test_les_ameliorations_de_pourcentage_de_pv_max_ont_leur_rarete_leur_prix_e
 			if not d.ameliorations.has(id):
 				continue
 			verifier_egal(_rarete(id), int(groupe[1]), id + " : rareté")
-			var prix := int((d.ameliorations[id] as Dictionary)["prix"])
-			var bornes: Array[int] = groupe[2]
-			verifier(prix >= bornes[0] and prix <= bornes[1], "%s : prix %d" % [id, prix])
+			verifier_egal(
+				int((d.ameliorations[id] as Dictionary)["prix"]), int(groupe[2]), id + " : prix"
+			)
 			var effet := _effet(id)
 			verifier_egal(effet["stat"], "degats_pct_pv_max", id + " : statistique")
-			var plafond := float((d.partie["ameliorations"] as Dictionary)["pct_pv_max_plafond"])
-			verifier(
-				float(effet["valeur"]) > 0.0 and float(effet["valeur"]) <= plafond,
-				"%s : valeur %s dans le plafond" % [id, effet["valeur"]]
-			)
+			verifier_proche(float(effet["valeur"]), float(groupe[3]), 0.000001, id + " : valeur")
+
+
+func test_le_plafond_et_le_ratio_du_boss_sont_ceux_de_phil() -> void:
+	var reglages: Dictionary = d.partie["ameliorations"]
+	verifier_proche(float(reglages["pct_pv_max_plafond"]), PCT_PLAFOND, 0.000001, "plafond")
+	verifier_proche(
+		float(reglages["pct_pv_max_boss_ratio"]), PCT_RATIO_BOSS, 0.000001, "ratio boss"
+	)
 
 
 func test_chaque_famille_a_son_ancestrale_et_sa_souveraine_aux_ratios_de_phil() -> void:

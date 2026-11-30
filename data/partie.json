@@ -34,7 +34,7 @@
 	"ameliorations": {
 		"facteur_degats_max": 20.0,
 		"croissance_pas_s": 30.0,
-		"pct_pv_max_plafond": 0.03,
+		"pct_pv_max_plafond": 0.06,
 		"pct_pv_max_boss_ratio": 0.01
 	}
 }

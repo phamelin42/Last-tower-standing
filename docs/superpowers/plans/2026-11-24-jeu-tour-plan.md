@@ -2703,8 +2703,8 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 ### Task 12.9b : Dégâts en pourcentage des PV max (D24) — `sonnet`
 
 - **But :** la statistique `degats_pct_pv_max` (D24, spec §6.18) : chaque coup ajoute un pourcentage des PV max de la
-  cible, plafonné, bien plus bas contre le boss, par quatre améliorations ancestrales et souveraines. PR en brouillon
-  jusqu'à la décision de Phil sur les chiffres finaux (mesures sur les graines 1 à 10 puis 50).
+  cible, plafonné, bien plus bas contre le boss, par huit améliorations ancestrales et souveraines (choix C de Phil, 30/11/2026 :
+  0,5 % et 1,2 % par coup, plafond 6 %, boss ÷100, prix 2 000 et 4 500).
 - **Fichiers :** `sim/stats_tour.gd`, `sim/inventaire.gd`, `sim/tir.gd`, `sim/tir_coups.gd`, `sim/donnees.gd`,
   `sim/donnees_lot9.gd`, `data/partie.json`, `data/ameliorations.json`, `ui/description_offre.gd`,
   `i18n/textes_boutique.csv`, `visuels/images_offres.gd`, `assets/icones/cases/`, `docs/equilibrage.md` ; tests

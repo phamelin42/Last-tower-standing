@@ -322,3 +322,10 @@ Mesure du 30/11/2026, boutique à 8 offres (T12.12), mur ×2,8, graines 1 à 50 
 - **Rejeu** : six scénarios dans `ScenariosDifficulte.TOUS` (graines 45 et 11 chanceuses, 1 et 10 moyennes, 43 et 17 pauvres).
   Parties complètes : `tools/scenarios_difficulte.gd -- --scenarios` (code de sortie 1 au moindre écart, quelques minutes) ou
   `SCENARIOS_COMPLETS=1` devant le lanceur de tests ; la suite ordinaire ne joue que leurs premières manches.
+
+### Décision de Phil (30/11/2026, choix C) et chiffres finaux
+
+Appliqué : ancestrales à +0,5 % par coup (2 000 or), souveraines à +1,2 % (4 500 or), plafond 6 %, part du boss ÷100
+(0,06 % au plus), huit objets (quatre ancestrales, quatre souveraines). Mesure à 50 graines avant application,
+« bonne » corrigée : **38/50 victoires en moins de 600 s**, quartiles du temps de victoire **125 / 244 / 325 s**, quatre
+morts avant le boss (aucune dans les graines 1 à 10).

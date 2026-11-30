@@ -703,8 +703,9 @@ changent rien : les dégâts par coup manquent de plusieurs ordres de grandeur. 
 leur plafond (`facteur_degats_max`) ; l'efficacité contre l'armure s'y applique comme au coup. Un ennemi tué par ce
 bonus donne sa prime et compte une élimination, comme tout autre coup. Sans la stat, un coup ne change pas.
 
-**Améliorations.** Quatre, de la famille des dégâts globaux, par les raretés de fin de partie : deux ancestrales
-(dès la manche 14) et deux souveraines (dès la manche 22). Les manches 1 à 20 ne changent pas : aucune de ces offres
+**Améliorations.** Huit, de la famille des dégâts globaux, par les raretés de fin de partie : quatre ancestrales (dès la
+manche 14, +0,5 % par coup, 2 000 or) et quatre souveraines (dès la manche 22, +1,2 % par coup, 4 500 or). Choix de
+Phil du 30/11/2026 (« C ») : plafond 6 %, part du boss ÷100 (0,06 % au plus), prix baissés. Les manches 1 à 20 ne changent pas : aucune de ces offres
 n'apparaît avant la manche 14, et l'effet est nul sans achat.
 
 ## 7. Découpage proposé pour le plan (lot 8)
