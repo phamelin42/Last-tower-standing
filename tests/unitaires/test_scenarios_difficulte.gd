@@ -1,0 +1,126 @@
+extends CasDeTest
+## Scénarios de difficulté (T12.11). En mode rapport (`ScenariosDifficulte.GARDE` à `false`), seule
+## la validité des tirages est exigée ; l'issue attendue est imprimée. En mode
+## garde, elle l'est aussi.
+
+const MANCHE_COURTE := 4
+
+
+func avant_chaque() -> void:
+	super.avant_chaque()
+	if OS.get_environment("SCENARIOS_COMPLETS") == "1":
+		delai_max = 3000.0
+
+
+func _boss(manche: int, victoire: bool = false) -> Dictionary:
+	return {"manche": manche, "victoire": victoire}
+
+
+func test_l_issue_distingue_victoire_boss_atteint_et_defaite() -> void:
+	var d := AidesPartie.donnees()
+	var boss := int(d.partie["manche_boss"])
+	verifier_egal(ScenariosDifficulte.issue(d, _boss(boss, true)), ScenariosDifficulte.VICTOIRE)
+	verifier_egal(ScenariosDifficulte.issue(d, _boss(boss)), ScenariosDifficulte.BOSS_ATTEINT)
+	verifier_egal(
+		ScenariosDifficulte.issue(d, _boss(boss - 1)), ScenariosDifficulte.PERDU_AVANT_BOSS
+	)
+
+
+func test_chaque_classe_a_son_issue_attendue() -> void:
+	for classe: String in QualiteTirage.CLASSES:
+		verifier(ScenariosDifficulte.ISSUE_DE_CLASSE.has(classe), "classe %s sans issue" % classe)
+		verifier(
+			ScenariosDifficulte.ISSUES.has(ScenariosDifficulte.ISSUE_DE_CLASSE[classe]),
+			"issue inconnue pour %s" % classe
+		)
+
+
+func test_les_scenarios_sont_bien_formes() -> void:
+	verifier(
+		(not ScenariosDifficulte.TOUS.is_empty()) or ScenariosDifficulte.ATTEND_BOUTIQUE,
+		"aucun scénario alors que la boutique est prête"
+	)
+	var graines := {}
+	for s: Dictionary in ScenariosDifficulte.TOUS:
+		var cle := "%s/%s" % [s["graine"], s["strategie"]]
+		verifier(not graines.has(cle), "scénario en double : %s" % cle)
+		graines[cle] = true
+		verifier(StrategiesJoueur.TOUTES.has(str(s["strategie"])), "robot inconnu : %s" % cle)
+		verifier(QualiteTirage.CLASSES.has(str(s["classe"])), "classe inconnue : %s" % cle)
+		verifier_egal(
+			s["attendu"], ScenariosDifficulte.ISSUE_DE_CLASSE[s["classe"]], "issue de %s" % cle
+		)
+
+
+## Les trois classes sont représentées : sans elles, la difficulté ne se jauge pas.
+func test_les_trois_classes_ont_au_moins_un_scenario() -> void:
+	if ScenariosDifficulte.TOUS.is_empty():
+		verifier(ScenariosDifficulte.ATTEND_BOUTIQUE, "aucun scénario")
+		return
+	for classe: String in QualiteTirage.CLASSES:
+		var trouve := false
+		for s: Dictionary in ScenariosDifficulte.TOUS:
+			trouve = trouve or str(s["classe"]) == classe
+		verifier(trouve, "aucun scénario %s" % classe)
+
+
+## Une partie complète dure des minutes : la suite ne joue que le début de chaque scénario (il doit
+## se dérouler sans erreur). Les parties complètes, seules à dire le tirage et l'issue, se rejouent
+## par `SCENARIOS_COMPLETS=1` ou par `tools/scenarios_difficulte.gd --scenarios`.
+func test_chaque_scenario_donne_son_resultat_attendu() -> void:
+	verifier(
+		(not ScenariosDifficulte.TOUS.is_empty()) or ScenariosDifficulte.ATTEND_BOUTIQUE,
+		"aucun scénario alors que la boutique est prête"
+	)
+	var complet := OS.get_environment("SCENARIOS_COMPLETS") == "1"
+	var d := AidesPartie.donnees()
+	for s: Dictionary in ScenariosDifficulte.TOUS:
+		var jeu := ScenariosDifficulte.jouer(d, s, 0 if complet else MANCHE_COURTE)
+		var resultat: Dictionary = jeu["resultat"]
+		verifier(int(resultat["manche"]) >= 1, "%s : la partie n'a pas démarré" % s["nom"])
+		if not complet:
+			continue
+		print(ScenariosDifficulte.ligne(jeu), " (attendu : %s)" % s["attendu"])
+		var classe: String = jeu["qualite"]["classe"]
+		verifier(
+			bool(jeu["tirage_conforme"]),
+			"graine %d : le tirage est %s, pas %s" % [s["graine"], classe, s["classe"]]
+		)
+		if ScenariosDifficulte.GARDE:
+			verifier(
+				bool(jeu["issue_conforme"]),
+				(
+					"graine %d (%s) : %s au lieu de %s"
+					% [s["graine"], s["classe"], jeu["issue"], s["attendu"]]
+				)
+			)
+
+
+func test_un_scenario_rejoue_donne_le_meme_resultat() -> void:
+	var d := AidesPartie.donnees()
+	var s := {
+		"nom": "essai",
+		"graine": 3,
+		"strategie": StrategiesJoueur.BONNE,
+		"classe": QualiteTirage.MOYEN,
+		"attendu": ScenariosDifficulte.BOSS_ATTEINT,
+	}
+	var un := ScenariosDifficulte.jouer(d, s, MANCHE_COURTE)
+	var deux := ScenariosDifficulte.jouer(d, s, MANCHE_COURTE)
+	var r1: Dictionary = un["resultat"]
+	var r2: Dictionary = deux["resultat"]
+	verifier_egal(un["qualite"], deux["qualite"])
+	verifier_egal(r1["manche"], r2["manche"])
+	verifier_egal(r1["armes"], r2["armes"])
+	verifier_egal(r1["ameliorations"], r2["ameliorations"])
+
+
+func test_une_partie_courte_rend_ce_que_le_joueur_porte() -> void:
+	var d := AidesPartie.donnees()
+	var s := {"graine": 3, "strategie": StrategiesJoueur.BONNE, "classe": "", "attendu": ""}
+	var jeu := ScenariosDifficulte.jouer(d, s, MANCHE_COURTE)
+	var resultat: Dictionary = jeu["resultat"]
+	var armes: Dictionary = resultat["armes"]
+	verifier(armes.size() > 0, "aucune arme portée")
+	verifier(float(jeu["qualite"]["or_depense"]) > 0.0, "aucun or dépensé")
+	verifier(float(jeu["qualite"]["or_gagne"]) > 0.0, "aucun or gagné")
