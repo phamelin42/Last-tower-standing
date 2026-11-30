@@ -84,6 +84,7 @@ func _jouer(
 				"scenario": s,
 				"manche": r["manche"],
 				"victoire": r["victoire"],
+				"duree_boss_s": r["duree_boss_s"],
 				"armes": r["armes"],
 				"ameliorations": r["ameliorations"],
 				"bilan": r["bilan"]
@@ -113,6 +114,7 @@ func _requalifier(d: Donnees, chemin: String) -> int:
 		var r := {
 			"manche": int(e["manche"]),
 			"victoire": bool(e["victoire"]),
+			"duree_boss_s": float(e.get("duree_boss_s", 0.0)),
 			"armes": e["armes"],
 			"ameliorations": e["ameliorations"],
 			"bilan": e["bilan"]

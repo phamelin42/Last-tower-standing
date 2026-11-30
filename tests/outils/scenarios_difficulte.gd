@@ -21,6 +21,8 @@ const ATTEND_BOUTIQUE := false
 const VICTOIRE := "victoire"
 const BOSS_ATTEINT := "boss_atteint"
 const PERDU_AVANT_BOSS := "perdu_avant_boss"
+## Durée de combat contre le boss au-delà de laquelle une victoire ne compte plus (cible de T12.9).
+const DUREE_BOSS_MAX_S := 600.0
 const ISSUES: Array[String] = [VICTOIRE, BOSS_ATTEINT, PERDU_AVANT_BOSS]
 
 ## Issue attendue par classe de tirage : la règle de Phil, une fois pour toutes.
@@ -81,7 +83,7 @@ const TOUS: Array[Dictionary] = [
 
 const GABARIT_LIGNE := (
 	"graine %3d %-11s | %-7s | armes bonnes %d/%d, améliorations bonnes %d/%d, revenus %2d"
-	+ " | or %6.0f dépensés / %6.0f gagnés | manche %2d → %s"
+	+ " | or %6.0f dépensés / %6.0f gagnés | manche %2d → %s (boss %4.0f s)"
 )
 
 
@@ -93,6 +95,11 @@ static func issue(d: Donnees, resultat: Dictionary) -> String:
 	if int(resultat["manche"]) >= int(d.partie["manche_boss"]):
 		return BOSS_ATTEINT
 	return PERDU_AVANT_BOSS
+
+
+## Vrai pour une victoire venue en `DUREE_BOSS_MAX_S` de combat contre le boss au plus.
+static func victoire_assez_rapide(resultat: Dictionary) -> bool:
+	return bool(resultat["victoire"]) and float(resultat["duree_boss_s"]) <= DUREE_BOSS_MAX_S
 
 
 ## Joue le scénario. Rend `{scenario, resultat, qualite, issue, tirage_conforme, issue_conforme}` ;
@@ -109,7 +116,8 @@ static func jouer(d: Donnees, scenario: Dictionary, manche_arret: int = 0) -> Di
 		"qualite": q,
 		"issue": obtenue,
 		"tirage_conforme": str(q["classe"]) == str(scenario["classe"]),
-		"issue_conforme": obtenue == str(scenario["attendu"]),
+		"issue_conforme":
+		obtenue == str(scenario["attendu"]) and (obtenue != VICTOIRE or victoire_assez_rapide(r)),
 	}
 
 
@@ -133,5 +141,6 @@ static func ligne(jeu: Dictionary) -> String:
 			float(q["or_gagne"]),
 			int(r["manche"]),
 			str(jeu["issue"]),
+			float(r["duree_boss_s"]),
 		]
 	)
