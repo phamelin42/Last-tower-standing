@@ -13,9 +13,10 @@ gardées) ; les originaux font environ 525 × 500 px. `Preview.png` est laissé 
 | SHA-256       | `ac23c73b49c6885dcb446794f4ef41a204ec175a22500dcb8db02346394d0243`  |
 
 La licence repose sur le `Readme.txt` de l'archive : « All graphics in this folder is under CCO
-license, that means you can do whatever you want with them. » La page de téléchargement n'a pas pu
-être lue d'ici (OpenGameArt refuse les requêtes automatiques ; le blog de l'auteur ne cite pas le
-pack) : **à confirmer par l'adresse où Phil l'a téléchargée**.
+license, that means you can do whatever you want with them. » Provenance : téléchargé par Phil sur
+OpenGameArt.org (Phil, 30/11/2026). La page exacte reste à retrouver : OpenGameArt refuse les
+requêtes automatiques et le blog de l'auteur ne cite pas le pack. La licence CC0 repose donc sur le
+Readme de l'archive et sur cette provenance.
 
 ## Attribution
 
