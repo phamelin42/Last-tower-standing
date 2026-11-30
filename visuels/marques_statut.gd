@@ -13,6 +13,9 @@ const TAILLE: float = 28.0
 const ECART: float = 2.0
 const MARGE_TETE: float = 6.0
 const FOND := Color(0.1, 0.07, 0.15, 0.8)
+## Les trois bits qui portent un marqueur : un ennemi qui n'en a aucun (presque tous, à chaque
+## image) ne doit rien coûter, ni tableau ni parcours.
+const MASQUE_MARQUES: int = Types.STATUT_VULNERABLE | Types.STATUT_MAUDIT | Types.STATUT_SIPHONNE
 ## Forme (`FormesSignatures`) et statut d'arme dont elle reprend la couleur, par bit d'octet.
 const MARQUES: Array[Dictionary] = [
 	{"bit": Types.STATUT_VULNERABLE, "forme": "cible_brisee", "statut": "vulnerabilite"},
@@ -55,6 +58,8 @@ func debut() -> void:
 ## Pose les marqueurs des bits de `octet` au-dessus de la tête d'un ennemi dont les pieds sont à
 ## `pieds` (pixels) et qui mesure `hauteur` pixels.
 func poser(pieds: Vector2, hauteur: float, octet: int) -> void:
+	if octet & MASQUE_MARQUES == 0:
+		return
 	var porte: Array[Dictionary] = []
 	for marque: Dictionary in MARQUES:
 		if octet & int(marque["bit"]) != 0:
