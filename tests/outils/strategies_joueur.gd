@@ -27,6 +27,10 @@ const ARMES_VISEES_RAISONNABLE := 6
 ## Avant l'économie, la « bonne » stratégie s'arme : une tour sans arme ne tient pas la manche 6.
 const ARMES_MINIMUM_BONNE := 3
 
+## Valeur d'un point de `degats_pct_pv_max` (D24) pour le robot : 0,25 % vaut un peu plus qu'une
+## ancestrale de dégâts globaux (×1,2). Les mesures de référence la mettent à 0.
+static var valeur_pct_pv_max: float = 16000.0
+
 
 ## Joue un tour d'achats pour le joueur `id`. Rend les ids achetés.
 static func jouer(
@@ -212,6 +216,8 @@ static func _valeur_amelioration(
 				total += val * 50.0 * _valeur_revenu(nom, manche)
 			"prime_mult":
 				total += val * 18.0 * _valeur_revenu(nom, manche)
+			"degats_pct_pv_max":
+				total += val * valeur_pct_pv_max
 			_:
 				total += 5.0
 	return total
