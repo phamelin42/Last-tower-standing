@@ -1,0 +1,127 @@
+# Revue performance (T10.1)
+
+Revue du 30/11/2026 sur `main` à 3b8e779, Godot 4.7.2. Méthode du skill `performance-optimization` : mesurer, trouver le poste le plus cher, ne proposer que ce qui est prouvé. Les correctifs sûrs sont dans la branche `perf/t10-1-correctifs` (trois commits, un test de budget chacun) ; tout le reste est une proposition.
+
+## Ce qui a été mesuré, et comment
+
+**Machine.** Quatre cœurs partagés avec d'autres sessions, charge moyenne de 0,3 à 1 pendant les mesures. Rendu réel : Vulkan lavapipe (llvmpipe, rendu logiciel) sous `xvfb-run`, Forward+, sans synchronisation verticale. Le lavapipe ne donne que des valeurs relatives : un temps d'image en lavapipe n'est pas celui d'un GPU.
+
+**Chiffres.** Toujours un 10e centile (`MesurePas`), accompagné de la médiane et du 99e centile quand le pire cas compte. Le pas de simulation est aussi donné en rapport à l'étalon de `test_cout_du_pas` (0,113 ms sur cette machine). Chaque mesure a été répétée au moins deux fois ; l'écart entre répétitions sur le 10e centile est de 3 % au plus, sauf mention.
+
+**Scénarios.**
+
+- Simulation : une `Arene` avec le catalogue complet (90 armes, toutes montées au même instant), N ennemis presque invulnérables autour de la tour (comme `test_cout_du_pas`), immobiles ou en marche ; le boss ; 64 alliés ; une fin de partie (manche 60, apparitions naturelles, 440 ennemis vivants). Le pas est rejoué section par section, chronométrée par `Time.get_ticks_usec`, avec l'étalon de la même exécution.
+- Rendu : une vraie `Arene2D` alimentée à chaque image par la `VueArene` d'une vraie simulation (donc de vrais événements d'armes, de statuts et d'effets), plus un `Hud` et une `Minicarte`. Les sections de `Arene2D._process` sont chronométrées une à une (`Effets`, `ZonesBombes2D`, `SuperpositionsTour`, `ReactionsCoups`, `Decor`, affichage des sprites) ; `_recevoir` l'est par instrumentation temporaire, retirée ensuite.
+- Draw calls, objets, nœuds, pipelines, mémoire : `Performance.get_monitor` en rendu lavapipe ; les postes sont isolés en masquant un à un les nœuds de l'arène.
+- Banc : le `BancIps` existant (sans simulation), avec `OS.low_processor_usage_mode_sleep_usec = 0`.
+
+Les scripts de mesure sont dans le scratchpad de la session et ne sont pas versés.
+
+## Chiffres clés
+
+Pas de simulation, catalogue complet, 10e centile (rapport à l'étalon entre parenthèses) :
+
+| Scénario                               | Pas (ms)    | Rapport     | Postes principaux (ms)           |
+| -------------------------------------- | ----------- | ----------- | -------------------------------- |
+| 700 ennemis immobiles                  | 1,94        | 17,2        | ennemis 0,72 ; armes 0,82 à 0,87 |
+| 1 000 ennemis immobiles                | 2,36        | 20,8        | ennemis 1,02 ; armes 0,96        |
+| 1 400 ennemis immobiles                | 3,17 à 3,19 | 27,8 à 28,2 | ennemis 1,44 ; armes 1,16        |
+| 1 400 ennemis en marche                | 3,39 à 3,47 | 30,0 à 30,7 | ennemis 1,41 à 1,48 ; armes 1,25 |
+| 1 400 ennemis et le boss               | 3,07        | 26,9 à 27,1 | idem                             |
+| 1 400 ennemis et 64 alliés             | 3,44 à 3,48 | 30,2 à 30,8 | alliés 0,08                      |
+| fin de partie (manche 60, 440 ennemis) | 2,24 à 2,36 | 19,6 à 20,9 | armes 1,18 à 1,31                |
+
+Les plafonds de `test_cout_du_pas` (65 à 1 000 ennemis, 5 ms visés par T12.9) tiennent avec une marge d'un facteur 2.
+
+Rendu CPU de `Arene2D._process` (sections rejouées, sans le moteur), 90 armes montées, 10e centile puis médiane :
+
+| Poste                                           | 700 ennemis                     | 1 400 ennemis        |
+| ----------------------------------------------- | ------------------------------- | -------------------- |
+| `_process` entier                               | 4,4 à 5,0 ms, médiane 5,1 à 5,5 | 9,3 ms, médiane 10,8 |
+| affichage des sprites (`_afficher_echantillon`) | 2,9 à 3,1 ms                    | non relevé           |
+| `Effets.avancer` (avec `AttaquesElementaires`)  | 1,1 ms, médiane 1,5 à 1,7       | non relevé           |
+| réception d'une vue (`_recevoir`)               | 0,55 ms, médiane 1,2, p99 10    | non relevé           |
+| `Minicarte.afficher` par vue                    | 0,45 ms                         | 0,68 ms              |
+| `Hud.afficher` par vue                          | 0,09 ms                         | non relevé           |
+
+Banc sans simulation, image entière sur CPU (sans rendu) : 2,7 ms à 700 ennemis (pire image 8 ms), 5,6 ms à 1 400 (pire image 17 à 27 ms, voir C7).
+
+Rendu réel en lavapipe (valeurs relatives) :
+
+| Scénario                                   | Draw calls | Objets | Image (médiane) |
+| ------------------------------------------ | ---------- | ------ | --------------- |
+| 700 ennemis d'une seule famille, sans arme | 24         | 829    | 21 ms           |
+| 700 ennemis, 8 familles, sans arme         | 747        | 928    | 25 ms           |
+| 700 ennemis, 8 familles, 90 armes          | 1 460      | 1 704  | 47,7 ms         |
+| idem avec mini-carte                       | 1 460      | 1 704  | 46,9 ms         |
+| 1 400 ennemis, 8 familles, sans arme       | 1 417      | 1 628  | 43 ms           |
+| 1 400 ennemis, 8 familles, 90 armes        | 2 135      | 2 401  | 65 ms           |
+
+Répartition des 1 458 draw calls de 700 ennemis et 90 armes (nœud masqué, delta mesuré) : ennemis 729, marqueurs d'état 539, pièges et zones posées 121, effets 120, décor, caméra et noms 20 à 30 chacun.
+
+Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux répétitions chacune, main puis branche de correctifs) : affichage des sprites 3,09 et 3,12 puis 2,93 et 2,87 ms (10e centile, environ -6 %) ; `_process` entier médiane 5,39 et 5,54 puis 5,11 et 5,06 ms (environ -6 %) ; réception d'une vue, 99e centile 10,1 et 10,2 puis 7,2 et 7,1 ms (-29 %).
+
+## Constats
+
+### C1 : toutes les armes tirent sur le même pas (amélioration, M)
+
+- **Preuve** : sur 1 200 pas à 700 ennemis, le pas médian vaut 2,2 ms mais le 99e centile 19,9 ms et le pire 32,7 ms. Les pics tombent sur des pas multiples de 20 (pas 20, 40, 80, 140, 200 : 20 à 26 ms) et sont deux fois identiques d'un lancement à l'autre. La section `armes` fait 15 à 25 ms à ces pas (`sim/arene.gd:533` à `557`), les autres sections restent à leur valeur normale. Aucune arme seule ne dépasse 3,1 ms (pire : `moissonneuse_d_acier`) : c'est la somme de 90 armes prêtes en même temps. Dans la vue suivante, la même salve apporte jusqu'à 276 événements, d'où une image entière de 40 à 46 ms au pire en rendu CPU (sim 25 ms, réception 12 ms).
+- **Règle** : « Hitches » et « big fights » (skill, § When to use) ; techniques pour faire moins à la fois, dont le time-slicing (skill, références).
+- **Réserve** : le scénario est artificiel, toutes les armes sont montées à t = 0 avec la même recharge. Dans une vraie partie les achats s'étalent et les phases se désynchronisent. Le pas reste sous les 50 ms du 20 Hz, mais huit arènes qui tireraient ainsi sur un même serveur le dépasseraient.
+- **Proposition** : décaler la première recharge de chaque arme selon son rang d'achat (déterministe, par la graine). Cela change le moment des premiers tirs : une décision d'équilibrage, pas un correctif. Non appliquée.
+
+### C2 : réception des événements d'effets, en O(impacts × effets vivants) (défaut, corrigé en partie, S)
+
+- **Preuve** : `Arene2D._recevoir` (`visuels/arene_2d.gd:495`) coûte 1,2 ms par vue à 700 ennemis en médiane et 10 ms au 99e centile. Mesuré par instrumentation temporaire (retirée), sur 620 images, `Effets.ajouter` prend en moyenne 1,6 ms par vue, dont l'impact (`_impact_maintenant`) 0,76 ms, `retirer_pieges` 0,42 ms (`visuels/attaques_elementaires.gd:350`, 18 µs par appel avec 150 effets : parcours de tous les effets à chaque impact), `tirer_arme` 0,28 ms et `_retirer_objet_sol` 0,09 ms (`visuels/effets.gd:834`, même schéma). Un piège n'est vivant que dans 2 images sur 400 de ce scénario.
+- **Règle** : « faire moins de travail » avant d'optimiser une ligne (skill, § Core workflow, étape 5).
+- **Correctif** : commit « Saute la recherche des pièges quand aucun n'est posé ». Compteur de pièges vivants ; le 99e centile de `_recevoir` passe de 10,1 à 7,2 ms. Test de budget : 238 à 244 fois l'étalon avant, 1,4 après, plafond 20.
+- **Reste** : `_retirer_objet_sol` (0,09 ms par vue) a le même schéma ; gain trop petit pour un correctif. Le reste de `Effets.ajouter` est du travail utile (création des effets).
+
+### C3 : la boucle par ennemi de l'affichage fait du travail inutile (défaut, corrigé en partie, S)
+
+- **Preuve** : `Arene2D._afficher_echantillon` (`visuels/arene_2d.gd:584`) prend 2,9 à 3,4 ms à 700 ennemis, soit 4 à 5 µs par ennemi et plus de la moitié de `_process`. Deux fonctions y travaillaient en vain pour presque chaque ennemi : `MarquesStatut.poser` (`visuels/marques_statut.gd:57`, appelé à `arene_2d.gd:629`) construisait un tableau et parcourait trois marqueurs même sans statut à marqueur (5,6 à 5,9 fois l'étalon pour mille appels) ; `ReactionsCoups.eclat` et `recul` (`visuels/reactions_coups.gd:95` et `103`) construisaient un dictionnaire vide par appel (`get(id, {})`, 6,6 à 7,0 fois l'étalon pour mille appels des deux).
+- **Règle** : « Kill per-frame allocations » (skill, motif 6) : en GDScript, ne pas construire de tableau ou de dictionnaire à chaque image.
+- **Correctifs** : deux commits. Après : 1,8 fois l'étalon pour les marqueurs, 3,7 pour les réactions. Sur le scénario de rendu, l'affichage des sprites perd environ 6 % (3,1 à 2,9 ms).
+- **Reste** : le travail par ennemi (position affichée, animation, région, teinte, marqueur) reste de l'ordre de 4 µs. Le diminuer encore demande de ne mettre à jour que les sprites dont l'état change, ce qui est un changement de structure (proposition P3).
+
+### C4 : un draw call par ennemi dès que plusieurs familles se mêlent (amélioration, L)
+
+- **Preuve** : 700 ennemis d'une seule famille font 24 draw calls ; 700 ennemis des 8 familles en font 747, soit un par sprite (lavapipe : image médiane de 21 à 25 ms). `Arene2D._ennemis` est trié en profondeur (`visuels/arene_2d.gd:164`) : les sprites alternent de famille donc de texture, et le moteur ne peut plus les regrouper.
+- **Règle** : « Cut draw calls » (skill, motif 5) : atlas de textures, matériaux partagés.
+- **Proposition** : une feuille commune pour toutes les familles (atlas). Cela touche l'import des assets et `Apparence`, donc un lot à part. Le gain en GPU réel n'est pas mesuré : le lavapipe n'en donne qu'un ordre de grandeur.
+
+### C5 : les marqueurs d'état coûtent 539 draw calls (amélioration, M)
+
+- **Preuve** : le nœud `Marques` (256 marqueurs, plafond de `visuels/marques_statut.gd:9`) disparaît : -539 draw calls sur 1 458, 37 % du total, avec 90 armes. Chaque marqueur est un fond (disque) puis une forme : deux textures qui alternent, aucun regroupement. Un essai jetable (`z_index = -1` sur les fonds, 1 sur le nœud) fait passer le total de 1 460 à 1 210 (-250) et l'image médiane de 47,7 à 43,4 ms en lavapipe (une seule exécution de chaque, ordre de grandeur).
+- **Règle** : motif 5, avec le reste du regroupement par texture.
+- **Proposition** : tous les fonds, puis les formes triées par forme. L'ordre de dessin change là où deux marqueurs se recouvrent : décision visuelle, avec nouvelles captures. Non appliquée.
+
+### C6 : le rendu CPU à 1 400 ennemis frôle le budget d'une image à 60 i/s (amélioration, L, à relativiser)
+
+- **Preuve** : à 1 400 ennemis et 90 armes, `_process` coûte 9,3 ms (10e centile), 10,8 ms (médiane), 20 ms (99e centile). Avec 3,2 à 3,5 ms de simulation si la partie est locale, cela fait environ 12,5 ms (10e centile) à 14 ms (médiane) avant le moteur et le GPU, sur 16,7 ms.
+- **Règle** : budget de l'image (skill, motif 1).
+- **Lecture** : à 700 ennemis (une manche chargée) la marge est de 2 fois. Le seuil de 1 400 est un pire cas des tests (`test_cout_du_pas`). Voir P3 et P4.
+
+### C7 : « pire image de 15 à 20 ms » du banc : non reproduit, pas de cause dans le code (conforme)
+
+- **Preuve** : sur le banc sans simulation, le pire temps d'image à 700 ennemis est de 8 à 9 ms ; à 1 400 il y a des images de 17 à 48 ms, mais elles arrivent en séries d'une dizaine d'images consécutives à 12 ms environ, à des numéros différents d'une exécution à l'autre, y compris sur des images sans nouvelle vue. C'est la charge de la machine partagée, pas une section du code. La pire image reproductible vient de C1.
+
+## Conforme (et ce qui a été vérifié)
+
+- **Pas de simulation** : 700, 1 000 et 1 400 ennemis, en marche ou immobiles, boss, 64 alliés, fin de partie : rapport de 17 à 31, plafonds de test de 40 à 65. La recherche de cibles et les déplacements (`ennemis.avancer`, 0,7 à 1,4 ms) restent linéaires en nombre d'ennemis, autour de 1 µs par ennemi.
+- **Pas de fuite** : 600 images à 700 ennemis, objets 4 135 à 4 159, orphelins 0, mémoire statique 86 à 85 Mo.
+- **Compilation de pipelines** : 6 pipelines canvas à la première image, 0 ensuite, y compris au premier usage de chaque arme sur 600 images : aucun accroc de compilation. Seule la première image est lourde (165 ms en CPU seul, 245 ms en lavapipe) ; elle est unique.
+- **Mini-carte et HUD** : mise à jour à chaque vue seulement (15 Hz), 0,45 ms et 0,1 ms à 700 ennemis. Aucun `_process` coûteux dans `ui/` hors boutique : `scores.gd` et `compteur_ips.gd` ne font presque rien.
+- **Compteur d'images** (`ui/compteur_ips.gd`) : mesure 4 fois par seconde.
+- **Effets** : le plafond de 200 effets tient (107 à 180 vivants dans le pire scénario), pas de création de nœud en régime établi (pool).
+- **Mémoire de textures** : 156 à 158 Mo, stable ; à surveiller si de nouveaux skins sont ajoutés.
+
+## Propositions pour la suite
+
+- **P1** (C1, M) : décaler la première recharge des armes (décision d'équilibrage de Phil).
+- **P2** (C5, M) : regrouper les marqueurs d'état par texture, avec nouvelles captures.
+- **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues, ou passer les ennemis en `MultiMesh`. À chiffrer d'abord par un prototype jeté.
+- **P4** (C4, L) : atlas des familles d'ennemis. À mesurer sur un vrai GPU avant de s'engager (le lavapipe ne départage pas).
+- **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel.
+
+Hors périmètre ou à ne pas toucher : `sim/boutique.gd`, `ui/boutique*` et `reseau/protocole.gd` (T12.12 les modifie), plafond de 200 effets (borne dure), `Engine.time_scale`. Aucun constat ne les concerne.
