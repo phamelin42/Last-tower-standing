@@ -118,8 +118,11 @@ privé, lu en direct). Ses lignes vivent dans sa base, pas dans la page :
 - Les contrôles d'accessibilité et de bundle du contexte commun ne s'appliquent pas.
 - Efficacité (Phil, 26/11/2026), à la place du § 4 et du suivi de PR du § 3 du commun :
   - suite complète en local seulement pour une interface partagée (voir « Règles pour les agents ») ;
-  - la PR s'ouvre avec la fusion automatique (`enable_pr_auto_merge`, commit de fusion), puis la session
-    passe à la suite sans attendre la CI ; une CI rouge se corrige dès son événement ;
+  - la PR s'ouvre par `gh api -X POST repos/phamelin42/last-tower-standing/pulls`, avec le titre et le corps
+    passés en `-F` depuis des fichiers. La fusion automatique ne s'active pas ici, faute de règles de branche
+    protégée. La session suit sa CI par `gh api repos/phamelin42/last-tower-standing/commits/<sha>/check-runs`,
+    puis fusionne au vert par `gh api -X PUT repos/phamelin42/last-tower-standing/pulls/<n>/merge -f merge_method=merge`,
+    jamais avant ; une CI rouge se corrige dès son événement ;
   - une PR de Markdown seul ne passe que Prettier en CI (`.github/workflows/ci.yml`) ;
   - jusqu'à trois tâches qui s'enchaînent sur les mêmes fichiers partent dans une seule PR ;
   - la CI de `main` après fusion est vérifiée par la pilote, pas par la session.
@@ -157,7 +160,7 @@ privé, lu en direct). Ses lignes vivent dans sa base, pas dans la page :
 - Un budget de temps par pas se mesure au 10e centile de plusieurs pas (`MesurePas`, PR #71) : une mesure seule échoue sous la charge d'autres agents. Un travail concentré sur un pas sur quatre (envoi réseau à 15 Hz) se mesure par blocs de pas, sinon le 10e centile ne protège rien.
 - Lire un fichier de l'utilisateur : `JSON.new().parse` (code de retour), pas `JSON.parse_string`, qui imprime une erreur du moteur sur un fichier abîmé et fait échouer le test.
 - Après un changement de police, relancer `test_mise_en_page` : les largeurs du HUD et de la boutique en dépendent. Une image ou une icône se charge par `ui/theme.gd`, sinon `test_garde_ressources` (liste fermée) échoue.
-- `enable_pr_auto_merge` qui répond « déjà propre » ne garantit pas une CI verte : les protections n'imposent pas la CI. Attendre le vert (`actions_get`) avant de fusionner soi-même (#166 a été fusionnée CI en cours).
+- Les outils `mcp__github__*` répondent « retired » : utiliser `gh api` (REST) ; GraphQL et les commandes `gh pr`/`gh issue` sont refusés. Un statut « propre » ne garantit pas une CI verte (les protections n'imposent pas la CI) : lire les `check-runs` du dernier commit avant de fusionner (#166 a été fusionnée CI en cours).
 - Une session écrit à la pilote par l'outil `mcp__claude-code-remote__send_message`, pas par `SendMessage` (erreur 401 vers une session cloud).
 - Une classe interne GDScript ne voit pas les fonctions statiques de sa classe englobante : les appeler par la classe interne elle-même ou les y dupliquer (`tools/dessin/planche_outils.gd`).
 - Une signature ajoutée à `SignaturesArmes` est utilisée en jeu par `Effets` : celles qui attendent la validation de Phil vont dans `TABLE_LOT_9`, que garde `SignaturesArmes.en_jeu` (T9.19 la lève).
