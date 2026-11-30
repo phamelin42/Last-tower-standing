@@ -277,10 +277,15 @@ func test_le_ciblage_ne_s_ecrit_que_s_il_change_du_plus_proche() -> void:
 
 
 func test_l_efficacite_contre_l_armure_se_lit_dans_l_infobulle_pas_dans_la_ligne() -> void:
-	# `efficacite.json` : tranchant ×2 contre l'armure moyenne, perçant contre la légère, etc.
+	# `efficacite.json` : tranchant ×2 contre l'armure moyenne, magique contre la lourde, etc. ; le
+	# perçant et le chaos ont plusieurs armures non neutres (équité des types, 30/11/2026).
 	var attendu := {
 		"lame_de_fil": "×2 contre armure moyenne",
-		"arbalete_de_bureau": "×2 contre armure légère",
+		"arbalete_de_bureau":
+		(
+			"×2,5 contre armure légère · ×2 contre armure moyenne"
+			+ " · ×1,8 contre armure lourde · ×1,5 contre armure fortifiée"
+		),
 		"etincelle_runique": "×2 contre armure lourde",
 		"bombarde_de_poche": "×2 contre armure fortifiée",
 	}
@@ -289,7 +294,11 @@ func test_l_efficacite_contre_l_armure_se_lit_dans_l_infobulle_pas_dans_la_ligne
 		verifier_egal(DescriptionOffre.efficacite(entree, _donnees), attendu[id], id)
 		verifier_faux(_ligne(id, Types.Genre.ARME).contains("contre"), "%s : hors de la ligne" % id)
 	var chaos: Dictionary = _donnees.armes["de_pipe"]
-	verifier_egal(DescriptionOffre.efficacite(chaos, _donnees), "", "le chaos n'a aucun avantage")
+	verifier_egal(
+		DescriptionOffre.efficacite(chaos, _donnees),
+		"×1,3 contre armure légère · ×1,15 contre armure moyenne",
+		"le chaos a un léger avantage sur les armures légères"
+	)
 	var amelio: Dictionary = _donnees.ameliorations["affutage_fin"]
 	verifier_egal(
 		DescriptionOffre.efficacite(amelio, _donnees), "", "une amélioration n'attaque pas"

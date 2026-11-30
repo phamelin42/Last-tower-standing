@@ -404,13 +404,7 @@ func test_matrice_d_efficacite_entiere_30_cases() -> void:
 		var ligne: Array = d.efficacite[t]
 		verifier_egal(ligne.size(), 6)
 		for a in 6:
-			var double := (
-				(t == Types.TypeDegats.TRANCHANT and a == Types.Armure.MOYENNE)
-				or (t == Types.TypeDegats.PERCANT and a == Types.Armure.LEGERE)
-				or (t == Types.TypeDegats.MAGIQUE and a == Types.Armure.LOURDE)
-				or (t == Types.TypeDegats.SIEGE and a == Types.Armure.FORTIFIEE)
-			)
-			var attendu := 2.0 if double else 1.0
+			var attendu := MatriceEfficacite.attendu(t, a)
 			var nom := "%s contre %s" % [NOMS_TYPES[t], NOMS_ARMURES[a]]
 			verifier_proche(float(ligne[a]), attendu, 0.0, nom)
 			cases += 1
