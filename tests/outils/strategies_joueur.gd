@@ -84,13 +84,19 @@ static func _veut_relancer(nom: String, v: VueArene, fin_de_manche: bool) -> boo
 	return fin_de_manche or v.armes.size() < ARMES_VISEES
 
 
-## Index de l'offre la meilleure selon la stratégie, ou −1 si aucune ne vaut le coup.
-static func _choisir(nom: String, v: VueArene, d: Donnees) -> int:
+## Nombre d'armes portées par type de dégâts.
+static func _types_possedes(v: VueArene, d: Donnees) -> PackedInt32Array:
 	var types_possedes := PackedInt32Array([0, 0, 0, 0, 0])
 	for arme: Dictionary in v.armes:
 		var a: Dictionary = d.armes[str(arme["id"])]
-		var t: int = Types.type_depuis_nom(str(a["type_degats"]))
+		var t: int = int(a["type_degats"])
 		types_possedes[t] += 1
+	return types_possedes
+
+
+## Index de l'offre la meilleure selon la stratégie, ou −1 si aucune ne vaut le coup.
+static func _choisir(nom: String, v: VueArene, d: Donnees) -> int:
+	var types_possedes := _types_possedes(v, d)
 	var choix := -1
 	var meilleur := 0.0
 	for i: int in v.offres.size():
@@ -123,7 +129,7 @@ static func _valeur_offre(
 		var a: Dictionary = d.armes[str(offre["id"])]
 		var base := Equilibrage.rendement(a) * (_gain_niveau(d) if possedee else 1.0)
 		if nom == BONNE:
-			var t: int = Types.type_depuis_nom(str(a["type_degats"]))
+			var t: int = int(a["type_degats"])
 			var eff := 1.0
 			if v.prochaine_armure >= 0:
 				eff = Combat.efficacite(d.efficacite, t, v.prochaine_armure)
@@ -191,7 +197,7 @@ static func _valeur_amelioration(
 		var val := float(effet.get("valeur", 0.0))
 		match stat:
 			"degats_type":
-				var t: int = Types.type_depuis_nom(str(effet["type_degats"]))
+				var t: int = int(effet["type_degats"])
 				total += val * 100.0 * float(types_possedes[t])
 			"degats_global", "cadence":
 				total += val * 200.0

@@ -78,10 +78,10 @@ func test_la_bonne_strategie_prefere_les_ameliorations_de_revenu_tant_qu_elle_en
 
 
 func test_la_bonne_strategie_achete_des_ameliorations_de_fin_de_partie() -> void:
-	# Graines 2 et 3 : la « bonne » dépense son surplus en relances dès la manche 14 (T12.9c) et
+	# Graines 2 et 4 : la « bonne » dépense son surplus en relances dès la manche 14 (T12.9c) et
 	# n'économise donc que sur certains tirages pour une ancestrale ou une souveraine ; l'achat reste
 	# vérifié là où le tirage l'offre.
-	for graine: int in [2, 3]:
+	for graine: int in [2, 4]:
 		var vue := _jusqu_a(graine, 31)
 		verifier_non_nul(vue, "graine %d" % graine)
 		var tardives := 0
@@ -150,3 +150,68 @@ func test_la_strategie_raisonnable_ne_change_pas_de_relance() -> void:
 			StrategiesJoueur._veut_relancer(StrategiesJoueur.RAISONNABLE, v, false),
 			"manche %d : moins de huit armes, elle relance" % manche
 		)
+
+
+func _arme_du_type(type_degats: int) -> String:
+	for id: String in d.armes:
+		if int((d.armes[id] as Dictionary)["type_degats"]) == type_degats:
+			return id
+	return ""
+
+
+func test_les_types_possedes_se_comptent_par_type_reel() -> void:
+	for t: int in Types.NOMS_TYPES.size():
+		var id := _arme_du_type(t)
+		verifier(not id.is_empty(), "une arme du type %d" % t)
+		var v := VueArene.new()
+		for _k: int in 2:
+			v.armes.append({"id": id, "recharge_ratio": 0.0, "niveau": 1})
+		var comptes := StrategiesJoueur._types_possedes(v, d)
+		for autre: int in Types.NOMS_TYPES.size():
+			verifier_egal(comptes[autre], 2 if autre == t else 0, "type %d, case %d" % [t, autre])
+
+
+func test_la_bonne_strategie_tient_compte_de_l_armure_de_la_manche_suivante() -> void:
+	var difference := 0
+	for t: int in Types.NOMS_TYPES.size():
+		var id := _arme_du_type(t)
+		var offre := {"id": id, "genre": Types.Genre.ARME, "rarete": 0, "prix": 100, "vendu": false}
+		var types := PackedInt32Array([0, 0, 0, 0, 0])
+		var v := VueArene.new()
+		v.manche = 12
+		v.prochaine_armure = -1
+		var base := StrategiesJoueur._valeur_offre(StrategiesJoueur.BONNE, v, d, offre, types)
+		verifier(base > 0.0, "type %d : l'arme a une valeur" % t)
+		for armure: int in Types.NOMS_ARMURES.size():
+			v.prochaine_armure = armure
+			var avec := StrategiesJoueur._valeur_offre(StrategiesJoueur.BONNE, v, d, offre, types)
+			var attendu := Combat.efficacite(d.efficacite, t, armure)
+			verifier_proche(
+				avec / base, attendu, 0.0001, "type %d contre l'armure %d" % [t, armure]
+			)
+			if not is_equal_approx(attendu, 1.0):
+				difference += 1
+	verifier(difference > 0, "au moins un couple type/armure change l'efficacité")
+
+
+func test_une_amelioration_de_type_vaut_selon_le_nombre_d_armes_de_ce_type() -> void:
+	for t: int in Types.NOMS_TYPES.size():
+		var id := ""
+		for ami: String in d.ameliorations:
+			for effet: Variant in (d.ameliorations[ami] as Dictionary)["effets"]:
+				var e: Dictionary = effet
+				if e["stat"] == "degats_type" and int(e["type_degats"]) == t and id.is_empty():
+					id = ami
+		verifier(not id.is_empty(), "une amélioration de dégâts du type %d" % t)
+		var a: Dictionary = d.ameliorations[id]
+		var vide := PackedInt32Array([0, 0, 0, 0, 0])
+		var trois := PackedInt32Array([0, 0, 0, 0, 0])
+		trois[t] = 3
+		var un := PackedInt32Array([0, 0, 0, 0, 0])
+		un[t] = 1
+		var v0 := StrategiesJoueur._valeur_amelioration(a, vide, StrategiesJoueur.BONNE, 12)
+		var v1 := StrategiesJoueur._valeur_amelioration(a, un, StrategiesJoueur.BONNE, 12)
+		var v3 := StrategiesJoueur._valeur_amelioration(a, trois, StrategiesJoueur.BONNE, 12)
+		verifier_proche(v0, 0.0, 0.0001, "type %d sans arme de ce type" % t)
+		verifier(v1 > 0.0, "type %d : une arme du type donne de la valeur" % t)
+		verifier_proche(v3, 3.0 * v1, 0.0001, "type %d : trois armes valent trois fois une" % t)
