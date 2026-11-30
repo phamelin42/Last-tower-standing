@@ -572,19 +572,17 @@ func _sur_partie_demarree() -> void:
 	_menu.visible = false
 
 
-## Après la partie : l'hôte rouvre un salon neuf sur le même port, les autres reviennent à la
-## liste des salons (le serveur ne relance pas une partie dans le même salon).
+## Après la partie : la connexion reste ouverte et le serveur a déjà rouvert le salon (mêmes
+## joueurs et réglages) : le client y redit bonjour, l'hôte garde son port, sans recréer le salon.
+## Sans session vivante (connexion perdue entre-temps), retour à la liste des salons.
 func _retour_salon() -> void:
-	var etait_hote := _session != null and _session.est_hote()
-	var params := _parametres_hote.duplicate()
 	_fermer_jeu()
-	_fermer_session()
-	if etait_hote and params.size() == 2:
-		_creer(String(params[0]), int(params[1]))
-		if _session == null:
-			_retour_menu(_erreur_creation)
-	else:
+	if _session == null or _session.client == null:
 		_ouvrir_rejoindre(_nom_joueur)
+		return
+	_salon.afficher_attente()
+	_salon.visible = true
+	_session.retourner_au_salon()
 
 
 func _fermer_jeu() -> void:

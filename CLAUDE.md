@@ -157,6 +157,7 @@ privé, lu en direct). Ses lignes vivent dans sa base, pas dans la page :
 - Un budget de temps par pas se mesure au 10e centile de plusieurs pas (`MesurePas`, PR #71) : une mesure seule échoue sous la charge d'autres agents. Un travail concentré sur un pas sur quatre (envoi réseau à 15 Hz) se mesure par blocs de pas, sinon le 10e centile ne protège rien.
 - Lire un fichier de l'utilisateur : `JSON.new().parse` (code de retour), pas `JSON.parse_string`, qui imprime une erreur du moteur sur un fichier abîmé et fait échouer le test.
 - Après un changement de police, relancer `test_mise_en_page` : les largeurs du HUD et de la boutique en dépendent. Une image ou une icône se charge par `ui/theme.gd`, sinon `test_garde_ressources` (liste fermée) échoue.
+- `enable_pr_auto_merge` qui répond « déjà propre » ne garantit pas une CI verte : les protections n'imposent pas la CI. Attendre le vert (`actions_get`) avant de fusionner soi-même (#166 a été fusionnée CI en cours).
 - Une session écrit à la pilote par l'outil `mcp__claude-code-remote__send_message`, pas par `SendMessage` (erreur 401 vers une session cloud).
 - Une classe interne GDScript ne voit pas les fonctions statiques de sa classe englobante : les appeler par la classe interne elle-même ou les y dupliquer (`tools/dessin/planche_outils.gd`).
 - Une signature ajoutée à `SignaturesArmes` est utilisée en jeu par `Effets` : celles qui attendent la validation de Phil vont dans `TABLE_LOT_9`, que garde `SignaturesArmes.en_jeu` (T9.19 la lève).

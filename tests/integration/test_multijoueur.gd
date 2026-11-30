@@ -443,7 +443,7 @@ func test_par_le_menu_creer_se_decouvre_se_rejoint_et_se_lance() -> void:
 	verifier_egal(int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), _noeuds_avant)
 
 
-func test_par_le_menu_retour_au_salon_rouvre_un_salon_neuf_ou_la_joueuse_peut_revenir() -> void:
+func test_par_le_menu_retour_au_salon_ramene_au_meme_salon_sans_reconnexion() -> void:
 	var principal := _principal_neuf()
 	principal.menu().bouton_creer.pressed.emit()
 	principal.connexion().champ_port_creer.text = str(_port_jeu)
@@ -458,24 +458,29 @@ func test_par_le_menu_retour_au_salon_rouvre_un_salon_neuf_ou_la_joueuse_peut_re
 	salon.bouton_lancer.pressed.emit()
 	verifier(await _jusqua(func() -> bool: return principal.jeu() != null), "la partie s'ouvre")
 
-	# L'écran de fin propose « Retour au salon » : l'hôte retrouve un salon neuf, seul dedans.
+	# La partie finit (le serveur rouvre alors le salon) ; « Retour au salon » ramène l'hôte dans
+	# le même salon, sans recréer la session ni le serveur, et B y revient sans se reconnecter.
+	var session_avant := principal.session()
+	var serveur_avant := session_avant.serveur
+	var id_b := autre.client.id_local()
+	serveur_avant.partie_terminee_serveur.emit()
 	principal.jeu().retour_salon.emit()
+	autre.retourner_au_salon()
 	verifier(
-		await _jusqua(func() -> bool: return _salon_neuf_seul(principal)),
-		"l'hôte est dans un salon neuf, avec lui seul"
+		await _jusqua(func() -> bool: return _salon_de_retour(principal, 2)),
+		"l'hôte retrouve le salon avec B"
 	)
+	verifier(principal.session() == session_avant, "même session")
+	verifier(principal.session().serveur == serveur_avant, "même serveur, même port")
 	verifier(salon.est_hote())
-	verifier_faux(principal.session().serveur.salon.lancee, "la nouvelle partie n'a pas démarré")
-	# B, qui avait perdu l'ancien salon, y entre en disant de nouveau bonjour.
-	verifier(await _jusqua(func() -> bool: return not b.perte.is_empty()), "B voit l'ancien partir")
-	var b2 := _session()
-	verifier_egal(b2.rejoindre(_donnees, ADRESSE, _port_jeu, "Bo"), OK)
-	var e2 := Ecoute.new(b2)
+	verifier_faux(serveur_avant.salon.lancee, "la nouvelle partie n'a pas démarré")
+	verifier(serveur_avant.salon.joueurs.has(id_b), "B est revenu")
+	verifier(b.perte.is_empty(), "B n'a rien perdu ni quitté")
+	autre.client.pret(true)
 	verifier(
-		await _jusqua(func() -> bool: return salon.lignes_joueurs().size() == 2),
-		"B revient dans le salon rouvert"
+		await _jusqua(func() -> bool: return not salon.bouton_lancer.disabled),
+		"l'hôte peut relancer avec B"
 	)
-	verifier(e2.perte.is_empty())
 	_fermer_tout()
 	await attendre_images(4)
 	verifier_egal(int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), _noeuds_avant)
@@ -525,13 +530,13 @@ func test_par_le_menu_la_connexion_perdue_en_partie_ramene_au_menu_avec_le_motif
 	_fermer_tout()
 
 
-func _salon_neuf_seul(principal: Principal) -> bool:
+func _salon_de_retour(principal: Principal, joueurs: int) -> bool:
 	var salon := principal.salon()
 	return (
 		principal.jeu() == null
 		and salon.visible
 		and not salon.en_attente()
-		and salon.lignes_joueurs().size() == 1
+		and salon.lignes_joueurs().size() == joueurs
 	)
 
 
