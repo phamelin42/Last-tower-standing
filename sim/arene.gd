@@ -690,9 +690,12 @@ func synchroniser() -> void:
 				prises[k] = true
 				trouvee = anciennes[k]
 				break
-		if trouvee == null:
+		var neuve := trouvee == null
+		if neuve:
 			trouvee = ArmeEquipee.new(_donnees.armes[id])
 		trouvee.definir_niveau(inventaire.niveau(id), _gain_cadence_niveau, _cadence_max)
+		if neuve:
+			trouvee.decaler_premiere_recharge(nouvelles.size(), _stats)
 		nouvelles.append(trouvee)
 	armes = nouvelles
 	# Un objet de PV max soigne du même montant ; si le maximum baisse, les PV se recalent.
