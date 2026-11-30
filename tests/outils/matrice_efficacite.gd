@@ -2,8 +2,8 @@ class_name MatriceEfficacite
 extends RefCounted
 ## La matrice type de dégâts × armure de `data/efficacite.json`, écrite en clair pour les tests qui
 ## la figent (une table de référence unique, pas une règle recopiée dans chaque fichier). Décision
-## de Phil du 30/11/2026 (« Les armes doivent être équitables ») : le perçant et le chaos montent sur
-## les armures de vague pour que les cinq types aient un DPS pondéré comparable
+## de Phil du 30/11/2026 (« Les armes doivent être équitables ») : le perçant et le chaos montent
+## sur les armures de vague pour que les cinq types aient un DPS pondéré comparable
 ## (`test_equite_types_degats`). L'armure « aucune » et le boss restent à 1 pour tous les types.
 ## Lignes : tranchant, perçant, magique, siège, chaos. Colonnes : légère, moyenne, lourde,
 ## fortifiée, aucune, boss.
