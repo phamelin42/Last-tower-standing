@@ -190,7 +190,7 @@ func _jouer(vue: VueArene) -> void:
 	var index := StrategiesJoueur._choisir(_strategie, vue, _donnees)
 	if index >= 0:
 		client.acheter(index)
-	elif StrategiesJoueur._veut_relancer(vue, vue.phase == Types.Phase.PREPARATION):
+	elif StrategiesJoueur._veut_relancer(_strategie, vue, vue.phase == Types.Phase.PREPARATION):
 		client.relancer()
 
 
