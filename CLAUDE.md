@@ -39,7 +39,7 @@ Spécification : `docs/superpowers/specs/2026-11-24-jeu-tour-design.md`. Plan :
 - `sons/` : lecteur et catalogue des sons (`catalogue_sons.gd` lit `data/assets.json`) ; les fichiers sont sous `assets/sons/`.
 - `scenes/` : les scènes `.tscn` (jeu, HUD, boutique, fin, observation, arène 2D, annuaire, bancs de mesure).
 - `progression/` : le profil local du joueur (`Profil`, `Sauvegarde` : `user://progression.json` versionné, avec copie de secours, jamais écrasé s'il vient d'une version plus récente) et l'évaluation des défis (`Defis`). Il ne lit que `data/` et le bilan de `sim/` (`Donnees`, `BilanPartie`) ; `app/progression_locale.gd` le relie à la fin de partie, chaque poste évaluant son propre bilan (un serveur dédié n'écrit rien) ; `ui/` le lit.
-- `i18n/*.csv` : tous les textes visibles (colonne `fr`). Les noms des armes et des améliorations sont dans `textes_catalogue.csv` (clé `NOM_<ID>`, lus par `NomsOffres.nom(id)` ; `data/` n'a plus de champ `nom` d'offre et `sim/` ne lit aucun texte).
+- `i18n/*.csv` : tous les textes visibles (colonne `fr`). Aucun texte visible dans `data/*.json` (`test_textes_i18n` le garde) : offres et unités alliées dans `textes_catalogue.csv` (`NOM_<ID>`, `DESC_<ID>`, `UNITE_<ID>`, lus par `NomsOffres`), défis dans `textes_defis.csv` (`DEFI_<ID>_NOM` et `_TEXTE`, `TextesDefis`), familles, convoi et boss dans `textes_ennemis.csv` (`NomsEnnemis`) ; `sim/` et `progression/` ne lisent aucun texte. Restent dans les JSON, car jamais affichés : `licence` et `source` d'un skin, `raison_lenteur`, `condition` d'un défi.
 - `tests/` : `lanceur.gd`, `tests/unitaires/test_*.gd`, `tests/integration/`.
 - `tools/` : installeurs et `verifier.sh`.
 
