@@ -400,7 +400,7 @@ func test_aucun_libelle_ne_se_coupe_avec_les_plus_longs_noms_reels_a_75_et_125_p
 		var table: Dictionary = (
 			_donnees.armes if e["genre"] == Types.Genre.ARME else _donnees.ameliorations
 		)
-		return String((table[e["id"]] as Dictionary)["nom"])
+		return NomsOffres.nom(String(e["id"]))
 	entrees.sort_custom(
 		func(a: Dictionary, b: Dictionary) -> bool:
 			return (
@@ -561,8 +561,7 @@ func test_le_pire_cas_de_la_boutique_tient_dans_la_part_maximale_a_125_pour_cent
 		entrees.append({"id": id, "genre": Types.Genre.AMELIORATION})
 	var table_de := func(e: Dictionary) -> Dictionary:
 		return _donnees.armes if e["genre"] == Types.Genre.ARME else _donnees.ameliorations
-	var nom_de := func(e: Dictionary) -> String:
-		return String(((table_de.call(e) as Dictionary)[e["id"]] as Dictionary)["nom"])
+	var nom_de := func(e: Dictionary) -> String: return NomsOffres.nom(String(e["id"]))
 	entrees.sort_custom(
 		func(a: Dictionary, b: Dictionary) -> bool:
 			return (
@@ -645,9 +644,9 @@ func test_le_repli_de_la_boutique_libere_la_zone() -> void:
 func _noms_les_plus_longs() -> Array[String]:
 	var noms: Array[String] = []
 	for id: Variant in _donnees.armes:
-		noms.append(String((_donnees.armes[id] as Dictionary)["nom"]))
+		noms.append(NomsOffres.nom(String(id)))
 	for id: Variant in _donnees.ameliorations:
-		noms.append(String((_donnees.ameliorations[id] as Dictionary)["nom"]))
+		noms.append(NomsOffres.nom(String(id)))
 	for famille: Dictionary in _donnees.familles:
 		noms.append(String(famille["nom"]))
 	return noms

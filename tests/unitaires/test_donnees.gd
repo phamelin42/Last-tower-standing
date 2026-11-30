@@ -30,7 +30,6 @@ func _armes_valides() -> Array:
 	return [
 		{
 			"id": "arbalete_percante",
-			"nom": "Arbalète perçante légère",
 			"description": "Un carreau qui traverse les armures légères.",
 			"rarete": "peu_commune",
 			"prix": 300,
@@ -43,7 +42,6 @@ func _armes_valides() -> Array:
 		},
 		{
 			"id": "catapulte_de_siege",
-			"nom": "Catapulte de siège fortifiée",
 			"description": "Écrase les murs et les foules.",
 			"rarete": "rare",
 			"prix": 900,
@@ -62,7 +60,6 @@ func _ameliorations_valides() -> Array:
 	return [
 		{
 			"id": "lame_aiguisee",
-			"nom": "Lame aiguisée",
 			"description": "Les dégâts tranchants augmentent.",
 			"rarete": "commune",
 			"prix": 150,
@@ -73,7 +70,6 @@ func _ameliorations_valides() -> Array:
 		},
 		{
 			"id": "prime_de_guerre",
-			"nom": "Prime de guerre",
 			"description": "De l'or tous les dix ennemis.",
 			"rarete": "epique",
 			"prix": 700,
@@ -670,7 +666,6 @@ func _mutations_armes() -> Array[Array]:
 		["armes : recharge nulle", f, [0, "recharge"], 0.0, "recharge"],
 		["armes : dégâts NaN", f, [0, "degats"], NAN, "degats"],
 		["armes : effets vides", f, [0, "effets"], [], "effets"],
-		["armes : nom manquant", f, [1, "nom"], SUP, "nom"],
 		["armes : élément non objet", f, [0], 7, "[0]"],
 		["armes : vol de vie négatif", f, [1, "statuts", 1, "ratio"], -0.05, "ratio"],
 	]

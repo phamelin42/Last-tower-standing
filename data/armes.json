@@ -1,7 +1,6 @@
 [
  {
   "id": "lame_de_fil",
-  "nom": "Lame de fil",
   "description": "Un fil d’acier tendu qui coupe net ce qui approche.",
   "rarete": "peu_commune",
   "prix": 110,
@@ -19,7 +18,6 @@
  },
  {
   "id": "disque_scie",
-  "nom": "Disque scie",
   "description": "Il ricoche d’un ennemi à l’autre en laissant du venin dans la plaie.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -46,7 +44,6 @@
  },
  {
   "id": "moulinet_de_cuivre",
-  "nom": "Moulinet de cuivre",
   "description": "Des pales de cuivre tournoient sans relâche autour de la tour.",
   "rarete": "peu_commune",
   "prix": 290,
@@ -66,7 +63,6 @@
  },
  {
   "id": "guillotine_a_vapeur",
-  "nom": "Guillotine à vapeur",
   "description": "Un souffle de lame et de vapeur qui s’élargit depuis la tour.",
   "rarete": "rare",
   "prix": 520,
@@ -86,7 +82,6 @@
  },
  {
   "id": "tourbillon_d_acier",
-  "nom": "Tourbillon d’acier",
   "description": "Des éclats d’acier fusent en rafale et nourrissent la tour.",
   "rarete": "epique",
   "prix": 1000,
@@ -113,7 +108,6 @@
  },
  {
   "id": "arbalete_de_bureau",
-  "nom": "Arbalète de bureau",
   "description": "Un carreau précis, parti d’un pupitre bricolé.",
   "rarete": "peu_commune",
   "prix": 125,
@@ -131,7 +125,6 @@
  },
  {
   "id": "chausse_trape",
-  "nom": "Chausse-trape",
   "description": "Des pointes cachées dans la poussière attendent le passant.",
   "rarete": "commune",
   "prix": 110,
@@ -151,7 +144,6 @@
  },
  {
   "id": "carreau_ricochet",
-  "nom": "Carreau ricochet",
   "description": "Un trait file d’un ennemi à l’autre et s’essouffle en route.",
   "rarete": "peu_commune",
   "prix": 250,
@@ -172,7 +164,6 @@
  },
  {
   "id": "herse_de_ressorts",
-  "nom": "Herse de ressorts",
   "description": "Une rangée de piques jaillit et sonne ceux qu’elle touche.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -198,7 +189,6 @@
  },
  {
   "id": "baliste_de_guet",
-  "nom": "Baliste de guet",
   "description": "Un long trait trempé de venin, tiré du haut de la tour.",
   "rarete": "rare",
   "prix": 540,
@@ -222,7 +212,6 @@
  },
  {
   "id": "pluie_d_aiguilles",
-  "nom": "Pluie d’aiguilles",
   "description": "Une averse d’aiguilles s’abat sur toute la zone d’approche.",
   "rarete": "epique",
   "prix": 1100,
@@ -243,7 +232,6 @@
  },
  {
   "id": "etincelle_runique",
-  "nom": "Étincelle runique",
   "description": "Une étincelle gravée de runes jaillit droit vers sa cible.",
   "rarete": "peu_commune",
   "prix": 120,
@@ -262,7 +250,6 @@
  },
  {
   "id": "orbe_de_brume",
-  "nom": "Orbe de brume",
   "description": "Une brume glacée enveloppe le groupe et ralentit ses pas.",
   "rarete": "commune",
   "prix": 130,
@@ -285,7 +272,6 @@
  },
  {
   "id": "chaine_d_arcanes",
-  "nom": "Chaîne d’arcanes",
   "description": "Un arc magique saute de cible en cible en s’affaiblissant.",
   "rarete": "peu_commune",
   "prix": 240,
@@ -307,7 +293,6 @@
  },
  {
   "id": "cercle_de_givre",
-  "nom": "Cercle de givre",
   "description": "Un cercle runique gèle l’air autour de la tour.",
   "rarete": "peu_commune",
   "prix": 300,
@@ -331,7 +316,6 @@
  },
  {
   "id": "nova_d_ambre",
-  "nom": "Nova d’ambre",
   "description": "Une onde d’ambre en fusion embrase tout sur son passage.",
   "rarete": "rare",
   "prix": 560,
@@ -358,7 +342,6 @@
  },
  {
   "id": "tempete_astrale",
-  "nom": "Tempête astrale",
   "description": "Des éclairs d’étoiles sautent entre les cibles et les sonnent.",
   "rarete": "epique",
   "prix": 1150,
@@ -385,7 +368,6 @@
  },
  {
   "id": "bombarde_de_poche",
-  "nom": "Bombarde de poche",
   "description": "Un petit canon qui lance ses boulets sur les groupes.",
   "rarete": "peu_commune",
   "prix": 165,
@@ -404,7 +386,6 @@
  },
  {
   "id": "petard_de_rempart",
-  "nom": "Pétard de rempart",
   "description": "Des pétards posés sur le chemin explosent au passage.",
   "rarete": "commune",
   "prix": 100,
@@ -424,7 +405,6 @@
  },
  {
   "id": "trebuchet_de_chambre",
-  "nom": "Trébuchet de chambre",
   "description": "Un contrepoids propulse un rocher pesant très loin.",
   "rarete": "peu_commune",
   "prix": 280,
@@ -443,7 +423,6 @@
  },
  {
   "id": "mine_de_forge",
-  "nom": "Mine de forge",
   "description": "Une charge de forge, enterrée, attend le premier qui passe.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -463,7 +442,6 @@
  },
  {
   "id": "canon_de_cloche",
-  "nom": "Canon de cloche",
   "description": "Des boulets enflammés pilonnent un même endroit.",
   "rarete": "rare",
   "prix": 500,
@@ -490,7 +468,6 @@
  },
  {
   "id": "grande_bombarde",
-  "nom": "Grande bombarde",
   "description": "Un tir qui souffle la zone entière et laisse les survivants sonnés.",
   "rarete": "epique",
   "prix": 1050,
@@ -514,7 +491,6 @@
  },
  {
   "id": "de_pipe",
-  "nom": "Dé pipé",
   "description": "Un dé truqué roule vers l’ennemi et rend un peu de vie à la tour.",
   "rarete": "peu_commune",
   "prix": 100,
@@ -538,7 +514,6 @@
  },
  {
   "id": "sablier_fele",
-  "nom": "Sablier fêlé",
   "description": "Un éclat de temps piégé dans le sable attend qu’on marche dessus.",
   "rarete": "commune",
   "prix": 110,
@@ -558,7 +533,6 @@
  },
  {
   "id": "cornue_instable",
-  "nom": "Cornue instable",
   "description": "Une fiole d’alchimie éclate en nuage toxique.",
   "rarete": "peu_commune",
   "prix": 250,
@@ -583,7 +557,6 @@
  },
  {
   "id": "miroir_brise",
-  "nom": "Miroir brisé",
   "description": "Les éclats d’un miroir sautent d’un ennemi à l’autre.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -604,7 +577,6 @@
  },
  {
   "id": "vortex_de_verre",
-  "nom": "Vortex de verre",
   "description": "Une onde de verre pilé, et chaque mort rend de la vie à la tour.",
   "rarete": "rare",
   "prix": 530,
@@ -630,7 +602,6 @@
  },
  {
   "id": "horloge_folle",
-  "nom": "Horloge folle",
   "description": "Des rouages affolés partent en tous sens et brûlent.",
   "rarete": "epique",
   "prix": 950,
@@ -657,7 +628,6 @@
  },
  {
   "id": "serpe_de_vigne",
-  "nom": "Serpe de vigne",
   "description": "Sa lame courbe entaille tout le groupe et le laisse à vif.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -682,7 +652,6 @@
  },
  {
   "id": "rasoir_tournoyant",
-  "nom": "Rasoir tournoyant",
   "description": "Deux lames montées sur un pivot balaient le terrain autour de la tour.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -704,7 +673,6 @@
  },
  {
   "id": "couperet_a_epines",
-  "nom": "Couperet à épines",
   "description": "Un couperet hérissé de pointes : qui le frappe se pique aussi.",
   "rarete": "peu_commune",
   "prix": 250,
@@ -723,7 +691,6 @@
  },
  {
   "id": "lame_de_brume",
-  "nom": "Lame de brume",
   "description": "Dans sa brume, l’ennemi frappé n’ose plus approcher.",
   "rarete": "rare",
   "prix": 500,
@@ -747,7 +714,6 @@
  },
  {
   "id": "faucheuse_double",
-  "nom": "Faucheuse double",
   "description": "Quatre faux inversées laissent des plaies qui suintent.",
   "rarete": "rare",
   "prix": 540,
@@ -775,7 +741,6 @@
  },
  {
   "id": "fleau_de_rasoirs",
-  "nom": "Fléau de rasoirs",
   "description": "Une chaîne de rasoirs saute d’ennemi en ennemi.",
   "rarete": "rare",
   "prix": 550,
@@ -802,7 +767,6 @@
  },
  {
   "id": "hache_de_garde",
-  "nom": "Hache de garde",
   "description": "Elle fauche ce qui approche, et blesse qui la touche.",
   "rarete": "rare",
   "prix": 510,
@@ -829,7 +793,6 @@
  },
  {
   "id": "scie_a_ruban",
-  "nom": "Scie à ruban",
   "description": "Une rafale de dents d’acier, aux plaies infectées.",
   "rarete": "rare",
   "prix": 530,
@@ -856,7 +819,6 @@
  },
  {
   "id": "moissonneuse_d_acier",
-  "nom": "Moissonneuse d’acier",
   "description": "Six faux géantes balaient la plaine et aveuglent.",
   "rarete": "epique",
   "prix": 1100,
@@ -889,7 +851,6 @@
  },
  {
   "id": "javeline_de_jet",
-  "nom": "Javeline de jet",
   "description": "Un javelot lancé de loin qui fait reculer sa cible.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -912,7 +873,6 @@
  },
  {
   "id": "trait_en_gerbe",
-  "nom": "Trait en gerbe",
   "description": "Trois traits hérissés de barbes : qui les arrache se blesse.",
   "rarete": "peu_commune",
   "prix": 250,
@@ -934,7 +894,6 @@
  },
  {
   "id": "fleche_marquante",
-  "nom": "Flèche marquante",
   "description": "Elle marque sa cible, qui encaisse ensuite bien davantage.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -958,7 +917,6 @@
  },
  {
   "id": "arc_de_remparts",
-  "nom": "Arc de remparts",
   "description": "Un grand arc de rempart dont les traits ricochent au loin.",
   "rarete": "rare",
   "prix": 540,
@@ -985,7 +943,6 @@
  },
  {
   "id": "herse_de_pieux",
-  "nom": "Herse de pieux",
   "description": "Une rangée de pieux jaillit du sol et repousse la foule.",
   "rarete": "rare",
   "prix": 520,
@@ -1010,7 +967,6 @@
  },
  {
   "id": "lance_epineuse",
-  "nom": "Lance épineuse",
   "description": "Une lance barbelée dont la plaie s’infecte, et qui pique en retour.",
   "rarete": "rare",
   "prix": 530,
@@ -1035,7 +991,6 @@
  },
  {
   "id": "carquois_en_rafale",
-  "nom": "Carquois en rafale",
   "description": "Huit traits d’un coup, et la cible devient plus fragile.",
   "rarete": "rare",
   "prix": 550,
@@ -1062,7 +1017,6 @@
  },
  {
   "id": "mur_de_pointes",
-  "nom": "Mur de pointes",
   "description": "Une haie de pointes surgit et rejette les ennemis en arrière.",
   "rarete": "rare",
   "prix": 510,
@@ -1086,7 +1040,6 @@
  },
  {
   "id": "couronne_de_pointes",
-  "nom": "Couronne de pointes",
   "description": "Un cercle de pointes tourne sans fin et repousse ce qui approche.",
   "rarete": "epique",
   "prix": 1100,
@@ -1116,7 +1069,6 @@
  },
  {
   "id": "faucille_a_ressort",
-  "nom": "Faucille à ressort",
   "description": "Un ressort se détend, et la faux balaie tout le groupe.",
   "rarete": "commune",
   "prix": 120,
@@ -1135,7 +1087,6 @@
  },
  {
   "id": "rune_de_veille",
-  "nom": "Rune de veille",
   "description": "Une rune gravée brûle d’un feu froid sous le groupe.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -1158,7 +1109,6 @@
  },
  {
   "id": "eclat_siphonneur",
-  "nom": "Éclat siphonneur",
   "description": "Un éclat avide qui boit la mana de sa cible et la rend à la tour.",
   "rarete": "peu_commune",
   "prix": 250,
@@ -1187,7 +1137,6 @@
  },
  {
   "id": "lueur_vagabonde",
-  "nom": "Lueur vagabonde",
   "description": "Trois lueurs tournent et brûlent ce qu’elles frôlent.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -1209,7 +1158,6 @@
  },
  {
   "id": "prisme_de_faille",
-  "nom": "Prisme de faille",
   "description": "Un prisme fendu : la cible touchée se craquelle.",
   "rarete": "rare",
   "prix": 530,
@@ -1233,7 +1181,6 @@
  },
  {
   "id": "orage_en_cage",
-  "nom": "Orage en cage",
   "description": "Un orage captif gronde au sol et brûle tout ce qui s’y attarde.",
   "rarete": "rare",
   "prix": 550,
@@ -1262,7 +1209,6 @@
  },
  {
   "id": "couronne_d_etoiles",
-  "nom": "Couronne d’étoiles",
   "description": "Cinq étoiles tournent et nourrissent la tour.",
   "rarete": "rare",
   "prix": 540,
@@ -1289,7 +1235,6 @@
  },
  {
   "id": "vasque_d_arcanes",
-  "nom": "Vasque d’arcanes",
   "description": "Une vasque qui aspire la mana de tous les ennemis proches.",
   "rarete": "rare",
   "prix": 520,
@@ -1316,7 +1261,6 @@
  },
  {
   "id": "nuee_d_etincelles",
-  "nom": "Nuée d’étincelles",
   "description": "Des étincelles dispersées nourrissent la tour.",
   "rarete": "rare",
   "prix": 550,
@@ -1342,7 +1286,6 @@
  },
  {
   "id": "nova_celeste",
-  "nom": "Nova céleste",
   "description": "Une onde céleste fissure les défenses et pompe la mana de la foule.",
   "rarete": "epique",
   "prix": 1150,
@@ -1374,7 +1317,6 @@
  },
  {
   "id": "baril_a_retardement",
-  "nom": "Baril à retardement",
   "description": "Un baril roulé au pied du groupe, dont la mèche brûle trop lentement.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -1396,7 +1338,6 @@
  },
  {
   "id": "maillet_de_rempart",
-  "nom": "Maillet de rempart",
   "description": "Plus la tour est solide, plus le maillet tombe lourd.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -1416,7 +1357,6 @@
  },
  {
   "id": "catapulte_a_contrepoids",
-  "nom": "Catapulte lestée",
   "description": "Chaque amélioration de cadence ajoute du poids à la pierre.",
   "rarete": "peu_commune",
   "prix": 280,
@@ -1438,7 +1378,6 @@
  },
  {
   "id": "obusier_de_breche",
-  "nom": "Obusier de brèche",
   "description": "Son obus s’enfonce, éclate, et les murs ne tiennent plus.",
   "rarete": "rare",
   "prix": 540,
@@ -1466,7 +1405,6 @@
  },
  {
   "id": "braise_de_siege",
-  "nom": "Braise de siège",
   "description": "Un brasier jeté au sol, qui dévore tout le groupe.",
   "rarete": "rare",
   "prix": 550,
@@ -1495,7 +1433,6 @@
  },
  {
   "id": "ecrasement_de_tour",
-  "nom": "Écrasement de tour",
   "description": "Toute la masse de la tour s’abat sur un seul ennemi.",
   "rarete": "rare",
   "prix": 520,
@@ -1519,7 +1456,6 @@
  },
  {
   "id": "champ_de_ruines",
-  "nom": "Champ de ruines",
   "description": "Le sol se hérisse de gravats qui fragilisent ce qui les traverse.",
   "rarete": "rare",
   "prix": 530,
@@ -1548,7 +1484,6 @@
  },
  {
   "id": "salve_du_rempart",
-  "nom": "Salve du rempart",
   "description": "Une salve lente, dont la bombe retombe sur le gros de la troupe.",
   "rarete": "rare",
   "prix": 550,
@@ -1576,7 +1511,6 @@
  },
  {
   "id": "colosse_de_pierre",
-  "nom": "Colosse de pierre",
   "description": "Un bloc de pierre qui grossit à chaque amélioration de cadence.",
   "rarete": "epique",
   "prix": 1100,
@@ -1608,7 +1542,6 @@
  },
  {
   "id": "urne_des_ombres",
-  "nom": "Urne des ombres",
   "description": "Une urne qui libère une sentinelle de braise le temps d’un combat.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -1630,7 +1563,6 @@
  },
  {
   "id": "pacte_de_sang",
-  "nom": "Pacte de sang",
   "description": "Ce que le coup arrache à l’ennemi, la tour le boit.",
   "rarete": "peu_commune",
   "prix": 250,
@@ -1655,7 +1587,6 @@
  },
  {
   "id": "engrenage_jumeau",
-  "nom": "Engrenage jumeau",
   "description": "Chaque exemplaire de plus alourdit le coup de tous les autres.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -1674,7 +1605,6 @@
  },
  {
   "id": "serment_brise",
-  "nom": "Serment brisé",
   "description": "Le coup trahit un serment : l’ennemi frappe moins fort.",
   "rarete": "rare",
   "prix": 520,
@@ -1698,7 +1628,6 @@
  },
  {
   "id": "archere_fantome",
-  "nom": "Archère fantôme",
   "description": "Un spectre d’archère se lève, tire dans la brume et s’évanouit.",
   "rarete": "rare",
   "prix": 540,
@@ -1720,7 +1649,6 @@
  },
  {
   "id": "miroir_de_discorde",
-  "nom": "Miroir de discorde",
   "description": "Un éclat sautille de cible en cible et laisse chacune à découvert.",
   "rarete": "rare",
   "prix": 550,
@@ -1747,7 +1675,6 @@
  },
  {
   "id": "coupe_d_oubli",
-  "nom": "Coupe d’oubli",
   "description": "Une coupe qui aspire la vigueur de tous ceux qui s’approchent.",
   "rarete": "rare",
   "prix": 510,
@@ -1774,7 +1701,6 @@
  },
  {
   "id": "legion_de_cendre",
-  "nom": "Légion de cendre",
   "description": "Plus il y en a, plus la cendre pèse sur la foule.",
   "rarete": "rare",
   "prix": 530,
@@ -1794,7 +1720,6 @@
  },
  {
   "id": "tempete_de_malefices",
-  "nom": "Tempête de maléfices",
   "description": "Neuf maléfices s’abattent, affaiblissent et nourrissent la tour.",
   "rarete": "epique",
   "prix": 1150,
@@ -1832,7 +1757,6 @@
  },
  {
   "id": "lame_des_aieux",
-  "nom": "Lame des aïeux",
   "description": "Une lame vieille comme le royaume fend la meute d’un seul geste.",
   "rarete": "ancestrale",
   "prix": 3200,
@@ -1856,7 +1780,6 @@
  },
  {
   "id": "ouragan_de_lames",
-  "nom": "Ouragan de lames",
   "description": "Un cercle de lames tourne autour de la tour et taille la meute.",
   "rarete": "ancestrale",
   "prix": 4400,
@@ -1884,7 +1807,6 @@
  },
  {
   "id": "faux_du_dernier_jour",
-  "nom": "Faux du dernier jour",
   "description": "Un grand arc de faux balaie la plaine et nourrit la tour.",
   "rarete": "souveraine",
   "prix": 9000,
@@ -1915,7 +1837,6 @@
  },
  {
   "id": "carquois_des_ancetres",
-  "nom": "Carquois des ancêtres",
   "description": "Le carquois ne se vide jamais et crache ses traits en salves.",
   "rarete": "ancestrale",
   "prix": 3600,
@@ -1941,7 +1862,6 @@
  },
  {
   "id": "epine_de_mille_ans",
-  "nom": "Épine de mille ans",
   "description": "Des épines très anciennes jaillissent sous les pas des assaillants.",
   "rarete": "ancestrale",
   "prix": 4800,
@@ -1966,7 +1886,6 @@
  },
  {
   "id": "pique_du_souverain",
-  "nom": "Pique du souverain",
   "description": "Une couronne de piques repousse la foule et fait trembler les rangs.",
   "rarete": "souveraine",
   "prix": 8500,
@@ -1996,7 +1915,6 @@
  },
  {
   "id": "sceptre_des_astres",
-  "nom": "Sceptre des astres",
   "description": "Un éclair d’étoile saute de proche en proche entre les ennemis.",
   "rarete": "ancestrale",
   "prix": 3800,
@@ -2021,7 +1939,6 @@
  },
  {
   "id": "sablier_d_aurore",
-  "nom": "Sablier d’aurore",
   "description": "Un sablier de lumière dépose des cercles qui brûlent ce qui passe.",
   "rarete": "ancestrale",
   "prix": 4500,
@@ -2051,7 +1968,6 @@
  },
  {
   "id": "oeil_du_firmament",
-  "nom": "Œil du firmament",
   "description": "Le regard du ciel balaie la plaine en une onde que rien n’arrête.",
   "rarete": "souveraine",
   "prix": 9500,
@@ -2083,7 +1999,6 @@
  },
  {
   "id": "catapulte_des_anciens",
-  "nom": "Catapulte des anciens",
   "description": "Un bloc de granit retombe en grand cercle et assomme la meute.",
   "rarete": "ancestrale",
   "prix": 3400,
@@ -2107,7 +2022,6 @@
  },
  {
   "id": "lance_braise_du_conquerant",
-  "nom": "Braise du conquérant",
   "description": "Des marmites de poudre roulent au sol et explosent après un délai.",
   "rarete": "ancestrale",
   "prix": 4200,
@@ -2129,7 +2043,6 @@
  },
  {
   "id": "canon_du_dernier_rempart",
-  "nom": "Canon du dernier rempart",
   "description": "Un seul boulet, lourd comme une muraille, écrase le plus dangereux.",
   "rarete": "souveraine",
   "prix": 10000,
@@ -2157,7 +2070,6 @@
  },
  {
   "id": "urne_des_mille_ombres",
-  "nom": "Urne des mille ombres",
   "description": "Des ombres sortent de l’urne et harcèlent la meute.",
   "rarete": "ancestrale",
   "prix": 3000,
@@ -2177,7 +2089,6 @@
  },
  {
   "id": "pendule_du_desordre",
-  "nom": "Pendule du désordre",
   "description": "Le pendule bat à contretemps et projette des éclats qui couvent.",
   "rarete": "ancestrale",
   "prix": 4000,
@@ -2204,7 +2115,6 @@
  },
  {
   "id": "couronne_du_vide",
-  "nom": "Couronne du vide",
   "description": "Des failles de néant s’ouvrent au sol et déchirent la foule maudite.",
   "rarete": "souveraine",
   "prix": 8800,

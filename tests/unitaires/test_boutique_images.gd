@@ -278,7 +278,7 @@ func test_chaque_choix_du_marche_noir_montre_son_image() -> void:
 		verifier_egal(
 			_chemin(choix[i].icon), ImagesOffres.chemin_case(ids[i]), "choix %d : %s" % [i, ids[i]]
 		)
-		verifier(choix[i].text.contains(str(_donnees.ameliorations[ids[i]]["nom"])), "nom écrit")
+		verifier(choix[i].text.contains(NomsOffres.nom(ids[i])), "nom écrit")
 		verifier_egal(choix[i].get_theme_constant("icon_max_width"), 40, "image de 40 px")
 
 

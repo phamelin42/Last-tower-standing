@@ -149,7 +149,7 @@ func test_chaque_amelioration_tardive_a_un_nom_une_description_et_une_image_uniq
 				verifier(false, id + " existe")
 				continue
 			var fiche: Dictionary = d.ameliorations[id]
-			var nom: String = fiche["nom"]
+			var nom: String = NomsOffres.nom(id)
 			verifier(nom.length() > 2 and not noms.has(nom), "%s : nom « %s »" % [id, nom])
 			noms[nom] = true
 			verifier(String(fiche["description"]).length() > 10, id + " : description")

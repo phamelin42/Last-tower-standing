@@ -1,7 +1,6 @@
 [
  {
   "id": "affutage_fin",
-  "nom": "Affûtage fin",
   "description": "Un coup de pierre à aiguiser sur chaque lame.",
   "rarete": "commune",
   "prix": 70,
@@ -18,7 +17,6 @@
  },
  {
   "id": "pointes_trempees",
-  "nom": "Pointes trempées",
   "description": "Les pointes ressortent de l’huile plus acérées.",
   "rarete": "commune",
   "prix": 70,
@@ -35,7 +33,6 @@
  },
  {
   "id": "encre_d_arcane",
-  "nom": "Encre d’arcane",
   "description": "Des runes retracées à l’encre vive brillent davantage.",
   "rarete": "commune",
   "prix": 75,
@@ -52,7 +49,6 @@
  },
  {
   "id": "poudre_noire",
-  "nom": "Poudre noire",
   "description": "Une poudre plus fine, un boulet qui part plus franc.",
   "rarete": "commune",
   "prix": 75,
@@ -69,7 +65,6 @@
  },
  {
   "id": "poussiere_d_entropie",
-  "nom": "Poussière d’entropie",
   "description": "Un soupçon de désordre glissé dans chaque coup du chaos.",
   "rarete": "commune",
   "prix": 70,
@@ -86,7 +81,6 @@
  },
  {
   "id": "forge_du_maitre",
-  "nom": "Forge du maître",
   "description": "Le maître forgeron reprend vos lames une à une.",
   "rarete": "rare",
   "prix": 450,
@@ -103,7 +97,6 @@
  },
  {
   "id": "carquois_sans_fond",
-  "nom": "Carquois sans fond",
   "description": "Un carquois toujours plein, des traits mieux ferrés.",
   "rarete": "rare",
   "prix": 450,
@@ -120,7 +113,6 @@
  },
  {
   "id": "grimoire_des_cimes",
-  "nom": "Grimoire des cimes",
   "description": "Des sorts écrits au sommet des monts, plus puissants.",
   "rarete": "rare",
   "prix": 460,
@@ -137,7 +129,6 @@
  },
  {
   "id": "poudriere_renforcee",
-  "nom": "Poudrière renforcée",
   "description": "Une réserve plus sûre, des charges mieux dosées.",
   "rarete": "rare",
   "prix": 460,
@@ -154,7 +145,6 @@
  },
  {
   "id": "coeur_du_desordre",
-  "nom": "Cœur du désordre",
   "description": "Le chaos bat à votre rythme et frappe plus fort.",
   "rarete": "rare",
   "prix": 450,
@@ -171,7 +161,6 @@
  },
  {
   "id": "etincelle_d_ame",
-  "nom": "Étincelle d’âme",
   "description": "Un peu d’énergie vive ajoutée à chaque arme.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -187,7 +176,6 @@
  },
  {
   "id": "couronne_de_rouages",
-  "nom": "Couronne de rouages",
   "description": "Un diadème d’engrenages qui fait mieux frapper chaque arme.",
   "rarete": "epique",
   "prix": 900,
@@ -203,7 +191,6 @@
  },
  {
   "id": "renfort_de_poutres",
-  "nom": "Renfort de poutres",
   "description": "Des poutres neuves consolident la tour.",
   "rarete": "commune",
   "prix": 80,
@@ -218,7 +205,6 @@
  },
  {
   "id": "fondations_de_pierre",
-  "nom": "Fondations de pierre",
   "description": "Une assise de pierre qui encaisse mieux les coups.",
   "rarete": "peu_commune",
   "prix": 240,
@@ -233,7 +219,6 @@
  },
  {
   "id": "mousse_de_guerison",
-  "nom": "Mousse de guérison",
   "description": "Une mousse vivace referme peu à peu les fissures de la tour.",
   "rarete": "commune",
   "prix": 90,
@@ -248,7 +233,6 @@
  },
  {
   "id": "seve_d_ambre",
-  "nom": "Sève d’ambre",
   "description": "Une résine épaisse recolle la tour à vue d’œil.",
   "rarete": "rare",
   "prix": 480,
@@ -263,7 +247,6 @@
  },
  {
   "id": "plaques_de_laiton",
-  "nom": "Plaques de laiton",
   "description": "Quelques plaques clouées sur les murs amortissent les coups.",
   "rarete": "commune",
   "prix": 90,
@@ -278,7 +261,6 @@
  },
  {
   "id": "cuirasse_de_bronze",
-  "nom": "Cuirasse de bronze",
   "description": "Une lourde carapace métallique enveloppe la tour.",
   "rarete": "peu_commune",
   "prix": 280,
@@ -293,7 +275,6 @@
  },
  {
   "id": "meurtrieres_biaisees",
-  "nom": "Meurtrières biaisées",
   "description": "Des ouvertures en biais font dévier une partie des attaques.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -308,7 +289,6 @@
  },
  {
   "id": "herisson_de_fer",
-  "nom": "Hérisson de fer",
   "description": "Des piques de fer répondent aux assaillants au corps à corps.",
   "rarete": "commune",
   "prix": 100,
@@ -323,7 +303,6 @@
  },
  {
   "id": "couronne_d_epines",
-  "nom": "Couronne d’épines",
   "description": "Qui s’attaque à la tour au corps à corps se blesse autant.",
   "rarete": "rare",
   "prix": 440,
@@ -338,7 +317,6 @@
  },
  {
   "id": "oeil_de_lynx",
-  "nom": "Œil de lynx",
   "description": "Un viseur affûté repère les points faibles.",
   "rarete": "peu_commune",
   "prix": 240,
@@ -353,7 +331,6 @@
  },
  {
   "id": "de_de_fortune",
-  "nom": "Dé de fortune",
   "description": "Le sort sourit plus souvent et les coups font mouche.",
   "rarete": "rare",
   "prix": 500,
@@ -368,7 +345,6 @@
  },
  {
   "id": "balancier_rapide",
-  "nom": "Balancier rapide",
   "description": "Un balancier huilé donne du rythme à toutes les armes.",
   "rarete": "peu_commune",
   "prix": 250,
@@ -383,7 +359,6 @@
  },
  {
   "id": "engrenage_affole",
-  "nom": "Engrenage affolé",
   "description": "Un engrenage emballé fait tirer les armes à toute allure.",
   "rarete": "epique",
   "prix": 850,
@@ -398,7 +373,6 @@
  },
  {
   "id": "double_encoche",
-  "nom": "Double encoche",
   "description": "Une encoche de plus sur la corde, un tir de plus par salve.",
   "rarete": "rare",
   "prix": 520,
@@ -413,7 +387,6 @@
  },
  {
   "id": "eclats_multiples",
-  "nom": "Éclats multiples",
   "description": "Un impact bien placé projette des éclats sur les voisins.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -428,7 +401,6 @@
  },
  {
   "id": "lentille_fixe",
-  "nom": "Lentille fixe",
   "description": "Une lentille concentre le tir sur une seule cible.",
   "rarete": "peu_commune",
   "prix": 250,
@@ -443,7 +415,6 @@
  },
  {
   "id": "gorgee_de_sang",
-  "nom": "Gorgée de sang",
   "description": "Chaque coup porté rend un peu de vie à la tour.",
   "rarete": "peu_commune",
   "prix": 280,
@@ -458,7 +429,6 @@
  },
  {
   "id": "calice_des_vaincus",
-  "nom": "Calice des vaincus",
   "description": "Chaque ennemi tombé verse sa part de vie à la tour.",
   "rarete": "rare",
   "prix": 400,
@@ -473,7 +443,6 @@
  },
  {
   "id": "cagnotte_du_guet",
-  "nom": "Cagnotte du guet",
   "description": "Le guet met un peu de côté à chaque versement.",
   "rarete": "commune",
   "prix": 90,
@@ -488,7 +457,6 @@
  },
  {
   "id": "atelier_de_tisserands",
-  "nom": "Atelier de tisserands",
   "description": "Un atelier de tissage qui rapporte régulièrement de l’or.",
   "rarete": "rare",
   "prix": 450,
@@ -503,7 +471,6 @@
  },
  {
   "id": "placement_de_rente",
-  "nom": "Placement de rente",
   "description": "Un petit capital dont le rapport grossit avec le temps.",
   "rarete": "peu_commune",
   "prix": 280,
@@ -518,7 +485,6 @@
  },
  {
   "id": "livre_de_comptes",
-  "nom": "Livre de comptes",
   "description": "Des comptes tenus au centime font fructifier vos rentes.",
   "rarete": "rare",
   "prix": 480,
@@ -533,7 +499,6 @@
  },
  {
   "id": "fonderie_de_pieces",
-  "nom": "Fonderie de pièces",
   "description": "Une fonderie qui presse vos rentes pour en tirer plus d’or.",
   "rarete": "epique",
   "prix": 900,
@@ -548,7 +513,6 @@
  },
  {
   "id": "prime_du_guet",
-  "nom": "Prime du guet",
   "description": "Le guet verse un peu plus pour chaque ennemi abattu.",
   "rarete": "peu_commune",
   "prix": 270,
@@ -563,7 +527,6 @@
  },
  {
   "id": "chasse_aux_trophees",
-  "nom": "Chasse aux trophées",
   "description": "Chaque dépouille rapporte davantage au chasseur.",
   "rarete": "rare",
   "prix": 500,
@@ -578,7 +541,6 @@
  },
  {
   "id": "tirelire_d_honneur",
-  "nom": "Tirelire d’honneur",
   "description": "La tirelire tinte à chaque série d’ennemis abattus.",
   "rarete": "peu_commune",
   "prix": 260,
@@ -594,7 +556,6 @@
  },
  {
   "id": "bourse_de_rebut",
-  "nom": "Bourse de rebut",
   "description": "Les fonds de tiroir paient un nouveau tirage à chaque manche.",
   "rarete": "commune",
   "prix": 110,
@@ -609,7 +570,6 @@
  },
  {
   "id": "jeton_de_l_arriere_boutique",
-  "nom": "Jeton de l’arrière-boutique",
   "description": "Un jeton glissé au comptoir ouvre la porte du fond.",
   "rarete": "peu_commune",
   "prix": 300,
@@ -624,7 +584,6 @@
  },
  {
   "id": "fiole_d_azur",
-  "nom": "Fiole d’azur",
   "description": "Une fiole d’eau claire où dort une réserve de mana.",
   "rarete": "commune",
   "prix": 80,
@@ -639,7 +598,6 @@
  },
  {
   "id": "cristal_de_reserve",
-  "nom": "Cristal de réserve",
   "description": "Un cristal taillé qui emmagasine une vaste réserve de mana.",
   "rarete": "peu_commune",
   "prix": 240,
@@ -654,7 +612,6 @@
  },
  {
   "id": "source_vive",
-  "nom": "Source vive",
   "description": "Une source qui rend la mana plus vite après chaque coup.",
   "rarete": "commune",
   "prix": 90,
@@ -669,7 +626,6 @@
  },
  {
   "id": "meule_des_lames",
-  "nom": "Meule des lames",
   "description": "La meule tourne sans cesse, et chaque lame commune y gagne son fil.",
   "rarete": "epique",
   "prix": 920,
@@ -687,7 +643,6 @@
  },
  {
   "id": "carquois_des_siecles",
-  "nom": "Carquois des siècles",
   "description": "Chaque flèche commune de plus alourdit le carquois.",
   "rarete": "epique",
   "prix": 940,
@@ -705,7 +660,6 @@
  },
  {
   "id": "chaire_des_arcanes",
-  "nom": "Chaire des arcanes",
   "description": "Du haut de sa chaire, le mage éclaire les sortilèges simples.",
   "rarete": "epique",
   "prix": 960,
@@ -723,7 +677,6 @@
  },
  {
   "id": "arsenal_des_remparts",
-  "nom": "Arsenal des remparts",
   "description": "Chaque machine commune du rempart ajoute sa poudre à la réserve.",
   "rarete": "epique",
   "prix": 960,
@@ -741,7 +694,6 @@
  },
  {
   "id": "fracas_du_desordre",
-  "nom": "Fracas du désordre",
   "description": "Chaque bricole chaotique de plus ajoute au vacarme.",
   "rarete": "epique",
   "prix": 930,
@@ -759,7 +711,6 @@
  },
  {
   "id": "metronome_patient",
-  "nom": "Métronome patient",
   "description": "Plus la partie dure, plus ses rouages frappent juste.",
   "rarete": "rare",
   "prix": 480,
@@ -777,7 +728,6 @@
  },
  {
   "id": "caisse_d_echo",
-  "nom": "Caisse d’écho",
   "description": "Chaque onde repart avec l’écho de la précédente.",
   "rarete": "rare",
   "prix": 470,
@@ -793,7 +743,6 @@
  },
  {
   "id": "garde_rapprochee",
-  "nom": "Garde rapprochée",
   "description": "Au pied des remparts, les armes proches frappent plus fort.",
   "rarete": "rare",
   "prix": 460,
@@ -809,7 +758,6 @@
  },
  {
   "id": "longue_vue",
-  "nom": "Longue-vue",
   "description": "Une lunette qui pardonne la distance aux armes de longue portée.",
   "rarete": "rare",
   "prix": 460,
@@ -825,7 +773,6 @@
  },
  {
   "id": "fierte_du_rang",
-  "nom": "Fierté du rang",
   "description": "Les armes les plus modestes se battent comme si on les regardait.",
   "rarete": "commune",
   "prix": 110,
@@ -841,7 +788,6 @@
  },
  {
   "id": "venin_concentre",
-  "nom": "Venin concentré",
   "description": "Une goutte de plus par fiole, et le poison mord plus profond.",
   "rarete": "rare",
   "prix": 440,
@@ -857,7 +803,6 @@
  },
  {
   "id": "charbon_ardent",
-  "nom": "Charbon ardent",
   "description": "Les brûlures couvent plus fort sous la peau.",
   "rarete": "rare",
   "prix": 440,
@@ -873,7 +818,6 @@
  },
  {
   "id": "ampoule_tenace",
-  "nom": "Ampoule tenace",
   "description": "Le poison met longtemps à quitter l’ennemi.",
   "rarete": "rare",
   "prix": 450,
@@ -889,7 +833,6 @@
  },
  {
   "id": "braises_couvees",
-  "nom": "Braises couvées",
   "description": "Les flammes s’attardent longtemps après le coup.",
   "rarete": "rare",
   "prix": 450,
@@ -905,7 +848,6 @@
  },
  {
   "id": "maillet_de_plomb",
-  "nom": "Maillet de plomb",
   "description": "Un coup bien placé laisse l’ennemi assommé plus longtemps.",
   "rarete": "rare",
   "prix": 450,
@@ -921,7 +863,6 @@
  },
  {
   "id": "frappe_du_vertige",
-  "nom": "Frappe du vertige",
   "description": "Un ennemi qui titube est une cible qu’on ne manque pas.",
   "rarete": "rare",
   "prix": 460,
@@ -937,7 +878,6 @@
  },
  {
   "id": "dard_du_fievreux",
-  "nom": "Dard du fiévreux",
   "description": "Les ennemis malades sentent chaque coup deux fois.",
   "rarete": "rare",
   "prix": 440,
@@ -953,7 +893,6 @@
  },
  {
   "id": "proie_a_la_traine",
-  "nom": "Proie à la traîne",
   "description": "Celui qui ralentit finit toujours par se prendre le coup.",
   "rarete": "rare",
   "prix": 440,
@@ -969,7 +908,6 @@
  },
  {
   "id": "piquants_affutes",
-  "nom": "Piquants affûtés",
   "description": "Chaque pointe est limée : les épines renvoient davantage.",
   "rarete": "rare",
   "prix": 440,
@@ -984,7 +922,6 @@
  },
  {
   "id": "ronce_vorace",
-  "nom": "Ronce vorace",
   "description": "La ronce grandit à mesure que le siège s’éternise.",
   "rarete": "rare",
   "prix": 450,
@@ -1000,7 +937,6 @@
  },
  {
   "id": "piege_d_accueil",
-  "nom": "Piège d’accueil",
   "description": "Le premier assaillant à toucher le mur en garde un souvenir cuisant.",
   "rarete": "rare",
   "prix": 440,
@@ -1015,7 +951,6 @@
  },
  {
   "id": "rosee_des_ronces",
-  "nom": "Rosée des ronces",
   "description": "Le sang versé sur les épines nourrit la tour.",
   "rarete": "rare",
   "prix": 450,
@@ -1030,7 +965,6 @@
  },
  {
   "id": "gambison_hirsute",
-  "nom": "Gambison hirsute",
   "description": "Un rembourrage hérissé amortit les coups au corps à corps.",
   "rarete": "rare",
   "prix": 460,
@@ -1045,7 +979,6 @@
  },
  {
   "id": "epines_venimeuses",
-  "nom": "Épines venimeuses",
   "description": "Les pointes sont enduites : qui frappe s’empoisonne.",
   "rarete": "rare",
   "prix": 440,
@@ -1061,7 +994,6 @@
  },
  {
   "id": "piquants_incandescents",
-  "nom": "Piquants incandescents",
   "description": "Des pointes chauffées à blanc embrasent l’assaillant.",
   "rarete": "rare",
   "prix": 450,
@@ -1077,7 +1009,6 @@
  },
  {
   "id": "givre_des_ronces",
-  "nom": "Givre des ronces",
   "description": "Un givre mordant gagne l’assaillant à chaque contact.",
   "rarete": "rare",
   "prix": 440,
@@ -1093,7 +1024,6 @@
  },
  {
   "id": "pointes_assommantes",
-  "nom": "Pointes assommantes",
   "description": "Un contact avec le mur laisse l’assaillant hébété.",
   "rarete": "rare",
   "prix": 470,
@@ -1109,7 +1039,6 @@
  },
  {
   "id": "armature_massive",
-  "nom": "Armature massive",
   "description": "Des poutres plus épaisses portent la tour plus haut.",
   "rarete": "rare",
   "prix": 460,
@@ -1124,7 +1053,6 @@
  },
  {
   "id": "rempart_colossal",
-  "nom": "Rempart colossal",
   "description": "Un rempart doublé de pierre, presque une seconde tour.",
   "rarete": "epique",
   "prix": 920,
@@ -1139,7 +1067,6 @@
  },
  {
   "id": "onguent_de_manche",
-  "nom": "Onguent de manche",
   "description": "Entre deux manches, la tour referme une partie de ses plaies.",
   "rarete": "rare",
   "prix": 450,
@@ -1154,7 +1081,6 @@
  },
  {
   "id": "puissance_de_la_pierre",
-  "nom": "Puissance de la pierre",
   "description": "Plus la tour est massive, plus ses armes frappent fort.",
   "rarete": "rare",
   "prix": 480,
@@ -1169,7 +1095,6 @@
  },
  {
   "id": "braise_de_phenix",
-  "nom": "Braise de phénix",
   "description": "Une fois par partie, la tour se relève de ses cendres.",
   "rarete": "epique",
   "prix": 950,
@@ -1184,7 +1109,6 @@
  },
  {
   "id": "racines_patientes",
-  "nom": "Racines patientes",
   "description": "Les racines s’enfoncent : la guérison s’accélère avec le temps.",
   "rarete": "rare",
   "prix": 470,
@@ -1200,7 +1124,6 @@
  },
  {
   "id": "pouls_du_rempart",
-  "nom": "Pouls du rempart",
   "description": "À intervalles réguliers, la tour reprend son souffle.",
   "rarete": "rare",
   "prix": 460,
@@ -1216,7 +1139,6 @@
  },
  {
   "id": "patine_du_temps",
-  "nom": "Patine du temps",
   "description": "Le métal se durcit au fil du siège.",
   "rarete": "rare",
   "prix": 450,
@@ -1232,7 +1154,6 @@
  },
  {
   "id": "cuirasse_de_givre",
-  "nom": "Cuirasse de givre",
   "description": "Chaque coup reçu glace un peu plus l’agresseur.",
   "rarete": "rare",
   "prix": 460,
@@ -1248,7 +1169,6 @@
  },
  {
   "id": "cotte_de_venin",
-  "nom": "Cotte de venin",
   "description": "Une cotte enduite de poison : toucher la tour coûte cher.",
   "rarete": "rare",
   "prix": 460,
@@ -1264,7 +1184,6 @@
  },
  {
   "id": "citerne_d_arcanes",
-  "nom": "Citerne d’arcanes",
   "description": "Une citerne plus vaste pour la mana que la tour garde en réserve.",
   "rarete": "rare",
   "prix": 450,
@@ -1279,7 +1198,6 @@
  },
  {
   "id": "bouclier_en_eclats",
-  "nom": "Bouclier en éclats",
   "description": "Quand la réserve cède, l’onde fige les assaillants proches.",
   "rarete": "rare",
   "prix": 470,
@@ -1295,7 +1213,6 @@
  },
  {
   "id": "grimoire_de_surcharge",
-  "nom": "Grimoire de surcharge",
   "description": "Tant que la réserve n’est pas vide, chaque coup tombe plus lourd.",
   "rarete": "rare",
   "prix": 460,
@@ -1310,7 +1227,6 @@
  },
  {
   "id": "voile_de_brume",
-  "nom": "Voile de brume",
   "description": "Une brume nacrée amortit les coups tant que la réserve de mana tient.",
   "rarete": "rare",
   "prix": 450,
@@ -1325,7 +1241,6 @@
  },
  {
   "id": "commerce_a_credit",
-  "nom": "Commerce à crédit",
   "description": "La tour s’endette en solidité pour des versements plus gras.",
   "rarete": "rare",
   "prix": 480,
@@ -1341,7 +1256,6 @@
  },
  {
   "id": "echo_de_l_aubaine",
-  "nom": "Écho de l’aubaine",
   "description": "La prochaine affaire modeste se présente à nouveau, sans supplément.",
   "rarete": "rare",
   "prix": 430,
@@ -1356,7 +1270,6 @@
  },
  {
   "id": "brume_de_vie",
-  "nom": "Brume de vie",
   "description": "Un nuage mordant ronge les assaillants et ranime la tour.",
   "rarete": "rare",
   "prix": 470,
@@ -1373,7 +1286,6 @@
  },
  {
   "id": "balancier_des_ages",
-  "nom": "Balancier des âges",
   "description": "Un vieux balancier fait mieux frapper chaque arme.",
   "rarete": "ancestrale",
   "prix": 3600,
@@ -1389,7 +1301,6 @@
  },
  {
   "id": "cadran_souverain",
-  "nom": "Cadran souverain",
   "description": "Sur le cadran, chaque arme frappe plus fort.",
   "rarete": "souveraine",
   "prix": 9000,
@@ -1405,7 +1316,6 @@
  },
  {
   "id": "rouage_des_tempetes",
-  "nom": "Rouage des tempêtes",
   "description": "Un rouage emballé fait tirer toutes les armes plus vite.",
   "rarete": "ancestrale",
   "prix": 3500,
@@ -1420,7 +1330,6 @@
  },
  {
   "id": "volant_d_eternite",
-  "nom": "Volant d’éternité",
   "description": "Il ne s’arrête jamais, les armes tirent sans souffler.",
   "rarete": "souveraine",
   "prix": 8800,
@@ -1435,7 +1344,6 @@
  },
  {
   "id": "forge_des_tresors",
-  "nom": "Forge des trésors",
   "description": "Une forge de fin de règne bat monnaie sur chaque rente.",
   "rarete": "ancestrale",
   "prix": 3600,
@@ -1450,7 +1358,6 @@
  },
  {
   "id": "tresor_du_royaume",
-  "nom": "Trésor du royaume",
   "description": "Les coffres du royaume ruissellent jusque dans vos caisses.",
   "rarete": "souveraine",
   "prix": 9000,
@@ -1465,7 +1372,6 @@
  },
  {
   "id": "affiloir_des_ages",
-  "nom": "Affiloir des âges",
   "description": "Chaque lame commune de plus lui donne du fil.",
   "rarete": "ancestrale",
   "prix": 3800,
@@ -1483,7 +1389,6 @@
  },
  {
   "id": "lame_du_souverain",
-  "nom": "Lame du souverain",
   "description": "Elle pèse plus lourd à chaque lame commune qui la suit.",
   "rarete": "souveraine",
   "prix": 9200,
@@ -1501,7 +1406,6 @@
  },
  {
   "id": "carquois_des_legendes",
-  "nom": "Carquois des légendes",
   "description": "Chaque flèche commune de plus alourdit ce carquois.",
   "rarete": "ancestrale",
   "prix": 3900,
@@ -1519,7 +1423,6 @@
  },
  {
   "id": "arc_du_souverain",
-  "nom": "Arc du souverain",
   "description": "Il tend plus loin à chaque flèche commune.",
   "rarete": "souveraine",
   "prix": 9400,
@@ -1537,7 +1440,6 @@
  },
  {
   "id": "chaire_des_veilleurs",
-  "nom": "Chaire des veilleurs",
   "description": "Du haut de la chaire, les sortilèges simples brillent.",
   "rarete": "ancestrale",
   "prix": 4000,
@@ -1555,7 +1457,6 @@
  },
  {
   "id": "grimoire_du_souverain",
-  "nom": "Grimoire du souverain",
   "description": "Il gonfle de chaque sortilège simple.",
   "rarete": "souveraine",
   "prix": 9600,
@@ -1573,7 +1474,6 @@
  },
  {
   "id": "bastion_des_machines",
-  "nom": "Bastion des machines",
   "description": "Chaque machine commune du rempart y ajoute sa poudre.",
   "rarete": "ancestrale",
   "prix": 4000,
@@ -1591,7 +1491,6 @@
  },
  {
   "id": "arsenal_du_souverain",
-  "nom": "Arsenal du souverain",
   "description": "Il grossit de chaque machine commune.",
   "rarete": "souveraine",
   "prix": 9600,
@@ -1609,7 +1508,6 @@
  },
  {
   "id": "vacarme_des_ages",
-  "nom": "Vacarme des âges",
   "description": "Chaque bricole chaotique de plus gonfle ce vacarme.",
   "rarete": "ancestrale",
   "prix": 3900,
@@ -1627,7 +1525,6 @@
  },
  {
   "id": "tumulte_souverain",
-  "nom": "Tumulte souverain",
   "description": "Il enfle avec chaque bricole chaotique.",
   "rarete": "souveraine",
   "prix": 9400,
@@ -1645,7 +1542,6 @@
  },
  {
   "id": "rempart_des_ages",
-  "nom": "Rempart des âges",
   "description": "Des pierres de tous les âges, presque une seconde tour.",
   "rarete": "ancestrale",
   "prix": 3800,
@@ -1660,7 +1556,6 @@
  },
  {
   "id": "citadelle_souveraine",
-  "nom": "Citadelle souveraine",
   "description": "Une forteresse entière dressée autour de la tour.",
   "rarete": "souveraine",
   "prix": 9200,
@@ -1675,7 +1570,6 @@
  },
  {
   "id": "cendre_des_ages",
-  "nom": "Cendre des âges",
   "description": "Une fois par partie, la tour se relève de vieilles cendres.",
   "rarete": "ancestrale",
   "prix": 4000,
@@ -1690,7 +1584,6 @@
  },
  {
   "id": "flamme_souveraine",
-  "nom": "Flamme souveraine",
   "description": "Une fois par partie, une flamme relève la tour.",
   "rarete": "souveraine",
   "prix": 9500,
@@ -1705,7 +1598,6 @@
  },
  {
   "id": "fendoir_des_ages",
-  "nom": "Fendoir des âges",
   "description": "Chaque coup arrache une part de la vie de sa cible.",
   "rarete": "ancestrale",
   "prix": 2000,
@@ -1720,7 +1612,6 @@
  },
  {
   "id": "serre_des_ancetres",
-  "nom": "Serre des ancêtres",
   "description": "Les coups mordent dans la vie de leur cible, même la plus robuste.",
   "rarete": "ancestrale",
   "prix": 2000,
@@ -1735,7 +1626,6 @@
  },
  {
   "id": "faucheur_souverain",
-  "nom": "Faucheur souverain",
   "description": "Chaque coup entame profondément la vie de sa cible.",
   "rarete": "souveraine",
   "prix": 4500,
@@ -1750,7 +1640,6 @@
  },
  {
   "id": "couperet_souverain",
-  "nom": "Couperet souverain",
   "description": "Nul ennemi ne résiste longtemps à des coups qui rongent sa vie.",
   "rarete": "souveraine",
   "prix": 4500,
@@ -1765,7 +1654,6 @@
  },
  {
   "id": "taillade_des_ages",
-  "nom": "Taillade des âges",
   "description": "Chaque coup entaille la vie de sa cible sans la ménager.",
   "rarete": "ancestrale",
   "prix": 2000,
@@ -1780,7 +1668,6 @@
  },
  {
   "id": "breche_des_ancetres",
-  "nom": "Brèche des ancêtres",
   "description": "Les coups ouvrent une brèche dans la vie des plus coriaces.",
   "rarete": "ancestrale",
   "prix": 2000,
@@ -1795,7 +1682,6 @@
  },
  {
   "id": "sillon_souverain",
-  "nom": "Sillon souverain",
   "description": "Chaque coup creuse un sillon dans la vie de sa cible.",
   "rarete": "souveraine",
   "prix": 4500,
@@ -1810,7 +1696,6 @@
  },
  {
   "id": "glaive_du_trone",
-  "nom": "Glaive du trône",
   "description": "Les coups rongent la vie de leur cible jusqu’à sa chute.",
   "rarete": "souveraine",
   "prix": 4500,

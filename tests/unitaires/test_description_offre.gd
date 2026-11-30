@@ -445,7 +445,7 @@ func test_chaque_phrase_d_ambiance_est_courte_sans_chiffre_et_sans_mot_vague() -
 		verifier_faux(vues.has(phrase), "%s : phrase en double" % id)
 		vues[phrase] = true
 		verifier_faux(
-			phrase.to_lower().contains(String(entree["nom"]).to_lower()),
+			phrase.to_lower().contains(NomsOffres.nom(id).to_lower()),
 			"%s : la phrase ne recopie pas le nom" % id
 		)
 

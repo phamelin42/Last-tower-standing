@@ -268,7 +268,7 @@ func test_le_marche_noir_montre_l_effet_et_l_ambiance_en_infobulle() -> void:
 		var trouve := false
 		for id: String in _donnees.ameliorations:
 			var entree: Dictionary = _donnees.ameliorations[id]
-			if bouton.text.ends_with(str(entree["nom"])):
+			if bouton.text.ends_with(NomsOffres.nom(id)):
 				var effet := DescriptionOffre.ligne_effet(
 					entree, Types.Genre.AMELIORATION, _donnees
 				)
@@ -301,7 +301,7 @@ func test_les_armes_equipees_montrent_leur_effet_en_infobulle() -> void:
 		var nom := _ui.find_child("Arme%d" % i, true, false) as Button
 		var id: String = vue.armes[i]["id"]
 		var entree := _entree(id, Types.Genre.ARME)
-		verifier(nom.tooltip_text.contains(str(entree["nom"])), "%s : le nom" % id)
+		verifier(nom.tooltip_text.contains(NomsOffres.nom(id)), "%s : le nom" % id)
 		verifier(
 			nom.tooltip_text.contains(
 				DescriptionOffre.ligne_effet(entree, Types.Genre.ARME, _donnees)

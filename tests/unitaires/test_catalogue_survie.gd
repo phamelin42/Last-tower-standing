@@ -121,7 +121,7 @@ func test_chaque_amelioration_de_survie_a_une_image_une_case_et_un_nom_unique() 
 		verifier(not ImagesOffres.entree(id).is_empty(), "%s : image" % id)
 		verifier(FileAccess.file_exists(ImagesOffres.chemin_case(id)), "%s : case" % id)
 		var amelioration: Dictionary = _donnees.ameliorations[id]
-		var nom: String = amelioration["nom"]
+		var nom: String = NomsOffres.nom(id)
 		verifier(not noms.has(nom), "nom en double : %s" % nom)
 		noms[nom] = id
 		var texte: String = amelioration["description"]

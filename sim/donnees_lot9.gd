@@ -227,7 +227,6 @@ static func normaliser_amelioration(v: Variant) -> Dictionary:
 		effets.append(sortie_effet)
 	return {
 		"id": a["id"],
-		"nom": a["nom"],
 		"description": a["description"],
 		"rarete": Types.rarete_depuis_nom(a["rarete"]),
 		"prix": int(a["prix"]),
