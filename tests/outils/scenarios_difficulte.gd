@@ -4,23 +4,23 @@ extends RefCounted
 ## partie où on trouve un peu toutes les bonnes armes et améliorations, il faut aussi trouver
 ## suffisamment d'améliorations d'income. » Plutôt qu'une médiane de graines, chaque scénario fixe
 ## une graine, un robot, la classe de tirage qu'elle donne (`QualiteTirage`) et l'issue attendue :
-## un tirage chanceux gagne, un tirage moyen atteint le boss, un tirage pauvre perd avant lui.
+## un tirage chanceux gagne en `DUREE_BOSS_MAX_S` de combat, un tirage moyen atteint le boss sans
+## le vaincre à temps, un tirage pauvre perd avant lui.
 ##
 ## Deux modes (`GARDE`) :
-## - rapport (`false`) : le test rejoue les scénarios, vérifie que chaque tirage est
-## bien de la classe
-##   annoncée (sinon le scénario est invalide) et imprime l'écart entre l'issue attendue et
-##   l'issue réelle, sans échouer sur l'issue ;
-## - garde (`true`) : l'issue attendue est aussi vérifiée. À activer quand T12.9 a réglé les leviers
-##   de puissance : tant que le boss est invincible, le scénario « chanceux gagne » est une cible.
-
-const GARDE := false
+## - rapport (`false`) : les parties complètes vérifient seulement que chaque tirage est de la
+##   classe annoncée (sinon le scénario est invalide) et impriment l'écart d'issue ;
+## - garde (`true`) : l'issue attendue est aussi exigée. Activé à la clôture de T12.11 : les six
+##   scénarios la tiennent. Les parties complètes (minutes) restent hors de la suite ordinaire.
+const GARDE := true
 ## Vrai si `TOUS` peut être vide (graines pas encore choisies) ; `false` depuis T12.12.
 const ATTEND_BOUTIQUE := false
 
 const VICTOIRE := "victoire"
 const BOSS_ATTEINT := "boss_atteint"
 const PERDU_AVANT_BOSS := "perdu_avant_boss"
+## Durée de combat contre le boss au-delà de laquelle une victoire ne compte plus (cible de T12.9).
+const DUREE_BOSS_MAX_S := 600.0
 const ISSUES: Array[String] = [VICTOIRE, BOSS_ATTEINT, PERDU_AVANT_BOSS]
 
 ## Issue attendue par classe de tirage : la règle de Phil, une fois pour toutes.
@@ -30,10 +30,10 @@ const ISSUE_DE_CLASSE := {
 	QualiteTirage.PAUVRE: PERDU_AVANT_BOSS,
 }
 
-## `{nom, graine, strategie, classe, attendu}`, robot « bonne », boutique à 8 offres (T12.12),
-## choisis sur les graines 1 à 50 (docs/equilibrage.md). Chanceux : les tirages les plus riches
-## (51 et 42 bonnes améliorations, 44 et 42 revenus). Pauvres : la graine 43 (0 bonne
-## amélioration, 1 revenu, perdue en manche 9) et la 17 (14 revenus, perdue en manche 24).
+## `{nom, graine, strategie, classe, attendu}`, robot « bonne » (T12.9c, relance dès la manche 14),
+## boutique à 8 offres, choisis sur les graines 1 à 50 (docs/equilibrage.md). Chanceux : tirages
+## riches dont le boss tombe en 24 et 50 s. Moyens : le boss n'est vaincu qu'en 1 365 et 1 630 s
+## (au-delà de la limite). Pauvres : 2 et 20 revenus, perdus en manches 9 et 24.
 const TOUS: Array[Dictionary] = [
 	{
 		"nom": "chanceux_riche",
@@ -44,21 +44,21 @@ const TOUS: Array[Dictionary] = [
 	},
 	{
 		"nom": "chanceux_revenus",
-		"graine": 11,
+		"graine": 13,
 		"strategie": "bonne",
 		"classe": QualiteTirage.CHANCEUX,
 		"attendu": VICTOIRE,
 	},
 	{
-		"nom": "moyen_ordinaire",
+		"nom": "moyen_lent",
 		"graine": 1,
 		"strategie": "bonne",
 		"classe": QualiteTirage.MOYEN,
 		"attendu": BOSS_ATTEINT,
 	},
 	{
-		"nom": "moyen_second",
-		"graine": 10,
+		"nom": "moyen_tres_lent",
+		"graine": 20,
 		"strategie": "bonne",
 		"classe": QualiteTirage.MOYEN,
 		"attendu": BOSS_ATTEINT,
@@ -72,7 +72,7 @@ const TOUS: Array[Dictionary] = [
 	},
 	{
 		"nom": "pauvre_en_revenu",
-		"graine": 17,
+		"graine": 10,
 		"strategie": "bonne",
 		"classe": QualiteTirage.PAUVRE,
 		"attendu": PERDU_AVANT_BOSS,
@@ -81,18 +81,24 @@ const TOUS: Array[Dictionary] = [
 
 const GABARIT_LIGNE := (
 	"graine %3d %-11s | %-7s | armes bonnes %d/%d, améliorations bonnes %d/%d, revenus %2d"
-	+ " | or %6.0f dépensés / %6.0f gagnés | manche %2d → %s"
+	+ " | or %6.0f dépensés / %6.0f gagnés | manche %2d → %s (boss %4.0f s)"
 )
 
 
-## Issue d'une partie rendue par `SimulationEquilibrage.jouer` : le boss est atteint quand la manche
-## du boss l'est.
+## Issue d'une partie rendue par `SimulationEquilibrage.jouer` : victoire si le boss tombe en
+## `DUREE_BOSS_MAX_S` de combat au plus ; sinon boss atteint dès que sa manche l'est (vaincu trop
+## lentement ou invaincu) ; sinon perdu avant lui.
 static func issue(d: Donnees, resultat: Dictionary) -> String:
-	if bool(resultat["victoire"]):
+	if victoire_assez_rapide(resultat):
 		return VICTOIRE
 	if int(resultat["manche"]) >= int(d.partie["manche_boss"]):
 		return BOSS_ATTEINT
 	return PERDU_AVANT_BOSS
+
+
+## Vrai pour une victoire venue en `DUREE_BOSS_MAX_S` de combat contre le boss au plus.
+static func victoire_assez_rapide(resultat: Dictionary) -> bool:
+	return bool(resultat["victoire"]) and float(resultat["duree_boss_s"]) <= DUREE_BOSS_MAX_S
 
 
 ## Joue le scénario. Rend `{scenario, resultat, qualite, issue, tirage_conforme, issue_conforme}` ;
@@ -133,5 +139,6 @@ static func ligne(jeu: Dictionary) -> String:
 			float(q["or_gagne"]),
 			int(r["manche"]),
 			str(jeu["issue"]),
+			float(r["duree_boss_s"]),
 		]
 	)
