@@ -51,6 +51,17 @@ func test_le_givre_ralentit_a_chaque_coup_puis_gele_au_dernier_cumul() -> void:
 	verifier_egal(a.ennemis.givre_cumuls[i], 0, "le gel remet les cumuls à zéro")
 
 
+func test_le_plafond_du_givre_est_atteignable_avant_le_gel() -> void:
+	var givre: Dictionary = d.partie["givre"]
+	# Le dernier cumul gèle et remet le compteur à zéro : le ralentissement le plus fort qu'on
+	# subit est celui de `cumuls_max − 1` coups. Un plafond au-dessus ne servirait jamais.
+	var maximum := (int(givre["cumuls_max"]) - 1) * float(givre["ralentissement_par_cumul"])
+	verifier(
+		maximum >= float(givre["plafond"]) - 0.0001,
+		"plafond %s hors d'atteinte (max %s)" % [givre["plafond"], maximum]
+	)
+
+
 # --- 2. Épines : le boss est au corps à corps (Phil, 27/11/2026) ------------------------------
 
 
