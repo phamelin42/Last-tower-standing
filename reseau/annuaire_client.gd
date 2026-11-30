@@ -25,6 +25,11 @@ const INTERVALLE_LISTE_MS: int = 2_000
 const DELAI_CONNEXION_MS: int = 3_000
 const DELAI_REPONSE_ANNONCE_MS: int = 8_000
 const DELAI_REPONSE_LISTE_MS: int = 3_000
+## Un retrait refusé pour « débit dépassé » repart après ce délai, que le service met à rendre une
+## requête (`AnnuaireService.COUT_ANNONCE_MS`), au plus `ESSAIS_RETRAIT_MAX` fois : l'entrée
+## expire de toute façon côté service (30 s).
+const DELAI_RETRAIT_DEBIT_MS: int = 5_000
+const ESSAIS_RETRAIT_MAX: int = 4
 const STATUT_AUCUN: int = -1
 
 ## `hote:port` de l'annuaire ; vide le désactive.
@@ -43,6 +48,7 @@ var intervalle_liste_ms: int = INTERVALLE_LISTE_MS
 var delai_connexion_ms: int = DELAI_CONNEXION_MS
 var delai_reponse_annonce_ms: int = DELAI_REPONSE_ANNONCE_MS
 var delai_reponse_liste_ms: int = DELAI_REPONSE_LISTE_MS
+var delai_retrait_debit_ms: int = DELAI_RETRAIT_DEBIT_MS
 ## Horloge en millisecondes, remplaçable par les tests.
 var horloge: Callable = Callable()
 ## Nombre d'annonces réellement envoyées (pour les tests).
@@ -56,6 +62,10 @@ var _echange_retrait: _Echange = null
 ## Ports dont le retrait attend que le créneau `_echange_retrait` se libère : un changement de port
 ## pendant un retrait en cours n'en perd aucun.
 var _retraits_en_attente: Array[int] = []
+## Retrait en vol, essais déjà faits par port, et instant avant lequel rien ne repart (débit).
+var _port_retrait_en_vol: int = 0
+var _essais_retrait: Dictionary = {}
+var _retrait_pas_avant_ms: int = 0
 var _derniere: Dictionary = {}
 var _port_annonce: int = 0
 var _dernier_envoi_ms: int = -1_000_000
@@ -168,7 +178,7 @@ func retirer_et_quitter() -> void:
 	_retirer_port(_port_annonce)
 	_port_annonce = 0
 	_lancer_retrait_suivant()
-	if _echange_retrait == null:
+	if _echange_retrait == null and _retraits_en_attente.is_empty():
 		queue_free()
 		return
 	if is_inside_tree():
@@ -196,9 +206,11 @@ func avancer() -> void:
 		_echange_annonce = null
 		annonce_terminee.emit(e.etat, e.statut)
 	if _echange_retrait != null and _avancer(_echange_retrait, t):
+		var fini := _echange_retrait
 		_echange_retrait = null
+		_apres_retrait(fini, t)
 	_lancer_retrait_suivant()
-	if _quitte and _echange_retrait == null:
+	if _quitte and _echange_retrait == null and _retraits_en_attente.is_empty():
 		queue_free()
 		return
 	_planifier(t)
@@ -248,21 +260,48 @@ func _retirer_port(port: int) -> void:
 		_retraits_en_attente.append(port)
 
 
-## Ouvre le retrait suivant si le créneau est libre ; sans annuaire valide, la file est abandonnée.
+## Ouvre le retrait suivant si le créneau est libre et que le service a rendu du débit ; sans
+## annuaire valide, la file est abandonnée.
 func _lancer_retrait_suivant() -> void:
 	if _echange_retrait != null or _retraits_en_attente.is_empty():
+		return
+	if _maintenant() < _retrait_pas_avant_ms:
 		return
 	var cible := analyser_adresse(adresse)
 	if cible.is_empty():
 		_retraits_en_attente.clear()
 		return
 	var port: int = _retraits_en_attente.pop_front()
+	_port_retrait_en_vol = port
 	_echange_retrait = _ouvrir(
 		AnnuaireProtocole.Type.RETRAIT,
 		AnnuaireProtocole.encoder_retrait(port),
 		cible,
 		delai_reponse_annonce_ms
 	)
+
+
+## Un retrait refusé pour débit est remis en tête de file : il repart quand le service rend du
+## débit, au plus `ESSAIS_RETRAIT_MAX` essais, puis l'abandon est journalisé.
+func _apres_retrait(e: _Echange, t: int) -> void:
+	var port := _port_retrait_en_vol
+	var refuse := e.etat == Etat.OK and e.statut == AnnuaireProtocole.Statut.DEBIT
+	if not refuse:
+		_essais_retrait.erase(port)
+		return
+	var essais := int(_essais_retrait.get(port, 0)) + 1
+	if essais >= ESSAIS_RETRAIT_MAX:
+		_essais_retrait.erase(port)
+		push_warning(
+			(
+				"Annuaire : retrait du port %d refusé %d fois (débit), abandonné ; l'entrée expirera."
+				% [port, essais]
+			)
+		)
+		return
+	_essais_retrait[port] = essais
+	_retraits_en_attente.push_front(port)
+	_retrait_pas_avant_ms = t + delai_retrait_debit_ms
 
 
 ## Le cadre d'annonce d'un salon, vide si un champ manque, a le mauvais type ou sort des bornes.

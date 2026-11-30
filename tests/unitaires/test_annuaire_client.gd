@@ -580,6 +580,71 @@ func test_un_retrait_demande_pendant_un_autre_n_est_pas_perdu() -> void:
 	verifier_egal(ports, [7777, 7778, 7779] as Array[int], "chaque port retiré, dans l'ordre")
 
 
+func test_trois_changements_de_port_rapproches_laissent_un_seul_salon_au_bon_port() -> void:
+	# Le service réel limite annonces et retraits (3 en rafale, puis un toutes les 5 s) : trois
+	# changements de port en quelques images dépassent son débit. Le retrait refusé repart quand
+	# le service redonne du débit, et l'annonce de même : à la fin, un seul salon, au dernier port,
+	# bien avant les 30 s d'expiration. Une horloge commune au service et au client saute de 6 s.
+	var port := _annuaire()
+	var decalage: Array[int] = [0]
+	var horloge := func() -> int: return Time.get_ticks_msec() + decalage[0]
+	_noeud.service.horloge = horloge
+	var cible: Array[int] = [7777]
+	var hote := _client(port)
+	hote.horloge = horloge
+	hote.periode_ms = 150
+	hote.intervalle_min_ms = 0
+	hote.demarrer_annonce(
+		func() -> Dictionary: return {"nom": "Salon", "joueurs": 2, "max": 8, "port": cible[0]}
+	)
+	verifier(await _jusqua(func() -> bool: return _seul_port_liste(7777)), "annoncé au port local")
+	for nouveau: int in [7778, 7779, 7780]:
+		cible[0] = nouveau
+		await attendre_images(3)
+	var sauts := 0
+	while sauts < 4 and not _seul_port_liste(7780):
+		decalage[0] += 6000
+		sauts += 1
+		await attendre_images(15)
+	verifier(
+		await _jusqua(func() -> bool: return _seul_port_liste(7780)),
+		"un seul salon, au dernier port, après %d sauts de 6 s (expiration : 30 s)" % sauts
+	)
+	verifier(decalage[0] <= 24000, "le résultat vient avant l'expiration des entrées")
+
+
+func test_un_retrait_refuse_pour_debit_est_retente_un_nombre_borne_de_fois() -> void:
+	var port := _faux_annuaire(AnnuaireProtocole.encoder_reponse(AnnuaireProtocole.Statut.DEBIT))
+	var hote := _client(port)
+	hote.delai_retrait_debit_ms = 0
+	hote._retirer_port(7777)
+	hote._lancer_retrait_suivant()
+	verifier(
+		await _jusqua(
+			func() -> bool: return _faux.recus.size() >= AnnuaireClient.ESSAIS_RETRAIT_MAX
+		),
+		"autant d'essais que le maximum"
+	)
+	await attendre_images(20)
+	verifier_egal(_faux.recus.size(), AnnuaireClient.ESSAIS_RETRAIT_MAX, "puis plus rien")
+	verifier(hote._retraits_en_attente.is_empty(), "le retrait est abandonné, la file est vide")
+	verifier(hote._essais_retrait.is_empty(), "et son compte d'essais est effacé")
+
+
+func test_un_retrait_refuse_pour_debit_attend_le_delai_avant_de_repartir() -> void:
+	var port := _faux_annuaire(AnnuaireProtocole.encoder_reponse(AnnuaireProtocole.Statut.DEBIT))
+	var decalage: Array[int] = [0]
+	var hote := _client(port)
+	hote.horloge = func() -> int: return Time.get_ticks_msec() + decalage[0]
+	hote._retirer_port(7777)
+	hote._lancer_retrait_suivant()
+	verifier(await _jusqua(func() -> bool: return _faux.recus.size() >= 1), "premier essai")
+	await attendre_images(30)
+	verifier_egal(_faux.recus.size(), 1, "rien ne repart avant le délai du service")
+	decalage[0] += AnnuaireClient.DELAI_RETRAIT_DEBIT_MS + 1
+	verifier(await _jusqua(func() -> bool: return _faux.recus.size() >= 2), "repart après le délai")
+
+
 func test_une_partie_lancee_retire_l_annonce_une_seule_fois() -> void:
 	var port := _annuaire()
 	var actif: Array[bool] = [true]
