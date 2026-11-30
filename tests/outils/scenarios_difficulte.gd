@@ -30,8 +30,8 @@ const ISSUE_DE_CLASSE := {
 	QualiteTirage.PAUVRE: PERDU_AVANT_BOSS,
 }
 
-## `{nom, graine, strategie, classe, attendu}`, robot « bonne », boutique à 8 offres (T12.12), choisis
-## sur les graines 1 à 50 (docs/equilibrage.md). Chanceux : les tirages les plus riches (51 et 42
+## `{nom, graine, strategie, classe, attendu}`, robot « bonne », boutique à 8 offres (T12.12),
+## choisis sur les graines 1 à 50 (docs/equilibrage.md). Chanceux : les tirages les plus riches (51 et 42
 ## bonnes améliorations, 44 et 42 revenus). Pauvres : la graine 43 (0 bonne amélioration, 1 revenu,
 ## perdue en manche 9) et la 17 (14 revenus, perdue en manche 24).
 const TOUS: Array[Dictionary] = [
