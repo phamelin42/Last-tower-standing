@@ -12,9 +12,16 @@ const NB_OFFRES := 4
 const NB_ARMES := 8
 const MAX_ARMES := 255
 const ACTIONS_OFFRES: Array[String] = [
-	"boutique_offre_1", "boutique_offre_2", "boutique_offre_3", "boutique_offre_4"
+	"boutique_offre_1",
+	"boutique_offre_2",
+	"boutique_offre_3",
+	"boutique_offre_4",
+	"boutique_offre_5",
+	"boutique_offre_6",
+	"boutique_offre_7",
+	"boutique_offre_8",
 ]
-const TOUCHES_OFFRES: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
+const TOUCHES_OFFRES: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8]
 
 var _ui: BoutiqueUi
 var _source: SourceFactice
@@ -35,7 +42,7 @@ func avant_chaque() -> void:
 			_traduction.add_message(cle, texte)
 	TranslationServer.add_translation(_traduction)
 	TranslationServer.set_locale("fr")
-	for i: int in NB_OFFRES:
+	for i: int in ACTIONS_OFFRES.size():
 		_lier_action(ACTIONS_OFFRES[i], TOUCHES_OFFRES[i])
 	_lier_action(BoutiqueUi.ACTION_RELANCER, KEY_R)
 	_lier_action(BoutiqueUi.ACTION_REPLIER, KEY_B)
@@ -119,6 +126,21 @@ func _vue(argent: int = 5000) -> VueArene:
 	return vue
 
 
+## Huit offres : quatre armes en haut, quatre améliorations en dessous (T12.12).
+func _vue_huit() -> VueArene:
+	var vue := _vue()
+	var armes := _ids_armes()
+	var amelios := _ids_amelios()
+	vue.offres = []
+	for i: int in 4:
+		vue.offres.append(_offre(armes[i], Types.Genre.ARME, Types.Rarete.COMMUNE, 100 + i))
+	for i: int in 4:
+		vue.offres.append(
+			_offre(amelios[i], Types.Genre.AMELIORATION, Types.Rarete.COMMUNE, 200 + i)
+		)
+	return vue
+
+
 func _vue_armes(n: int) -> VueArene:
 	var vue := _vue()
 	var ids := _ids_armes()
@@ -188,6 +210,24 @@ func _texte_carte(i: int) -> String:
 		var l := noeud as Label
 		morceaux.append(l.text if l.visible else "")
 	return "\n".join(morceaux)
+
+
+## Le texte de la carte et son infobulle : huit cartes compactes (T12.12), les états (or manquant,
+## maximum d'armes) y sont écrits en toutes lettres.
+func _etat_carte(i: int) -> String:
+	return (
+		_texte_carte(i)
+		+ "\n"
+		+ (_ui.find_child("Carte%d" % i, true, false) as Control).tooltip_text
+	)
+
+
+## Les boutons d'achat des `n` premières cartes : la carte entière est le bouton (T12.12).
+func _achats(n: int = NB_OFFRES) -> Array[Button]:
+	var sortie: Array[Button] = []
+	for i: int in n:
+		sortie.append(_ui.find_child("Achat%d" % i, true, false) as Button)
+	return sortie
 
 
 # --- Cartes ----------------------------------------------------------------------------------
@@ -280,39 +320,35 @@ func test_offre_trop_chere_reste_cliquable_parait_inactive_et_annonce_or_insuffi
 	_ui.afficher(vue)
 	verifier_faux(_texte_carte(0).contains("insuffisant"), "80 or avec 100 : pas de motif")
 	for i: int in range(1, NB_OFFRES):
-		verifier(_texte_carte(i).contains("Or insuffisant"), "carte %d trop chère" % i)
-	var achats := _boutons("Acheter")
+		verifier(_etat_carte(i).contains("Or insuffisant"), "carte %d trop chère" % i)
+	var achats := _achats()
 	verifier_egal(achats.size(), NB_OFFRES)
 	for b: Button in achats:
 		verifier_faux(b.disabled, "un bouton d'achat reste cliquable")
 		verifier(b.focus_mode == Control.FOCUS_ALL, "et focalisable")
+		verifier(b.get_theme_stylebox("focus") is StyleBoxFlat, "avec son filet de focus")
 	achats[3].pressed.emit()
 	verifier_egal(_appels("acheter").size(), 1, "l'achat part quand même, la source tranche")
-	# S19 : trop cher, il parait inactif au survol, à l'appui et au clavier.
-	var inactif := (achats[0].get_theme_stylebox("disabled") as StyleBoxTexture).texture
-	for etat: String in ["normal", "hover", "pressed"]:
-		var abordable := (achats[0].get_theme_stylebox(etat) as StyleBoxTexture).texture
-		verifier(abordable != inactif, "l'offre à 80 or garde l'aspect actif (%s)" % etat)
-		for i: int in range(1, NB_OFFRES):
-			var trop_cher := (achats[i].get_theme_stylebox(etat) as StyleBoxTexture).texture
-			verifier(trop_cher == inactif, "carte %d : aspect inactif (%s)" % [i, etat])
+	# Jamais la couleur seule : la croix précède le prix de l'offre trop chère, et seulement lui.
+	var croix := "✗"
+	var prix0 := (_ui.find_child("Prix0", true, false) as Label).text
+	verifier_faux(prix0.begins_with(croix), "80 or avec 100 : pas de croix (%s)" % prix0)
 	for i: int in range(1, NB_OFFRES):
-		verifier_faux(achats[i].disabled, "le bouton reste actif")
-		verifier(achats[i].focus_mode == Control.FOCUS_ALL, "et focalisable au clavier")
-		verifier(achats[i].get_theme_stylebox("focus") is StyleBoxFlat, "avec son filet de focus")
+		var prix := (_ui.find_child("Prix%d" % i, true, false) as Label).text
+		verifier(prix.begins_with(croix), "carte %d : croix devant le prix (%s)" % [i, prix])
 	_ui.afficher(_vue(100000))
-	for b: Button in _boutons("Acheter"):
-		var normal := (b.get_theme_stylebox("normal") as StyleBoxTexture).texture
-		verifier(normal != inactif, "avec assez d'or, il redevient actif")
+	for i: int in NB_OFFRES:
+		var prix := (_ui.find_child("Prix%d" % i, true, false) as Label).text
+		verifier_faux(prix.begins_with(croix), "avec assez d'or, plus de croix (%s)" % prix)
 
 
 func test_au_maximum_d_armes_l_achat_d_une_arme_le_dit_et_pas_celui_d_une_amelioration() -> void:
 	_ui.afficher(_vue_armes(MAX_ARMES))
 	for i: int in range(0, 3):
-		verifier(_texte_carte(i).contains("Maximum d’armes atteint"), "arme %d" % i)
-	verifier_faux(_texte_carte(3).contains("Maximum d’armes"), "pas sur une amélioration")
+		verifier(_etat_carte(i).contains("Maximum d’armes atteint"), "arme %d" % i)
+	verifier_faux(_etat_carte(3).contains("Maximum d’armes"), "pas sur une amélioration")
 	_ui.afficher(_vue_armes(MAX_ARMES - 1))
-	verifier_faux(_texte_carte(0).contains("Maximum d’armes"), "une arme de plus est permise")
+	verifier_faux(_etat_carte(0).contains("Maximum d’armes"), "une arme de plus est permise")
 	_ui.afficher(_vue_armes(NB_ARMES))
 	verifier_faux(_texte_carte(0).contains("Emplacements"), "plus d'emplacements de huit armes")
 
@@ -321,9 +357,9 @@ func test_au_maximum_d_armes_l_achat_d_une_arme_le_dit_et_pas_celui_d_une_amelio
 
 
 func test_chaque_bouton_acheter_appelle_son_indice_en_boucle() -> void:
-	_ui.afficher(_vue())
-	var achats := _boutons("Acheter")
-	verifier_egal(achats.size(), NB_OFFRES, "un bouton Acheter par carte")
+	_ui.afficher(_vue_huit())
+	var achats := _achats(BoutiqueUi.NB_OFFRES)
+	verifier_egal(achats.size(), BoutiqueUi.NB_OFFRES, "un bouton d'achat par carte")
 	for i: int in achats.size():
 		achats[i].pressed.emit()
 		verifier_egal(_source.appels.size(), i + 1)
@@ -331,8 +367,9 @@ func test_chaque_bouton_acheter_appelle_son_indice_en_boucle() -> void:
 
 
 func test_chaque_raccourci_achete_la_bonne_carte_en_boucle() -> void:
-	_ui.afficher(_vue())
-	for i: int in NB_OFFRES:
+	# Les touches 1 à 4 pour les armes, 5 à 8 pour les améliorations (T12.12).
+	_ui.afficher(_vue_huit())
+	for i: int in BoutiqueUi.NB_OFFRES:
 		_ui._unhandled_input(_touche(TOUCHES_OFFRES[i]))
 		verifier_egal(_source.appels.size(), i + 1, "touche %d" % (i + 1))
 		verifier_egal(_source.appels[i], {"nom": "acheter", "args": [i]}, "touche %d" % (i + 1))
@@ -543,7 +580,11 @@ func test_un_code_inconnu_affiche_quand_meme_un_message() -> void:
 
 func test_vue_sans_offre_ni_arme_ne_fait_pas_planter() -> void:
 	_ui.afficher(VueArene.new())
-	verifier_egal(_boutons("Acheter").size(), NB_OFFRES, "les quatre cartes restent là")
+	verifier_egal(
+		_achats(BoutiqueUi.NB_OFFRES).size(), BoutiqueUi.NB_OFFRES, "les huit cartes restent là"
+	)
+	for b: Button in _achats(BoutiqueUi.NB_OFFRES):
+		verifier_non_nul(b, "chaque carte a son bouton d'achat")
 	verifier_egal(_boutons("Vendre").size(), 0)
 	_ui.acheter_offre(0)
 	_ui.acheter_offre(99)
@@ -578,8 +619,13 @@ func test_controles_de_48_px_et_textes_de_16_px_au_moins() -> void:
 	var vue := _vue_armes(NB_ARMES)
 	vue.marche_noir_ouvert = true
 	_ui.afficher(vue)
+	await attendre_images(2)
 	for noeud: Node in _ui.find_children("*", "Button", true, false):
 		var b := noeud as Button
+		# Le bouton d'achat couvre toute la carte (T12.12) : sa hauteur est celle de la carte.
+		if b.name.begins_with("Achat"):
+			verifier(b.size.y >= HAUTEUR_MIN, "carte %s : hauteur %s" % [b.name, b.size.y])
+			continue
 		verifier(b.custom_minimum_size.y >= HAUTEUR_MIN, "bouton « %s » : hauteur" % b.text)
 		verifier(b.get_theme_font_size("font_size") >= TAILLE_MIN, "bouton « %s » : texte" % b.text)
 	for noeud: Node in _ui.find_children("*", "Label", true, false):

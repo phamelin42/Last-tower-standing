@@ -1,9 +1,10 @@
 class_name Boutique
 extends RefCounted
-## La boutique d'une arène : quatre offres tirées selon les poids de rareté de la manche,
-## achat, relance au coût croissant et marché noir. Aucune vente (D23).
+## La boutique d'une arène : deux lignes d'offres (T12.12), d'abord les armes puis les
+## améliorations (nombre de chaque ligne : `boutique.json` `lignes`), tirées selon les poids de
+## rareté de la manche ; achat, relance au coût croissant et marché noir. Aucune vente (D23).
 
-## Entrées `{id, genre, rarete, prix, vendu}`.
+## Entrées `{id, genre, rarete, prix, vendu}` : les armes en tête, les améliorations ensuite.
 var offres: Array[Dictionary] = []
 ## Prix de la prochaine relance payante.
 var cout_relance: int = 0
@@ -12,7 +13,8 @@ var _donnees: Donnees
 var _rng: RandomNumberGenerator
 var _manche: int = 1
 var _relances_payees: int = 0
-var _nb_offres: int
+var _nb_armes: int
+var _nb_amelios: int
 var _cout_depart: int
 var _increment: int
 ## Rareté → ids du catalogue (armes puis améliorations, dans l'ordre des fichiers).
@@ -22,7 +24,9 @@ var _candidats: Array[PackedStringArray] = []
 func _init(donnees: Donnees, rng: RandomNumberGenerator) -> void:
 	_donnees = donnees
 	_rng = rng
-	_nb_offres = int(donnees.partie["nb_offres"])
+	var lignes: Dictionary = donnees.boutique["lignes"]
+	_nb_armes = int(lignes["armes"])
+	_nb_amelios = int(lignes["ameliorations"])
 	var relance: Dictionary = donnees.boutique["relance"]
 	_cout_depart = int(relance["cout_depart"])
 	_increment = int(relance["increment"])
@@ -47,12 +51,13 @@ func tirer(manche: int) -> void:
 	_manche = manche
 	offres.clear()
 	var pris: Dictionary = {}
-	for _i: int in _nb_offres:
-		var id := _tirer_un(manche, pris)
-		if id == "":
-			break
-		pris[id] = true
-		offres.append(_offre(id))
+	for ligne: Array in [[true, _nb_armes], [false, _nb_amelios]]:
+		for _i: int in int(ligne[1]):
+			var id := _tirer_un(manche, pris, bool(ligne[0]))
+			if id == "":
+				break
+			pris[id] = true
+			offres.append(_offre(id))
 
 
 func acheter(index: int, economie: Economie, inventaire: Inventaire) -> int:
@@ -127,9 +132,10 @@ func _offre(id: String) -> Dictionary:
 	}
 
 
-## Rareté selon les poids de la manche, puis objet uniforme parmi ceux pas encore pris.
-## Une rareté sans objet disponible est retirée du tirage. Vide si plus rien n'est tirable.
-func _tirer_un(manche: int, pris: Dictionary) -> String:
+## Rareté selon les poids de la manche, puis objet uniforme parmi ceux du genre (arme ou
+## amélioration) pas encore pris. Une rareté sans objet disponible est retirée du tirage. Vide si
+## plus rien n'est tirable dans ce genre.
+func _tirer_un(manche: int, pris: Dictionary, arme: bool) -> String:
 	var table: Array = _donnees.boutique["poids"]
 	var poids: Array[float] = []
 	var reste: Array[PackedStringArray] = []
@@ -138,7 +144,7 @@ func _tirer_un(manche: int, pris: Dictionary) -> String:
 	for r: int in Types.NOMS_RARETES.size():
 		var libres := PackedStringArray()
 		for id: String in _candidats[r]:
-			if not pris.has(id):
+			if not pris.has(id) and _donnees.armes.has(id) == arme:
 				libres.append(id)
 		reste.append(libres)
 		tout_reste += libres.size()
@@ -164,35 +170,7 @@ func _tirer_un(manche: int, pris: Dictionary) -> String:
 		tirage -= poids[r]
 		if tirage < 0.0:
 			break
-	return _choisir_selon_genre(reste[choisie], manche)
-
-
-## Objet de la rareté tirée, pondéré par le poids de genre de la manche (arme ou amélioration) ;
-## sans table `poids_genre`, tirage uniforme. Un poids nul n'exclut un genre que s'il reste
-## un objet de l'autre.
-func _choisir_selon_genre(libres: PackedStringArray, manche: int) -> String:
-	if not _donnees.boutique.has("poids_genre"):
-		return libres[_rng.randi_range(0, libres.size() - 1)]
-	var table: Array = _donnees.boutique["poids_genre"]
-	var poids_arme := maxf(0.0, _donnees.palier(table, manche, "arme"))
-	var poids_amelioration := maxf(0.0, _donnees.palier(table, manche, "amelioration"))
-	var poids: Array[float] = []
-	var total := 0.0
-	for id: String in libres:
-		var p := poids_arme if _donnees.armes.has(id) else poids_amelioration
-		poids.append(p)
-		total += p
-	if total <= 0.0:
-		return libres[_rng.randi_range(0, libres.size() - 1)]
-	var tirage := _rng.randf() * total
-	for i: int in libres.size():
-		tirage -= poids[i]
-		if tirage < 0.0 and poids[i] > 0.0:
-			return libres[i]
-	for i: int in range(libres.size() - 1, -1, -1):
-		if poids[i] > 0.0:
-			return libres[i]
-	return libres[0]
+	return reste[choisie][_rng.randi_range(0, reste[choisie].size() - 1)]
 
 
 static func _rarete_de(fiche: Dictionary) -> int:
