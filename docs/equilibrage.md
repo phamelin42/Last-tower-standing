@@ -244,3 +244,24 @@ le vol de vie (20 graines, 120 s de boss) : sans plafond 14/20 au boss ; plafond
 400 PV/s 2/20. Un plafond sous le débit médian du boss (2 300 PV/s) casse le robot ; au-dessus, il ne rognerait que
 les 5 graines les plus soignées (jusqu'à 6 000 PV/s). Aucun plafond n'est appliqué : proposition à Phil si le vol de
 vie reste jugé trop fort.
+
+## Dégâts en % des PV max par coup (D24, T12.9b, 30/11/2026)
+
+Mécanique : chaque coup ajoute `p × PV max` de la cible ; `p` est la somme des exemplaires, bornée par
+`partie.json` `ameliorations.pct_pv_max_plafond`, puis multipliée par `pct_pv_max_boss_ratio` sur le boss. Quatre
+améliorations (deux ancestrales, deux souveraines). Mesure sur `main` avec la boutique à 8 offres (T12.12), robot
+« bonne » (qui valorise la stat), graines 1 à 10, victoire contre le boss en moins de 600 s :
+
+| Réglage (ancestrale / souveraine / plafond / prix)   | Victoires | Graines qui achètent au moins une amélioration D24 |
+| ---------------------------------------------------- | --------- | -------------------------------------------------- |
+| Référence : aucune amélioration D24 achetée          | 0/10      | 0                                                  |
+| 0,25 % / 0,6 % / 3 % / 3 800 à 9 600 or (provisoire) | 2/10      | 4                                                  |
+| 0,25 % / 0,6 % (plus faible : 0,15 % / 0,4 %)        | 0/10      | 4                                                  |
+| 0,4 % / 1 % / 5 % / prix inchangés                   | 3/10      | 4                                                  |
+| 0,5 % / 1,2 % / 6 % / prix inchangés                 | 2/10      | 3                                                  |
+| 0,5 % / 1,2 % / 6 % / **2 000 et 4 500 or**          | **4/10**  | 7                                                  |
+
+Quand la tour en achète plusieurs, le boss tombe vite (huit exemplaires : 94 s ; deux exemplaires : 463 s) : la force
+d'un exemplaire convient. Ce qui limite est l'**acquisition** : six graines sur dix n'en achètent aucune au prix actuel
+(l'or part ailleurs, et quatre offres sur 111 ne sortent pas souvent). Leviers à décider : prix (3 000 à 5 000 et
+8 000 à 10 000 posés par D23), nombre d'améliorations D24 dans le catalogue, poids des raretés tardives.
