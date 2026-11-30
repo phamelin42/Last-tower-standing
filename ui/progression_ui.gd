@@ -94,9 +94,9 @@ func configurer(profil: Profil, donnees: Donnees) -> void:
 		bouton.text = (
 			"%s — %s\n%s\n%s"
 			% [
-				String(defi["nom"]),
+				TextesDefis.nom(String(defi["id"])),
 				tr("PROGRESSION_REUSSI") if reussi else tr("PROGRESSION_A_FAIRE"),
-				String(defi["texte"]),
+				TextesDefis.texte(String(defi["id"])),
 				tr("PROGRESSION_DEBLOQUE") % nom_skin(String(defi["skin"])),
 			]
 		)

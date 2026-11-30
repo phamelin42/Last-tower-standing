@@ -63,7 +63,7 @@ func test_les_defis_d_arme_unique_se_reussissent_avec_des_niveaux() -> void:
 
 
 func test_le_texte_des_defis_d_arme_unique_parle_de_niveaux() -> void:
-	var texte := FileAccess.get_file_as_string("res://data/defis.json")
+	var texte := FileAccess.get_file_as_string("res://i18n/textes_defis.csv")
 	verifier(texte.contains("avec les niveaux d’une seule arme"))
 	verifier_faux(texte.contains("exemplaires d’une seule arme"))
 	var doc := FileAccess.get_file_as_string("res://docs/defis.md")

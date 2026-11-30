@@ -243,8 +243,8 @@ func test_toute_nouvelle_arme_a_une_image_et_un_nom_original() -> void:
 				FileAccess.file_exists(ImagesOffres.chemin_case(id)), "%s : case non composée" % id
 			)
 			verifier(NomsOffres.nom(id).length() > 0, "%s : nom vide" % id)
-			verifier(String(arme["description"]).length() > 0, "%s : description vide" % id)
-			var texte := NomsOffres.nom(id) + " " + String(arme["description"]) + " " + id
+			verifier(NomsOffres.description(id).length() > 0, "%s : description vide" % id)
+			var texte := NomsOffres.nom(id) + " " + NomsOffres.description(id) + " " + id
 			verifier(
 				NomsOrigine.trouver(texte, noms).is_empty(),
 				"%s reprend un nom de la map d'origine" % id

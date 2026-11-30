@@ -97,7 +97,6 @@ static func valider_unites(liste: Array, ids: Dictionary, err: Array[String]) ->
 			continue
 		var u: Dictionary = entree
 		Donnees._identifiant(u, f, ch, err, ids)
-		Donnees._texte(u, "nom", f, ch, err)
 		Donnees._nom_enum(u, "modele", Donnees.MODELES_UNITES, f, ch, err)
 		for nom: String in ["vitesse", "portee", "cadence", "rayon_garde"]:
 			Donnees._nombre(u, Donnees._pos(nom), f, ch, err)
@@ -107,7 +106,6 @@ static func normaliser_unite(v: Variant) -> Dictionary:
 	var u: Dictionary = v
 	return {
 		"id": u["id"],
-		"nom": u["nom"],
 		"modele": u["modele"],
 		"vitesse": float(u["vitesse"]),
 		"portee": float(u["portee"]),
@@ -227,7 +225,6 @@ static func normaliser_amelioration(v: Variant) -> Dictionary:
 		effets.append(sortie_effet)
 	return {
 		"id": a["id"],
-		"description": a["description"],
 		"rarete": Types.rarete_depuis_nom(a["rarete"]),
 		"prix": int(a["prix"]),
 		"categorie": Types.categorie_depuis_nom(a["categorie"]),

@@ -204,3 +204,210 @@ NOM_TAILLADE_DES_AGES,Taillade des âges
 NOM_BRECHE_DES_ANCETRES,Brèche des ancêtres
 NOM_SILLON_SOUVERAIN,Sillon souverain
 NOM_GLAIVE_DU_TRONE,Glaive du trône
+DESC_LAME_DE_FIL,Un fil d’acier tendu qui coupe net ce qui approche.
+DESC_DISQUE_SCIE,Il ricoche d’un ennemi à l’autre en laissant du venin dans la plaie.
+DESC_MOULINET_DE_CUIVRE,Des pales de cuivre tournoient sans relâche autour de la tour.
+DESC_GUILLOTINE_A_VAPEUR,Un souffle de lame et de vapeur qui s’élargit depuis la tour.
+DESC_TOURBILLON_D_ACIER,Des éclats d’acier fusent en rafale et nourrissent la tour.
+DESC_ARBALETE_DE_BUREAU,"Un carreau précis, parti d’un pupitre bricolé."
+DESC_CHAUSSE_TRAPE,Des pointes cachées dans la poussière attendent le passant.
+DESC_CARREAU_RICOCHET,Un trait file d’un ennemi à l’autre et s’essouffle en route.
+DESC_HERSE_DE_RESSORTS,Une rangée de piques jaillit et sonne ceux qu’elle touche.
+DESC_BALISTE_DE_GUET,"Un long trait trempé de venin, tiré du haut de la tour."
+DESC_PLUIE_D_AIGUILLES,Une averse d’aiguilles s’abat sur toute la zone d’approche.
+DESC_ETINCELLE_RUNIQUE,Une étincelle gravée de runes jaillit droit vers sa cible.
+DESC_ORBE_DE_BRUME,Une brume glacée enveloppe le groupe et ralentit ses pas.
+DESC_CHAINE_D_ARCANES,Un arc magique saute de cible en cible en s’affaiblissant.
+DESC_CERCLE_DE_GIVRE,Un cercle runique gèle l’air autour de la tour.
+DESC_NOVA_D_AMBRE,Une onde d’ambre en fusion embrase tout sur son passage.
+DESC_TEMPETE_ASTRALE,Des éclairs d’étoiles sautent entre les cibles et les sonnent.
+DESC_BOMBARDE_DE_POCHE,Un petit canon qui lance ses boulets sur les groupes.
+DESC_PETARD_DE_REMPART,Des pétards posés sur le chemin explosent au passage.
+DESC_TREBUCHET_DE_CHAMBRE,Un contrepoids propulse un rocher pesant très loin.
+DESC_MINE_DE_FORGE,"Une charge de forge, enterrée, attend le premier qui passe."
+DESC_CANON_DE_CLOCHE,Des boulets enflammés pilonnent un même endroit.
+DESC_GRANDE_BOMBARDE,Un tir qui souffle la zone entière et laisse les survivants sonnés.
+DESC_DE_PIPE,Un dé truqué roule vers l’ennemi et rend un peu de vie à la tour.
+DESC_SABLIER_FELE,Un éclat de temps piégé dans le sable attend qu’on marche dessus.
+DESC_CORNUE_INSTABLE,Une fiole d’alchimie éclate en nuage toxique.
+DESC_MIROIR_BRISE,Les éclats d’un miroir sautent d’un ennemi à l’autre.
+DESC_VORTEX_DE_VERRE,"Une onde de verre pilé, et chaque mort rend de la vie à la tour."
+DESC_HORLOGE_FOLLE,Des rouages affolés partent en tous sens et brûlent.
+DESC_SERPE_DE_VIGNE,Sa lame courbe entaille tout le groupe et le laisse à vif.
+DESC_RASOIR_TOURNOYANT,Deux lames montées sur un pivot balaient le terrain autour de la tour.
+DESC_COUPERET_A_EPINES,Un couperet hérissé de pointes : qui le frappe se pique aussi.
+DESC_LAME_DE_BRUME,"Dans sa brume, l’ennemi frappé n’ose plus approcher."
+DESC_FAUCHEUSE_DOUBLE,Quatre faux inversées laissent des plaies qui suintent.
+DESC_FLEAU_DE_RASOIRS,Une chaîne de rasoirs saute d’ennemi en ennemi.
+DESC_HACHE_DE_GARDE,"Elle fauche ce qui approche, et blesse qui la touche."
+DESC_SCIE_A_RUBAN,"Une rafale de dents d’acier, aux plaies infectées."
+DESC_MOISSONNEUSE_D_ACIER,Six faux géantes balaient la plaine et aveuglent.
+DESC_JAVELINE_DE_JET,Un javelot lancé de loin qui fait reculer sa cible.
+DESC_TRAIT_EN_GERBE,Trois traits hérissés de barbes : qui les arrache se blesse.
+DESC_FLECHE_MARQUANTE,"Elle marque sa cible, qui encaisse ensuite bien davantage."
+DESC_ARC_DE_REMPARTS,Un grand arc de rempart dont les traits ricochent au loin.
+DESC_HERSE_DE_PIEUX,Une rangée de pieux jaillit du sol et repousse la foule.
+DESC_LANCE_EPINEUSE,"Une lance barbelée dont la plaie s’infecte, et qui pique en retour."
+DESC_CARQUOIS_EN_RAFALE,"Huit traits d’un coup, et la cible devient plus fragile."
+DESC_MUR_DE_POINTES,Une haie de pointes surgit et rejette les ennemis en arrière.
+DESC_COURONNE_DE_POINTES,Un cercle de pointes tourne sans fin et repousse ce qui approche.
+DESC_FAUCILLE_A_RESSORT,"Un ressort se détend, et la faux balaie tout le groupe."
+DESC_RUNE_DE_VEILLE,Une rune gravée brûle d’un feu froid sous le groupe.
+DESC_ECLAT_SIPHONNEUR,Un éclat avide qui boit la mana de sa cible et la rend à la tour.
+DESC_LUEUR_VAGABONDE,Trois lueurs tournent et brûlent ce qu’elles frôlent.
+DESC_PRISME_DE_FAILLE,Un prisme fendu : la cible touchée se craquelle.
+DESC_ORAGE_EN_CAGE,Un orage captif gronde au sol et brûle tout ce qui s’y attarde.
+DESC_COURONNE_D_ETOILES,Cinq étoiles tournent et nourrissent la tour.
+DESC_VASQUE_D_ARCANES,Une vasque qui aspire la mana de tous les ennemis proches.
+DESC_NUEE_D_ETINCELLES,Des étincelles dispersées nourrissent la tour.
+DESC_NOVA_CELESTE,Une onde céleste fissure les défenses et pompe la mana de la foule.
+DESC_BARIL_A_RETARDEMENT,"Un baril roulé au pied du groupe, dont la mèche brûle trop lentement."
+DESC_MAILLET_DE_REMPART,"Plus la tour est solide, plus le maillet tombe lourd."
+DESC_CATAPULTE_A_CONTREPOIDS,Chaque amélioration de cadence ajoute du poids à la pierre.
+DESC_OBUSIER_DE_BRECHE,"Son obus s’enfonce, éclate, et les murs ne tiennent plus."
+DESC_BRAISE_DE_SIEGE,"Un brasier jeté au sol, qui dévore tout le groupe."
+DESC_ECRASEMENT_DE_TOUR,Toute la masse de la tour s’abat sur un seul ennemi.
+DESC_CHAMP_DE_RUINES,Le sol se hérisse de gravats qui fragilisent ce qui les traverse.
+DESC_SALVE_DU_REMPART,"Une salve lente, dont la bombe retombe sur le gros de la troupe."
+DESC_COLOSSE_DE_PIERRE,Un bloc de pierre qui grossit à chaque amélioration de cadence.
+DESC_URNE_DES_OMBRES,Une urne qui libère une sentinelle de braise le temps d’un combat.
+DESC_PACTE_DE_SANG,"Ce que le coup arrache à l’ennemi, la tour le boit."
+DESC_ENGRENAGE_JUMEAU,Chaque exemplaire de plus alourdit le coup de tous les autres.
+DESC_SERMENT_BRISE,Le coup trahit un serment : l’ennemi frappe moins fort.
+DESC_ARCHERE_FANTOME,"Un spectre d’archère se lève, tire dans la brume et s’évanouit."
+DESC_MIROIR_DE_DISCORDE,Un éclat sautille de cible en cible et laisse chacune à découvert.
+DESC_COUPE_D_OUBLI,Une coupe qui aspire la vigueur de tous ceux qui s’approchent.
+DESC_LEGION_DE_CENDRE,"Plus il y en a, plus la cendre pèse sur la foule."
+DESC_TEMPETE_DE_MALEFICES,"Neuf maléfices s’abattent, affaiblissent et nourrissent la tour."
+DESC_LAME_DES_AIEUX,Une lame vieille comme le royaume fend la meute d’un seul geste.
+DESC_OURAGAN_DE_LAMES,Un cercle de lames tourne autour de la tour et taille la meute.
+DESC_FAUX_DU_DERNIER_JOUR,Un grand arc de faux balaie la plaine et nourrit la tour.
+DESC_CARQUOIS_DES_ANCETRES,Le carquois ne se vide jamais et crache ses traits en salves.
+DESC_EPINE_DE_MILLE_ANS,Des épines très anciennes jaillissent sous les pas des assaillants.
+DESC_PIQUE_DU_SOUVERAIN,Une couronne de piques repousse la foule et fait trembler les rangs.
+DESC_SCEPTRE_DES_ASTRES,Un éclair d’étoile saute de proche en proche entre les ennemis.
+DESC_SABLIER_D_AURORE,Un sablier de lumière dépose des cercles qui brûlent ce qui passe.
+DESC_OEIL_DU_FIRMAMENT,Le regard du ciel balaie la plaine en une onde que rien n’arrête.
+DESC_CATAPULTE_DES_ANCIENS,Un bloc de granit retombe en grand cercle et assomme la meute.
+DESC_LANCE_BRAISE_DU_CONQUERANT,Des marmites de poudre roulent au sol et explosent après un délai.
+DESC_CANON_DU_DERNIER_REMPART,"Un seul boulet, lourd comme une muraille, écrase le plus dangereux."
+DESC_URNE_DES_MILLE_OMBRES,Des ombres sortent de l’urne et harcèlent la meute.
+DESC_PENDULE_DU_DESORDRE,Le pendule bat à contretemps et projette des éclats qui couvent.
+DESC_COURONNE_DU_VIDE,Des failles de néant s’ouvrent au sol et déchirent la foule maudite.
+DESC_AFFUTAGE_FIN,Un coup de pierre à aiguiser sur chaque lame.
+DESC_POINTES_TREMPEES,Les pointes ressortent de l’huile plus acérées.
+DESC_ENCRE_D_ARCANE,Des runes retracées à l’encre vive brillent davantage.
+DESC_POUDRE_NOIRE,"Une poudre plus fine, un boulet qui part plus franc."
+DESC_POUSSIERE_D_ENTROPIE,Un soupçon de désordre glissé dans chaque coup du chaos.
+DESC_FORGE_DU_MAITRE,Le maître forgeron reprend vos lames une à une.
+DESC_CARQUOIS_SANS_FOND,"Un carquois toujours plein, des traits mieux ferrés."
+DESC_GRIMOIRE_DES_CIMES,"Des sorts écrits au sommet des monts, plus puissants."
+DESC_POUDRIERE_RENFORCEE,"Une réserve plus sûre, des charges mieux dosées."
+DESC_COEUR_DU_DESORDRE,Le chaos bat à votre rythme et frappe plus fort.
+DESC_ETINCELLE_D_AME,Un peu d’énergie vive ajoutée à chaque arme.
+DESC_COURONNE_DE_ROUAGES,Un diadème d’engrenages qui fait mieux frapper chaque arme.
+DESC_RENFORT_DE_POUTRES,Des poutres neuves consolident la tour.
+DESC_FONDATIONS_DE_PIERRE,Une assise de pierre qui encaisse mieux les coups.
+DESC_MOUSSE_DE_GUERISON,Une mousse vivace referme peu à peu les fissures de la tour.
+DESC_SEVE_D_AMBRE,Une résine épaisse recolle la tour à vue d’œil.
+DESC_PLAQUES_DE_LAITON,Quelques plaques clouées sur les murs amortissent les coups.
+DESC_CUIRASSE_DE_BRONZE,Une lourde carapace métallique enveloppe la tour.
+DESC_MEURTRIERES_BIAISEES,Des ouvertures en biais font dévier une partie des attaques.
+DESC_HERISSON_DE_FER,Des piques de fer répondent aux assaillants au corps à corps.
+DESC_COURONNE_D_EPINES,Qui s’attaque à la tour au corps à corps se blesse autant.
+DESC_OEIL_DE_LYNX,Un viseur affûté repère les points faibles.
+DESC_DE_DE_FORTUNE,Le sort sourit plus souvent et les coups font mouche.
+DESC_BALANCIER_RAPIDE,Un balancier huilé donne du rythme à toutes les armes.
+DESC_ENGRENAGE_AFFOLE,Un engrenage emballé fait tirer les armes à toute allure.
+DESC_DOUBLE_ENCOCHE,"Une encoche de plus sur la corde, un tir de plus par salve."
+DESC_ECLATS_MULTIPLES,Un impact bien placé projette des éclats sur les voisins.
+DESC_LENTILLE_FIXE,Une lentille concentre le tir sur une seule cible.
+DESC_GORGEE_DE_SANG,Chaque coup porté rend un peu de vie à la tour.
+DESC_CALICE_DES_VAINCUS,Chaque ennemi tombé verse sa part de vie à la tour.
+DESC_CAGNOTTE_DU_GUET,Le guet met un peu de côté à chaque versement.
+DESC_ATELIER_DE_TISSERANDS,Un atelier de tissage qui rapporte régulièrement de l’or.
+DESC_PLACEMENT_DE_RENTE,Un petit capital dont le rapport grossit avec le temps.
+DESC_LIVRE_DE_COMPTES,Des comptes tenus au centime font fructifier vos rentes.
+DESC_FONDERIE_DE_PIECES,Une fonderie qui presse vos rentes pour en tirer plus d’or.
+DESC_PRIME_DU_GUET,Le guet verse un peu plus pour chaque ennemi abattu.
+DESC_CHASSE_AUX_TROPHEES,Chaque dépouille rapporte davantage au chasseur.
+DESC_TIRELIRE_D_HONNEUR,La tirelire tinte à chaque série d’ennemis abattus.
+DESC_BOURSE_DE_REBUT,Les fonds de tiroir paient un nouveau tirage à chaque manche.
+DESC_JETON_DE_L_ARRIERE_BOUTIQUE,Un jeton glissé au comptoir ouvre la porte du fond.
+DESC_FIOLE_D_AZUR,Une fiole d’eau claire où dort une réserve de mana.
+DESC_CRISTAL_DE_RESERVE,Un cristal taillé qui emmagasine une vaste réserve de mana.
+DESC_SOURCE_VIVE,Une source qui rend la mana plus vite après chaque coup.
+DESC_MEULE_DES_LAMES,"La meule tourne sans cesse, et chaque lame commune y gagne son fil."
+DESC_CARQUOIS_DES_SIECLES,Chaque flèche commune de plus alourdit le carquois.
+DESC_CHAIRE_DES_ARCANES,"Du haut de sa chaire, le mage éclaire les sortilèges simples."
+DESC_ARSENAL_DES_REMPARTS,Chaque machine commune du rempart ajoute sa poudre à la réserve.
+DESC_FRACAS_DU_DESORDRE,Chaque bricole chaotique de plus ajoute au vacarme.
+DESC_METRONOME_PATIENT,"Plus la partie dure, plus ses rouages frappent juste."
+DESC_CAISSE_D_ECHO,Chaque onde repart avec l’écho de la précédente.
+DESC_GARDE_RAPPROCHEE,"Au pied des remparts, les armes proches frappent plus fort."
+DESC_LONGUE_VUE,Une lunette qui pardonne la distance aux armes de longue portée.
+DESC_FIERTE_DU_RANG,Les armes les plus modestes se battent comme si on les regardait.
+DESC_VENIN_CONCENTRE,"Une goutte de plus par fiole, et le poison mord plus profond."
+DESC_CHARBON_ARDENT,Les brûlures couvent plus fort sous la peau.
+DESC_AMPOULE_TENACE,Le poison met longtemps à quitter l’ennemi.
+DESC_BRAISES_COUVEES,Les flammes s’attardent longtemps après le coup.
+DESC_MAILLET_DE_PLOMB,Un coup bien placé laisse l’ennemi assommé plus longtemps.
+DESC_FRAPPE_DU_VERTIGE,Un ennemi qui titube est une cible qu’on ne manque pas.
+DESC_DARD_DU_FIEVREUX,Les ennemis malades sentent chaque coup deux fois.
+DESC_PROIE_A_LA_TRAINE,Celui qui ralentit finit toujours par se prendre le coup.
+DESC_PIQUANTS_AFFUTES,Chaque pointe est limée : les épines renvoient davantage.
+DESC_RONCE_VORACE,La ronce grandit à mesure que le siège s’éternise.
+DESC_PIEGE_D_ACCUEIL,Le premier assaillant à toucher le mur en garde un souvenir cuisant.
+DESC_ROSEE_DES_RONCES,Le sang versé sur les épines nourrit la tour.
+DESC_GAMBISON_HIRSUTE,Un rembourrage hérissé amortit les coups au corps à corps.
+DESC_EPINES_VENIMEUSES,Les pointes sont enduites : qui frappe s’empoisonne.
+DESC_PIQUANTS_INCANDESCENTS,Des pointes chauffées à blanc embrasent l’assaillant.
+DESC_GIVRE_DES_RONCES,Un givre mordant gagne l’assaillant à chaque contact.
+DESC_POINTES_ASSOMMANTES,Un contact avec le mur laisse l’assaillant hébété.
+DESC_ARMATURE_MASSIVE,Des poutres plus épaisses portent la tour plus haut.
+DESC_REMPART_COLOSSAL,"Un rempart doublé de pierre, presque une seconde tour."
+DESC_ONGUENT_DE_MANCHE,"Entre deux manches, la tour referme une partie de ses plaies."
+DESC_PUISSANCE_DE_LA_PIERRE,"Plus la tour est massive, plus ses armes frappent fort."
+DESC_BRAISE_DE_PHENIX,"Une fois par partie, la tour se relève de ses cendres."
+DESC_RACINES_PATIENTES,Les racines s’enfoncent : la guérison s’accélère avec le temps.
+DESC_POULS_DU_REMPART,"À intervalles réguliers, la tour reprend son souffle."
+DESC_PATINE_DU_TEMPS,Le métal se durcit au fil du siège.
+DESC_CUIRASSE_DE_GIVRE,Chaque coup reçu glace un peu plus l’agresseur.
+DESC_COTTE_DE_VENIN,Une cotte enduite de poison : toucher la tour coûte cher.
+DESC_CITERNE_D_ARCANES,Une citerne plus vaste pour la mana que la tour garde en réserve.
+DESC_BOUCLIER_EN_ECLATS,"Quand la réserve cède, l’onde fige les assaillants proches."
+DESC_GRIMOIRE_DE_SURCHARGE,"Tant que la réserve n’est pas vide, chaque coup tombe plus lourd."
+DESC_VOILE_DE_BRUME,Une brume nacrée amortit les coups tant que la réserve de mana tient.
+DESC_COMMERCE_A_CREDIT,La tour s’endette en solidité pour des versements plus gras.
+DESC_ECHO_DE_L_AUBAINE,"La prochaine affaire modeste se présente à nouveau, sans supplément."
+DESC_BRUME_DE_VIE,Un nuage mordant ronge les assaillants et ranime la tour.
+DESC_BALANCIER_DES_AGES,Un vieux balancier fait mieux frapper chaque arme.
+DESC_CADRAN_SOUVERAIN,"Sur le cadran, chaque arme frappe plus fort."
+DESC_ROUAGE_DES_TEMPETES,Un rouage emballé fait tirer toutes les armes plus vite.
+DESC_VOLANT_D_ETERNITE,"Il ne s’arrête jamais, les armes tirent sans souffler."
+DESC_FORGE_DES_TRESORS,Une forge de fin de règne bat monnaie sur chaque rente.
+DESC_TRESOR_DU_ROYAUME,Les coffres du royaume ruissellent jusque dans vos caisses.
+DESC_AFFILOIR_DES_AGES,Chaque lame commune de plus lui donne du fil.
+DESC_LAME_DU_SOUVERAIN,Elle pèse plus lourd à chaque lame commune qui la suit.
+DESC_CARQUOIS_DES_LEGENDES,Chaque flèche commune de plus alourdit ce carquois.
+DESC_ARC_DU_SOUVERAIN,Il tend plus loin à chaque flèche commune.
+DESC_CHAIRE_DES_VEILLEURS,"Du haut de la chaire, les sortilèges simples brillent."
+DESC_GRIMOIRE_DU_SOUVERAIN,Il gonfle de chaque sortilège simple.
+DESC_BASTION_DES_MACHINES,Chaque machine commune du rempart y ajoute sa poudre.
+DESC_ARSENAL_DU_SOUVERAIN,Il grossit de chaque machine commune.
+DESC_VACARME_DES_AGES,Chaque bricole chaotique de plus gonfle ce vacarme.
+DESC_TUMULTE_SOUVERAIN,Il enfle avec chaque bricole chaotique.
+DESC_REMPART_DES_AGES,"Des pierres de tous les âges, presque une seconde tour."
+DESC_CITADELLE_SOUVERAINE,Une forteresse entière dressée autour de la tour.
+DESC_CENDRE_DES_AGES,"Une fois par partie, la tour se relève de vieilles cendres."
+DESC_FLAMME_SOUVERAINE,"Une fois par partie, une flamme relève la tour."
+DESC_FENDOIR_DES_AGES,Chaque coup arrache une part de la vie de sa cible.
+DESC_SERRE_DES_ANCETRES,"Les coups mordent dans la vie de leur cible, même la plus robuste."
+DESC_FAUCHEUR_SOUVERAIN,Chaque coup entame profondément la vie de sa cible.
+DESC_COUPERET_SOUVERAIN,Nul ennemi ne résiste longtemps à des coups qui rongent sa vie.
+DESC_TAILLADE_DES_AGES,Chaque coup entaille la vie de sa cible sans la ménager.
+DESC_BRECHE_DES_ANCETRES,Les coups ouvrent une brèche dans la vie des plus coriaces.
+DESC_SILLON_SOUVERAIN,Chaque coup creuse un sillon dans la vie de sa cible.
+DESC_GLAIVE_DU_TRONE,Les coups rongent la vie de leur cible jusqu’à sa chute.
+UNITE_SENTINELLE_DE_BRAISE,Sentinelle de braise
+UNITE_ARCHERE_DES_BRUMES,Archère des brumes

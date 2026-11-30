@@ -427,7 +427,7 @@ func test_chaque_phrase_d_ambiance_est_courte_sans_chiffre_et_sans_mot_vague() -
 	for offre: Dictionary in _offres():
 		var id: String = offre["id"]
 		var entree: Dictionary = offre["entree"]
-		var phrase: String = entree["description"]
+		var phrase: String = NomsOffres.description(id)
 		verifier(not phrase.strip_edges().is_empty(), "%s : phrase vide" % id)
 		verifier(
 			phrase.length() <= LONGUEUR_AMBIANCE_MAX,
@@ -461,7 +461,7 @@ func test_la_phrase_d_ambiance_ne_contredit_pas_la_ligne_d_effet() -> void:
 	for offre: Dictionary in _offres():
 		var id: String = offre["id"]
 		var entree: Dictionary = offre["entree"]
-		var phrase := String(entree["description"]).to_lower()
+		var phrase := NomsOffres.description(id).to_lower()
 		var ligne := _ligne(id, offre["genre"]).to_lower()
 		var parle_de_soin := false
 		for mot: String in separateur.sub(phrase, " ", true).split(" ", false):

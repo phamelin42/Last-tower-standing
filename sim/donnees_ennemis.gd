@@ -33,7 +33,6 @@ static func valider(e: Dictionary, err: Array[String]) -> void:
 		Donnees._err(err, f, "paliers", "au moins un palier attendu")
 	var ids: Dictionary = {}
 	var ids_paliers: Dictionary = {}
-	var noms_vus: Dictionary = {}
 	_valider_paliers(paliers_bruts, ids_paliers, err)
 	for i in modeles_bruts.size():
 		var ch := "modeles[%d]" % i
@@ -41,14 +40,12 @@ static func valider(e: Dictionary, err: Array[String]) -> void:
 		if not entree is Dictionary:
 			Donnees._err(err, f, ch, "attendu un objet, reçu %s" % Donnees._decrire(entree))
 			continue
-		_valider_modele(entree, ch, paliers_bruts.size(), ids, noms_vus, err)
+		_valider_modele(entree, ch, ids, err)
 		_valider_ids_derives(entree, paliers_bruts, ch, ids, err)
 	Donnees._identifiant(convoi_brut, f, "convoi", err, ids)
-	Donnees._texte(convoi_brut, "nom", f, "convoi", err)
 	for spec: Dictionary in [Donnees._pos("pv"), Donnees._pos("vitesse"), Donnees._nn("prime")]:
 		Donnees._nombre(convoi_brut, spec, f, "convoi", err)
 	Donnees._identifiant(boss_brut, f, "boss", err, ids)
-	Donnees._texte(boss_brut, "nom", f, "boss", err)
 	var champs_boss := [
 		Donnees._pos("pv"),
 		Donnees._pos("vitesse"),
@@ -91,14 +88,7 @@ static func _valider_paliers(paliers: Array, ids_paliers: Dictionary, err: Array
 		precedente = manche
 
 
-static func _valider_modele(
-	m: Dictionary,
-	ch: String,
-	nb_paliers: int,
-	ids: Dictionary,
-	noms_vus: Dictionary,
-	err: Array[String]
-) -> void:
+static func _valider_modele(m: Dictionary, ch: String, ids: Dictionary, err: Array[String]) -> void:
 	var f := "ennemis.json"
 	Donnees._identifiant(m, f, ch, err, ids)
 	Donnees._nom_enum(m, "armure", Types.NOMS_ARMURES, f, ch, err)
@@ -121,28 +111,6 @@ static func _valider_modele(
 			Donnees._sous(ch, "raison_lenteur"),
 			"texte attendu (éventuellement vide), reçu %s" % recu
 		)
-	# Noms : un par palier, tous distincts d'un bout à l'autre du fichier.
-	if not m.has("noms") or not m["noms"] is Array:
-		Donnees._err(
-			err,
-			f,
-			Donnees._sous(ch, "noms"),
-			"tableau attendu, reçu %s" % Donnees._decrire(m.get("noms"))
-		)
-	else:
-		var noms: Array = m["noms"]
-		if noms.size() != nb_paliers:
-			var raison := "%d noms attendus (un par palier), reçu %d" % [nb_paliers, noms.size()]
-			Donnees._err(err, f, Donnees._sous(ch, "noms"), raison)
-		for k in noms.size():
-			var nom: Variant = noms[k]
-			var chn := "%s[%d]" % [Donnees._sous(ch, "noms"), k]
-			if not nom is String or String(nom).is_empty():
-				Donnees._err(err, f, chn, "texte non vide attendu, reçu %s" % Donnees._decrire(nom))
-			elif noms_vus.has(nom):
-				Donnees._err(err, f, chn, "nom dupliqué « %s » (déjà : %s)" % [nom, noms_vus[nom]])
-			else:
-				noms_vus[nom] = "%s %s" % [ch, Donnees._sous("noms", str(k))]
 	# La classe de portée dit si l'ennemi attaque au contact (`Ennemis.PORTEE_CORPS_A_CORPS`) : la
 	# portée d'attaque doit lui être cohérente, sinon il s'arrêterait au mauvais endroit.
 	if Donnees._nombre(m, Donnees._nn("portee_attaque"), f, ch, err) and classe >= 0:
@@ -187,7 +155,6 @@ static func construire_familles(ennemis: Dictionary) -> Array[Dictionary]:
 	var paliers: Array = ennemis["paliers"]
 	for m_brut: Variant in modeles:
 		var m: Dictionary = m_brut
-		var noms: Array = m["noms"]
 		for k in paliers.size():
 			var p: Dictionary = paliers[k]
 			(
@@ -198,7 +165,6 @@ static func construire_familles(ennemis: Dictionary) -> Array[Dictionary]:
 						"modele": String(m["id"]),
 						"palier": String(p["id"]),
 						"indice_palier": k,
-						"nom": String(noms[k]),
 						"armure": Types.armure_depuis_nom(m["armure"]),
 						"classe_portee": Types.classe_portee_depuis_nom(m["classe_portee"]),
 						"pv": float(m["pv"]) * float(p["pv"]),

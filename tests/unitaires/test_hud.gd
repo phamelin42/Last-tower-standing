@@ -362,11 +362,11 @@ func test_chaque_famille_convoi_et_boss_sont_nommes_en_boucle() -> void:
 		var nom := ""
 		if index < nb:
 			var famille: Dictionary = donnees.familles[index]
-			nom = famille["nom"]
+			nom = NomsEnnemis.famille(String(famille["id"]))
 		elif index == nb:
-			nom = donnees.convoi["nom"]
+			nom = NomsEnnemis.convoi(String(donnees.convoi["id"]))
 		else:
-			nom = donnees.boss["nom"]
+			nom = NomsEnnemis.boss(String(donnees.boss["id"]))
 		verifier(not nom.is_empty(), "l'index %d doit avoir un nom" % index)
 		verifier(_infobulle_prochaine().contains(nom), "l'infobulle nomme l'entité %d" % index)
 		_affiche_partie(_hud, Hud.libelle_armure(Types.Armure.LEGERE), "son armure reste annoncée")
@@ -399,7 +399,9 @@ func test_l_annonce_montre_les_armures_de_chaque_famille_suivante() -> void:
 				"%d famille(s) : l'armure de la famille %d" % [nombre, i]
 			)
 			verifier(
-				_infobulle_prochaine().contains(str(donnees.familles[i]["nom"])),
+				_infobulle_prochaine().contains(
+					NomsEnnemis.famille(String(donnees.familles[i]["id"]))
+				),
 				"%d famille(s) : le nom de la famille %d en infobulle" % [nombre, i]
 			)
 

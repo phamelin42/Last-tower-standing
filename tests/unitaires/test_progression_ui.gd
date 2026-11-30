@@ -59,8 +59,8 @@ func test_l_ecran_liste_chaque_defi_de_data_avec_son_etat() -> void:
 		var id: String = bouton.get_meta("defi")
 		var defi: Dictionary = _donnees.defis[id]
 		var attendu := _t("PROGRESSION_REUSSI") if reussis.has(id) else _t("PROGRESSION_A_FAIRE")
-		verifier(bouton.text.contains(String(defi["nom"])), "%s : le nom" % id)
-		verifier(bouton.text.contains(String(defi["texte"])), "%s : le texte" % id)
+		verifier(bouton.text.contains(TextesDefis.nom(id)), "%s : le nom" % id)
+		verifier(bouton.text.contains(TextesDefis.texte(id)), "%s : le texte" % id)
 		verifier(bouton.text.contains(attendu), "%s : l'état en texte (%s)" % [id, attendu])
 		var autre := _t("PROGRESSION_A_FAIRE") if reussis.has(id) else _t("PROGRESSION_REUSSI")
 		verifier_faux(bouton.text.contains(autre), "%s : un seul état" % id)

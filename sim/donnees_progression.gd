@@ -90,7 +90,7 @@ static func valider(liste: Array, err: Array[String]) -> void:
 			Donnees._err(err, f, ch, "attendu un objet")
 			continue
 		var d: Dictionary = liste[i]
-		for cle: String in ["id", "nom", "texte", "condition", "skin"]:
+		for cle: String in ["id", "condition", "skin"]:
 			Donnees._texte(d, cle, f, ch, err)
 		if d.has("id") and d["id"] is String:
 			if ids.has(d["id"]):
@@ -127,8 +127,6 @@ static func normaliser(liste: Array) -> Dictionary:
 		var condition := String(d["condition"])
 		sortie[String(d["id"])] = {
 			"id": String(d["id"]),
-			"nom": String(d["nom"]),
-			"texte": String(d["texte"]),
 			"condition": condition,
 			"termes": analyser_condition(condition),
 			"skin": String(d["skin"]),

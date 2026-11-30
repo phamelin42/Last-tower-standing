@@ -81,7 +81,7 @@ func test_chaque_arme_tardive_a_un_nom_original_et_une_description() -> void:
 			not origine.contains(nom.to_lower()),
 			"%s : « %s » figure dans la map d'origine" % [id, nom]
 		)
-		verifier(not str(arme["description"]).strip_edges().is_empty(), "%s : description" % id)
+		verifier(not NomsOffres.description(id).strip_edges().is_empty(), "%s : description" % id)
 
 
 func test_chaque_arme_tardive_a_son_son_de_tir_sa_case_et_sa_signature() -> void:

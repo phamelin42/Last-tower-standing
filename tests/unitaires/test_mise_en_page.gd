@@ -648,7 +648,7 @@ func _noms_les_plus_longs() -> Array[String]:
 	for id: Variant in _donnees.ameliorations:
 		noms.append(NomsOffres.nom(String(id)))
 	for famille: Dictionary in _donnees.familles:
-		noms.append(String(famille["nom"]))
+		noms.append(NomsEnnemis.famille(String(famille["id"])))
 	return noms
 
 

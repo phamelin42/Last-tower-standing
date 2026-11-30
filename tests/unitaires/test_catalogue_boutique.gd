@@ -107,5 +107,5 @@ func test_chaque_arme_du_catalogue_a_une_signature_un_son_une_image_et_une_descr
 		verifier(
 			FileAccess.file_exists(ImagesOffres.chemin_case(id)), "%s : case non composée" % id
 		)
-		verifier(String(arme["description"]).length() > 10, "%s : description vide" % id)
+		verifier(NomsOffres.description(id).length() > 10, "%s : description vide" % id)
 		verifier(DescriptionOffre.est_complete(arme, Types.Genre.ARME), "%s : description" % id)

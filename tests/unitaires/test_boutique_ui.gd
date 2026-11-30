@@ -245,7 +245,7 @@ func test_quatre_cartes_avec_nom_rarete_prix_et_description_en_infobulle() -> vo
 			_donnees.armes[id] if offre["genre"] == Types.Genre.ARME else _donnees.ameliorations[id]
 		)
 		var nom: String = NomsOffres.nom(id)
-		var description: String = entree["description"]
+		var description: String = NomsOffres.description(id)
 		verifier(texte.contains(nom), "carte %d : le nom" % i)
 		var infobulle := (_ui.find_child("Carte%d" % i, true, false) as Control).tooltip_text
 		verifier(infobulle.contains(description), "carte %d : la description en infobulle" % i)
@@ -714,7 +714,9 @@ func test_chaque_arme_de_la_grille_a_une_infobulle_et_son_repere_de_categorie() 
 			cases[i].tooltip_text.contains(NomsOffres.nom(ids[i])), "nom en infobulle : %s" % ids[i]
 		)
 		verifier(cases[i].tooltip_text.contains("Arme"), "mot de la catégorie : %s" % ids[i])
-		verifier(cases[i].tooltip_text.contains(str(entree["description"])), "détail : %s" % ids[i])
+		verifier(
+			cases[i].tooltip_text.contains(NomsOffres.description(ids[i])), "détail : %s" % ids[i]
+		)
 		var repere := cases[i].find_child("Repere", true, false) as TextureRect
 		verifier_non_nul(repere, "repère de %s" % ids[i])
 		if repere != null:

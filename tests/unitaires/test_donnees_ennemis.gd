@@ -98,9 +98,9 @@ func test_les_noms_des_24_familles_sont_distincts_et_non_vides() -> void:
 	var vus: Dictionary = {}
 	var noms: Array[String] = []
 	for f: Dictionary in d.familles:
-		noms.append(f["nom"])
-	noms.append(d.convoi["nom"])
-	noms.append(d.boss["nom"])
+		noms.append(NomsEnnemis.famille(String(f["id"])))
+	noms.append(NomsEnnemis.convoi(String(d.convoi["id"])))
+	noms.append(NomsEnnemis.boss(String(d.boss["id"])))
 	for nom in noms:
 		verifier_faux(nom.strip_edges().is_empty(), "nom vide")
 		verifier_faux(vus.has(nom), "nom en double : %s" % nom)
@@ -207,21 +207,6 @@ func _cas_invalides() -> Array[Array]:
 			"manche d'entrée qui décroît",
 			func(e: Dictionary) -> void: (e["paliers"] as Array).back()["manche_entree"] = 1,
 			"manche_entree"
-		],
-		[
-			"un nom de moins",
-			func(e: Dictionary) -> void: (e["modeles"][0]["noms"] as Array).pop_back(),
-			"noms"
-		],
-		[
-			"un nom de plus",
-			func(e: Dictionary) -> void: (e["modeles"][0]["noms"] as Array).append("Un de trop"),
-			"noms"
-		],
-		[
-			"nom dupliqué entre deux modèles",
-			func(e: Dictionary) -> void: e["modeles"][1]["noms"][0] = e["modeles"][0]["noms"][0],
-			"noms"
 		],
 		[
 			"corps à corps à longue portée",

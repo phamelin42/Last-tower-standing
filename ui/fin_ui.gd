@@ -163,7 +163,12 @@ func afficher_progression(defis: Array[String], donnees: Donnees) -> void:
 			if not donnees.defis.has(id):
 				continue
 			var defi: Dictionary = donnees.defis[id]
-			reussis.append("%s — %s" % [String(defi["nom"]), String(defi["texte"])])
+			reussis.append(
+				(
+					"%s — %s"
+					% [TextesDefis.nom(String(defi["id"])), TextesDefis.texte(String(defi["id"]))]
+				)
+			)
 			skins.append(ProgressionUi.nom_skin(String(defi["skin"])))
 	if not reussis.is_empty():
 		_progres.visible = true

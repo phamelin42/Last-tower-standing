@@ -427,7 +427,7 @@ func test_la_fin_de_partie_liste_les_defis_reussis_et_les_skins_debloques() -> v
 			_fin.afficher_progression(nouveaux, donnees)
 			_affiche(_t("FIN_DEFIS_TITRE"), "titre des défis (%s)" % id)
 			var textes := " | ".join(_textes())
-			verifier(textes.contains(String(defi["nom"])), "%s : le nom du défi" % id)
+			verifier(textes.contains(TextesDefis.nom(id)), "%s : le nom du défi" % id)
 			var skin := _t(ProgressionUi.cle_skin(String(defi["skin"])))
 			verifier(textes.contains(skin), "%s : le skin débloqué (%s)" % [id, skin])
 			verifier(textes.contains(_t("FIN_SKINS_LIGNE") % skin), "%s : la ligne des skins" % id)

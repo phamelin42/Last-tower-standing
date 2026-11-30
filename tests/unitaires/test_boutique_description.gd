@@ -168,7 +168,7 @@ func test_l_infobulle_de_chaque_offre_donne_l_effet_entier_puis_l_ambiance() -> 
 			var entree := _entree(str(offre["id"]), genre)
 			var carte := _ui.find_child("Carte%d" % k, true, false) as Control
 			var effet := DescriptionOffre.ligne_effet(entree, genre, _donnees)
-			var ambiance := str(entree["description"])
+			var ambiance := NomsOffres.description(str(offre["id"]))
 			var texte := carte.tooltip_text
 			verifier(texte.contains(effet), "%s : l'effet entier" % offre["id"])
 			verifier(texte.contains(ambiance), "%s : l'ambiance" % offre["id"])
@@ -274,12 +274,12 @@ func test_le_marche_noir_montre_l_effet_et_l_ambiance_en_infobulle() -> void:
 				)
 				verifier(bouton.tooltip_text.contains(effet), "%s : l'effet en infobulle" % id)
 				verifier(
-					bouton.tooltip_text.contains(str(entree["description"])), "%s : l'ambiance" % id
+					bouton.tooltip_text.contains(NomsOffres.description(id)), "%s : l'ambiance" % id
 				)
 				verifier(
 					(
 						bouton.tooltip_text.find(effet)
-						< bouton.tooltip_text.find(str(entree["description"]))
+						< bouton.tooltip_text.find(NomsOffres.description(id))
 					),
 					"%s : l'effet d'abord" % id
 				)
