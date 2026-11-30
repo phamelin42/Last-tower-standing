@@ -6,6 +6,12 @@ extends CasDeTest
 const MANCHE_COURTE := 4
 
 
+func avant_chaque() -> void:
+	super.avant_chaque()
+	if OS.get_environment("SCENARIOS_COMPLETS") == "1":
+		delai_max = 3000.0
+
+
 func _boss(manche: int, victoire: bool = false) -> Dictionary:
 	return {"manche": manche, "victoire": victoire}
 
@@ -58,21 +64,27 @@ func test_les_trois_classes_ont_au_moins_un_scenario() -> void:
 		verifier(trouve, "aucun scénario %s" % classe)
 
 
+## Une partie complète dure des minutes : la suite ne joue que le début de chaque scénario (il doit
+## se dérouler sans erreur). Les parties complètes, seules à dire le tirage et l'issue, se rejouent
+## par `SCENARIOS_COMPLETS=1` ou par `tools/scenarios_difficulte.gd --scenarios`.
 func test_chaque_scenario_donne_son_resultat_attendu() -> void:
 	verifier(
 		(not ScenariosDifficulte.TOUS.is_empty()) or ScenariosDifficulte.ATTEND_BOUTIQUE,
 		"aucun scénario alors que la boutique est prête"
 	)
+	var complet := OS.get_environment("SCENARIOS_COMPLETS") == "1"
 	var d := AidesPartie.donnees()
 	for s: Dictionary in ScenariosDifficulte.TOUS:
-		var jeu := ScenariosDifficulte.jouer(d, s)
+		var jeu := ScenariosDifficulte.jouer(d, s, 0 if complet else MANCHE_COURTE)
+		var resultat: Dictionary = jeu["resultat"]
+		verifier(int(resultat["manche"]) >= 1, "%s : la partie n'a pas démarré" % s["nom"])
+		if not complet:
+			continue
 		print(ScenariosDifficulte.ligne(jeu), " (attendu : %s)" % s["attendu"])
+		var classe: String = jeu["qualite"]["classe"]
 		verifier(
 			bool(jeu["tirage_conforme"]),
-			(
-				"graine %d : le tirage est %s, pas %s"
-				% [s["graine"], jeu["qualite"]["classe"], s["classe"]]
-			)
+			"graine %d : le tirage est %s, pas %s" % [s["graine"], classe, s["classe"]]
 		)
 		if ScenariosDifficulte.GARDE:
 			verifier(

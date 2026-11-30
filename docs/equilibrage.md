@@ -256,8 +256,9 @@ dont la classe de tirage fixe l'issue attendue : **chanceux → victoire, moyen 
   peu commune.
 - **Mesures d'un tirage** : bonnes armes et part dans l'arsenal, bonnes améliorations et part, améliorations de revenu, or
   dépensé et or gagné (bilan de la partie).
-- **Classes** (`QualiteTirage.SEUILS`) : chanceux = 3 bonnes armes, 30 bonnes améliorations et 22 revenus au moins ; pauvre =
-  moins de 2 bonnes armes ou moins de 12 revenus ; moyen sinon. Calibrés sur la boutique à 4 offres, à reprendre sur celle à 8.
+- **Classes** (`QualiteTirage.SEUILS`) : chanceux = 3 bonnes armes, 38 bonnes améliorations et 30 revenus au moins ; pauvre =
+  moins de 2 bonnes armes ou moins de 15 revenus ; moyen sinon. Calibrés sur le robot « bonne » et la boutique à 8 offres
+  (T12.12), graines 1 à 50 ; ils ne disent rien du robot « raisonnable » (voir la mesure).
 - **Rapport** : `godot --headless --path . --script res://tools/scenarios_difficulte.gd -- --graines 10 --strategie bonne
 --sortie <fichier>` ; `--depuis <fichier>` requalifie sans rejouer (changer un seuil ne coûte pas dix minutes) ;
   `--scenarios` rejoue `ScenariosDifficulte.TOUS`.
@@ -265,6 +266,22 @@ dont la classe de tirage fixe l'issue attendue : **chanceux → victoire, moyen 
   annoncée et imprime l'issue), à `true` (garde : l'issue attendue est aussi exigée). À passer à `true` quand T12.9 aura
   trouvé son levier de puissance : le scénario « chanceux gagne » est une cible, pas un acquis.
 
-Mesure du 30/11/2026, robot « bonne », graines 1 à 10, boutique à 4 offres, mur ×2,8 : 1 à 3 bonnes armes sur 8 portées,
-22 à 36 bonnes améliorations, 5 à 28 revenus (jamais 30). Classes : 2 chanceux, 3 moyens, 5 pauvres. Issues : 8 graines
-atteignent le boss, aucune ne le bat, les graines 2 et 6 (5 et 10 revenus) tombent en manches 24 et 26.
+Mesure du 30/11/2026, boutique à 8 offres (T12.12), mur ×2,8, graines 1 à 50 :
+
+| Robot       | Tirages (chanceux / moyen / pauvre) | Issues par classe                                                                                               |
+| ----------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| bonne       | 14 / 33 / 3                         | aucune victoire ; boss atteint : 14/14 chanceux, 31/33 moyens, 1/3 pauvres ; perdus avant : 2 moyens, 2 pauvres |
+| raisonnable | 22 / 15 / 13 (seuils de « bonne »)  | 22 victoires sur 50, réparties sur toutes les classes ; 5 perdus avant le boss                                  |
+
+- **Aujourd'hui aucun tirage « chanceux » ne bat le boss avec la « bonne »** : le scénario « chanceux gagne » est la cible de T12.9.
+  Le tirage moyen atteint bien le boss (31 sur 33) ; les perdants sont les graines 13, 44 (moyens, manches 26 et 25) et 17, 43
+  (pauvres, manches 24 et 9).
+- **À signaler à T12.9** : le robot « raisonnable » bat le boss 22 fois sur 50, la « bonne » jamais. Il bâtit 6 armes et achète
+  55 à 72 améliorations distinctes (63 à 256 revenus) contre 25 à 51 (14 à 44 revenus) pour la « bonne » : la victoire vient du volume d'améliorations de
+  fin de partie, que le robot « bonne » ne cumule pas. Les classes de tirage sont calées sur la « bonne » seule.
+- **Limite** : un tirage se qualifie sur ce que le robot a porté jusqu'à la fin de sa partie ; une mort précoce (graine 43, manche 9)
+  donne mécaniquement peu d'objets. Voulu pour les scénarios (c'est le tirage « pauvre » que l'on veut voir perdre), à garder en tête
+  pour les graines qui meurent tôt.
+- **Rejeu** : six scénarios dans `ScenariosDifficulte.TOUS` (graines 45 et 11 chanceuses, 1 et 10 moyennes, 43 et 17 pauvres).
+  Parties complètes : `tools/scenarios_difficulte.gd -- --scenarios` (code de sortie 1 au moindre écart, quelques minutes) ou
+  `SCENARIOS_COMPLETS=1` devant le lanceur de tests ; la suite ordinaire ne joue que leurs premières manches.

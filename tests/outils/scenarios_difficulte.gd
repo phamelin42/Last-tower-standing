@@ -15,9 +15,8 @@ extends RefCounted
 ##   de puissance : tant que le boss est invincible, le scénario « chanceux gagne » est une cible.
 
 const GARDE := false
-## Vrai tant que les graines attendent la boutique à 8 offres (T12.12) : `TOUS` peut être vide.
-## Le passer à `false` en remplissant `TOUS`.
-const ATTEND_BOUTIQUE := true
+## Vrai si `TOUS` peut être vide (graines pas encore choisies) ; `false` depuis T12.12.
+const ATTEND_BOUTIQUE := false
 
 const VICTOIRE := "victoire"
 const BOSS_ATTEINT := "boss_atteint"
@@ -31,10 +30,54 @@ const ISSUE_DE_CLASSE := {
 	QualiteTirage.PAUVRE: PERDU_AVANT_BOSS,
 }
 
-## `{nom, graine, strategie, classe, attendu}`. Les graines sont choisies sur la boutique de la
-## version courante du catalogue (`tools/scenarios_difficulte.gd` les trouve) ; vide tant que la
-## boutique à 8 offres (T12.12) n'est pas fusionnée.
-const TOUS: Array[Dictionary] = []
+## `{nom, graine, strategie, classe, attendu}`, robot « bonne », boutique à 8 offres (T12.12), choisis
+## sur les graines 1 à 50 (docs/equilibrage.md). Chanceux : les tirages les plus riches (51 et 42
+## bonnes améliorations, 44 et 42 revenus). Pauvres : la graine 43 (0 bonne amélioration, 1 revenu,
+## perdue en manche 9) et la 17 (14 revenus, perdue en manche 24).
+const TOUS: Array[Dictionary] = [
+	{
+		"nom": "chanceux_riche",
+		"graine": 45,
+		"strategie": "bonne",
+		"classe": QualiteTirage.CHANCEUX,
+		"attendu": VICTOIRE,
+	},
+	{
+		"nom": "chanceux_revenus",
+		"graine": 11,
+		"strategie": "bonne",
+		"classe": QualiteTirage.CHANCEUX,
+		"attendu": VICTOIRE,
+	},
+	{
+		"nom": "moyen_ordinaire",
+		"graine": 1,
+		"strategie": "bonne",
+		"classe": QualiteTirage.MOYEN,
+		"attendu": BOSS_ATTEINT,
+	},
+	{
+		"nom": "moyen_second",
+		"graine": 10,
+		"strategie": "bonne",
+		"classe": QualiteTirage.MOYEN,
+		"attendu": BOSS_ATTEINT,
+	},
+	{
+		"nom": "pauvre_extreme",
+		"graine": 43,
+		"strategie": "bonne",
+		"classe": QualiteTirage.PAUVRE,
+		"attendu": PERDU_AVANT_BOSS,
+	},
+	{
+		"nom": "pauvre_en_revenu",
+		"graine": 17,
+		"strategie": "bonne",
+		"classe": QualiteTirage.PAUVRE,
+		"attendu": PERDU_AVANT_BOSS,
+	},
+]
 
 const GABARIT_LIGNE := (
 	"graine %3d %-11s | %-7s | armes bonnes %d/%d, améliorations bonnes %d/%d, revenus %2d"

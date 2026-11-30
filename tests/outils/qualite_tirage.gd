@@ -25,15 +25,15 @@ const RARETES_BONNES: Array[int] = [
 ## Seuils des classes. Chanceux : au moins `chanceux_armes` bonnes armes, `chanceux_ameliorations`
 ## bonnes améliorations et `chanceux_revenus` améliorations de revenu. Pauvre : moins de
 ## `pauvre_armes` bonnes armes ou moins de `pauvre_revenus` revenus. Calibrés sur le robot
-## « bonne », graines 1 à 10 de la boutique à 4 offres (docs/equilibrage.md) : il porte 1 à 3
-## bonnes armes sur 8, 22 à 36 bonnes améliorations et 5 à 28 revenus (jamais les 30 que les
-## robots visent). À reprendre sur la boutique à 8 offres (T12.12).
+## « bonne », graines 1 à 50 de la boutique à 8 offres (docs/equilibrage.md) : 14 tirages chanceux,
+## 33 moyens, 3 pauvres. Ils valent pour ce robot : le « raisonnable » n'achète pas les mêmes
+## objets (6 armes, plus d'améliorations), sa classe ne dit donc rien de son issue.
 const SEUILS := {
 	"chanceux_armes": 3,
-	"chanceux_ameliorations": 30,
-	"chanceux_revenus": 22,
+	"chanceux_ameliorations": 38,
+	"chanceux_revenus": 30,
 	"pauvre_armes": 2,
-	"pauvre_revenus": 12,
+	"pauvre_revenus": 15,
 }
 
 
