@@ -262,7 +262,7 @@ func test_ids_uniques_et_en_snake_case_sur_armes_et_ameliorations() -> void:
 func test_noms_uniques_et_non_vides() -> void:
 	var vus := {}
 	for objet: Dictionary in armes + ameliorations:
-		var nom: String = objet["nom"]
+		var nom: String = NomsOffres.nom(String(objet["id"]))
 		verifier(not nom.strip_edges().is_empty(), "nom vide : %s" % objet["id"])
 		verifier_faux(vus.has(nom), "nom en double : %s" % nom)
 		vus[nom] = true
@@ -282,7 +282,7 @@ func test_typographie_francaise_des_textes_visibles() -> void:
 	var avant_ponctuation := RegEx.create_from_string("(?<!\\x{00A0})[:;?!]")
 	var textes: Array[String] = []
 	for objet: Dictionary in armes + ameliorations:
-		textes.append(objet["nom"])
+		textes.append(NomsOffres.nom(String(objet["id"])))
 		textes.append(objet["description"])
 	for famille: Dictionary in _familles():
 		textes.append(famille["nom"])
@@ -307,7 +307,15 @@ func test_la_typographie_detecte_une_espace_ordinaire_avant_deux_points() -> voi
 func test_aucun_nom_de_la_map_d_origine() -> void:
 	var textes: Array[String] = []
 	for objet: Dictionary in armes + ameliorations:
-		textes.append(String(objet["id"]) + " " + objet["nom"] + " " + objet["description"])
+		textes.append(
+			(
+				String(objet["id"])
+				+ " "
+				+ NomsOffres.nom(String(objet["id"]))
+				+ " "
+				+ objet["description"]
+			)
+		)
 	for famille: Dictionary in _familles():
 		textes.append(String(famille["id"]) + " " + famille["nom"])
 	textes.append(String(ennemis["convoi"]["id"]) + " " + ennemis["convoi"]["nom"])

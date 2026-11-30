@@ -147,7 +147,7 @@ func test_les_87_ameliorations_ont_un_id_un_nom_une_image_et_une_description_uni
 		verifier_egal(amelioration["id"], id, "la clé est l'id")
 		verifier(not ids.has(id), "%s : id en double" % id)
 		ids[id] = true
-		var nom: String = amelioration["nom"]
+		var nom: String = NomsOffres.nom(id)
 		verifier(nom.length() > 2 and not noms.has(nom), "%s : nom « %s »" % [id, nom])
 		noms[nom] = true
 		var texte: String = amelioration["description"]
@@ -229,7 +229,7 @@ func test_chaque_nouvelle_amelioration_a_un_nom_et_une_description_uniques() -> 
 	var noms: Dictionary = {}
 	for id: String in _donnees.ameliorations:
 		var amelioration: Dictionary = _donnees.ameliorations[id]
-		var nom: String = amelioration["nom"]
+		var nom: String = NomsOffres.nom(id)
 		verifier(nom.length() > 2, "%s : un nom" % id)
 		verifier(not noms.has(nom), "%s : le nom « %s » est déjà pris" % [id, nom])
 		noms[nom] = id

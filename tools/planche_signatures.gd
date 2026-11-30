@@ -235,9 +235,9 @@ func _case(planche: Image, rect: Rect2i) -> void:
 
 
 ## Le rappel d'une arme du lot 8 : son nom, son projectile et deux images de son impact.
-func _vignette(planche: Image, origine: Vector2i, id: String, arme: Dictionary) -> void:
+func _vignette(planche: Image, origine: Vector2i, id: String, _arme: Dictionary) -> void:
 	_cadre(planche, origine, VIGNETTE)
-	_texte.ecrire(planche, String(arme["nom"]), origine + Vector2i(8, 4), 11, TEXTE)
+	_texte.ecrire(planche, NomsOffres.nom(id), origine + Vector2i(8, 4), 11, TEXTE)
 	var s: Dictionary = SignaturesArmes.de(id)
 	var fiche: Dictionary = Fiches.de(id)
 	var y: int = origine.y + 22
@@ -261,7 +261,7 @@ func _carte(planche: Image, origine: Vector2i, id: String, arme: Dictionary) -> 
 	var s: Dictionary = SignaturesArmes.de(id)
 	var fiche: Dictionary = Fiches.de(id)
 	var teinte: Color = _teinte_rarete(arme)
-	_texte.ecrire(planche, String(arme["nom"]), origine + Vector2i(10, 8), 14, TEXTE)
+	_texte.ecrire(planche, NomsOffres.nom(id), origine + Vector2i(10, 8), 14, TEXTE)
 	_pastille_statut(planche, origine + Vector2i(CARTE.x - 26, 18), s)
 	if _tardive(arme):
 		_insigne(planche, origine + Vector2i(CARTE.x - INSIGNE.x - 40, 6), int(arme["rarete"]))

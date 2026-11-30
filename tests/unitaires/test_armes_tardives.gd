@@ -75,7 +75,7 @@ func test_chaque_arme_tardive_a_un_nom_original_et_une_description() -> void:
 	var origine := FileAccess.get_file_as_string(DOC_ORIGINE).to_lower()
 	for id: String in _tardives():
 		var arme: Dictionary = d.armes[id]
-		var nom := str(arme["nom"])
+		var nom := NomsOffres.nom(id)
 		verifier(not nom.is_empty(), "%s : nom" % id)
 		verifier(
 			not origine.contains(nom.to_lower()),

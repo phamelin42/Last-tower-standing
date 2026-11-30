@@ -626,7 +626,7 @@ func _construire_marche_noir() -> void:
 		repere.add_child(CategorieOffre.creer_ruban(categorie, "Ruban"))
 		choix.add_child(repere)
 		var bouton := _bouton(Callable(self, "_choisir_noir").bind(id))
-		bouton.text = tr("BOUTIQUE_CHOISIR") % str(amelio["nom"])
+		bouton.text = tr("BOUTIQUE_CHOISIR") % NomsOffres.nom(id)
 		bouton.tooltip_text = _infobulle(amelio, Types.Genre.AMELIORATION)
 		bouton.icon = ImageOffre.texture(id)
 		bouton.expand_icon = true
@@ -671,7 +671,7 @@ func _afficher_carte(i: int, offre: Dictionary, vue: VueArene) -> void:
 		"%s %s" % [Apparence.symbole_rarete(rarete), tr(Apparence.cle_libelle_rarete(rarete))]
 	)
 	_raretes[i].add_theme_color_override("font_color", Apparence.couleur_rarete(rarete))
-	_noms[i].text = str(entree.get("nom", offre["id"]))
+	_noms[i].text = NomsOffres.nom(str(offre["id"]))
 	var infobulle := _infobulle(entree, genre)
 	# La ligne du prix dit l'état de l'offre : vendue, ou l'or qui manque (jamais la couleur seule).
 	_prix[i].text = tr("BOUTIQUE_PRIX") % Nombres.groupe(prix)
@@ -917,7 +917,7 @@ func _entree(id: String, genre: int) -> Dictionary:
 ## carte, pour les endroits où l'offre n'a pas de carte.
 func _infobulle(entree: Dictionary, genre: int) -> String:
 	var morceaux := PackedStringArray()
-	morceaux.append(str(entree.get("nom", "")))
+	morceaux.append(NomsOffres.nom(str(entree.get("id", ""))))
 	var mot := CategorieOffre.mot(_categorie(str(entree.get("id", "")), genre))
 	if not mot.is_empty():
 		morceaux.append(mot)

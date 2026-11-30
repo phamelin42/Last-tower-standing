@@ -244,7 +244,7 @@ func test_quatre_cartes_avec_nom_rarete_prix_et_description_en_infobulle() -> vo
 		var entree: Dictionary = (
 			_donnees.armes[id] if offre["genre"] == Types.Genre.ARME else _donnees.ameliorations[id]
 		)
-		var nom: String = entree["nom"]
+		var nom: String = NomsOffres.nom(id)
 		var description: String = entree["description"]
 		verifier(texte.contains(nom), "carte %d : le nom" % i)
 		var infobulle := (_ui.find_child("Carte%d" % i, true, false) as Control).tooltip_text
@@ -291,14 +291,14 @@ func test_chaque_arme_et_amelioration_reelle_s_affiche_en_boucle() -> void:
 		vue.offres[0] = _offre(id, Types.Genre.ARME, Types.Rarete.COMMUNE, 100)
 		_ui.afficher(vue)
 		var arme: Dictionary = _donnees.armes[id]
-		var nom: String = arme["nom"]
+		var nom: String = NomsOffres.nom(id)
 		verifier(_texte_carte(0).contains(nom), "arme %s" % id)
 	for id: String in _donnees.ameliorations:
 		var vue := _vue()
 		vue.offres[3] = _offre(id, Types.Genre.AMELIORATION, Types.Rarete.COMMUNE, 100)
 		_ui.afficher(vue)
 		var amelio: Dictionary = _donnees.ameliorations[id]
-		var nom: String = amelio["nom"]
+		var nom: String = NomsOffres.nom(id)
 		verifier(_texte_carte(3).contains(nom), "amélioration %s" % id)
 
 
@@ -711,7 +711,7 @@ func test_chaque_arme_de_la_grille_a_une_infobulle_et_son_repere_de_categorie() 
 	for i: int in cases.size():
 		var entree: Dictionary = _donnees.armes[ids[i]]
 		verifier(
-			cases[i].tooltip_text.contains(str(entree["nom"])), "nom en infobulle : %s" % ids[i]
+			cases[i].tooltip_text.contains(NomsOffres.nom(ids[i])), "nom en infobulle : %s" % ids[i]
 		)
 		verifier(cases[i].tooltip_text.contains("Arme"), "mot de la catégorie : %s" % ids[i])
 		verifier(cases[i].tooltip_text.contains(str(entree["description"])), "détail : %s" % ids[i])

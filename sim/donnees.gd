@@ -484,7 +484,6 @@ static func _valider_ameliorations(liste: Array, ids: Dictionary, err: Array[Str
 			continue
 		var a: Dictionary = entree
 		_identifiant(a, f, ch, err, ids)
-		_texte(a, "nom", f, ch, err)
 		_texte(a, "description", f, ch, err)
 		_nom_enum(a, "rarete", Types.NOMS_RARETES, f, ch, err)
 		_nombre(a, _ent("prix", 0.0), f, ch, err)
