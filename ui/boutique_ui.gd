@@ -10,6 +10,8 @@ extends Control
 ## Le panneau vient de se replier (`true`) ou de se déplier : la mise en page de la partie
 ## recalcule la zone libre de l'arène.
 signal repli_change(replie: bool)
+## La hauteur du bandeau a changé (un nom passe à la ligne) : la mise en page de la partie la relit.
+signal hauteur_changee
 
 ## Actions d'entrée : `project.godot` (T2.7) les déclare, liées à 1 à 4 et R. Les lire comme
 ## actions plutôt que comme touches laisse la lectrice les reconfigurer.
@@ -147,7 +149,7 @@ func _construire_bandeau() -> void:
 	_bandeau.add_theme_stylebox_override("panel", _style_bandeau())
 	add_child(_bandeau)
 	# Sa hauteur change quand les noms passent à la ligne : le bouton de repli la suit.
-	_bandeau.minimum_size_changed.connect(_placer_repli)
+	_bandeau.minimum_size_changed.connect(_sur_hauteur_bandeau)
 	var rangee := HBoxContainer.new()
 	_bandeau.add_child(rangee)
 	var lignes := VBoxContainer.new()
@@ -287,6 +289,11 @@ func _raccourci_repli() -> String:
 
 
 ## Le bouton se pose juste au-dessus du bandeau déplié, ou au ras du bas une fois replié.
+func _sur_hauteur_bandeau() -> void:
+	_placer_repli()
+	hauteur_changee.emit()
+
+
 func _placer_repli() -> void:
 	var dessous := 0.0 if _replie else _bandeau.get_combined_minimum_size().y
 	_bouton_repli.offset_bottom = -(dessous + MiseEnPage.MARGE)

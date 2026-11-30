@@ -233,7 +233,6 @@ func test_les_cartes_les_plus_chargees_tiennent_a_chaque_resolution_et_a_75_et_1
 			)
 			for i: int in NB_OFFRES:
 				var carte := jeu.boutique.find_child("Carte%d" % i, true, false) as Control
-				var bouton := carte.find_children("*", "Button", true, false)[0] as Control
 				for nom: String in ["Nom", "Rarete", "Prix"]:
 					var libelle := jeu.boutique.find_child("%s%d" % [nom, i], true, false) as Label
 					var rect := libelle.get_global_rect()
@@ -241,10 +240,14 @@ func test_les_cartes_les_plus_chargees_tiennent_a_chaque_resolution_et_a_75_et_1
 						carte.get_global_rect().grow(0.5).encloses(rect),
 						"%s, carte %d : %s reste dans la carte" % [contexte, i, nom]
 					)
-					verifier_faux(
-						rect.intersects(bouton.get_global_rect()),
-						"%s, carte %d : %s ne passe pas sous le bouton" % [contexte, i, nom]
-					)
+				# La carte entière est le bouton d'achat (T12.12) : la rareté et la touche, côte à côte
+				# sur la même ligne, ne se recouvrent pas.
+				var rarete := jeu.boutique.find_child("Rarete%d" % i, true, false) as Label
+				var touche := jeu.boutique.find_child("Touche%d" % i, true, false) as Label
+				verifier_faux(
+					rarete.get_global_rect().intersects(touche.get_global_rect()),
+					"%s, carte %d : la touche ne recouvre pas la rareté" % [contexte, i]
+				)
 			_liberer(jeu)
 
 
