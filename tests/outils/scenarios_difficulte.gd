@@ -4,8 +4,9 @@ extends RefCounted
 ## partie où on trouve un peu toutes les bonnes armes et améliorations, il faut aussi trouver
 ## suffisamment d'améliorations d'income. » Plutôt qu'une médiane de graines, chaque scénario fixe
 ## une graine, un robot, la classe de tirage qu'elle donne (`QualiteTirage`) et l'issue attendue :
-## un tirage chanceux gagne en `DUREE_BOSS_MAX_S` de combat, un tirage moyen atteint le boss sans
-## le vaincre à temps, un tirage pauvre perd avant lui.
+## un bon tirage (chanceux ou moyen) gagne en `DUREE_BOSS_MAX_S` de combat, un tirage pauvre perd
+## avant le boss. Phil (01/12/2026) : « les parties où on atteint le boss sans le battre doivent
+## être rares » : plus d'issue intermédiaire attendue, mais un plafond statistique.
 ##
 ## Deux modes (`GARDE`) :
 ## - rapport (`false`) : les parties complètes vérifient seulement que chaque tirage est de la
@@ -31,45 +32,42 @@ const MORT_AVANT := "mort_avant"
 const DEVENIRS: Array[String] = [VICTOIRE_RAPIDE, VICTOIRE_LENTE, BOSS_NON_BATTU, MORT_AVANT]
 const ISSUES: Array[String] = [VICTOIRE, BOSS_ATTEINT, PERDU_AVANT_BOSS]
 
-## Issue attendue par classe de tirage : la règle de Phil, une fois pour toutes.
+## Part maximale, sur les 50 graines, des parties qui atteignent le boss sans le vaincre en
+## `DUREE_BOSS_MAX_S` (lentes ou invaincues). Proposition de seuil, à confirmer par Phil.
+const PART_BOSS_SANS_VICTOIRE_MAX := 0.10
+
+## Issue attendue par classe de tirage (Phil, 01/12/2026 : deux issues seulement).
 const ISSUE_DE_CLASSE := {
 	QualiteTirage.CHANCEUX: VICTOIRE,
-	QualiteTirage.MOYEN: BOSS_ATTEINT,
+	QualiteTirage.MOYEN: VICTOIRE,
 	QualiteTirage.PAUVRE: PERDU_AVANT_BOSS,
 }
 
 ## `{nom, graine, strategie, classe, attendu}`, robot « bonne » (T12.9c, relance dès la manche 14),
-## boutique à 8 offres, choisis sur les graines 1 à 50 (docs/equilibrage.md). Chanceux : tirages
-## riches dont le boss tombe en 24 et 50 s. Moyens : le boss n'est vaincu qu'en 1 365 et 1 630 s
-## (au-delà de la limite). Pauvres : 2 et 20 revenus, perdus en manches 9 et 24.
+## boutique à 8 offres, courbe D25 (T12.13), choisis sur les graines 1 à 50 (docs/equilibrage.md).
+## Victoires : un tirage chanceux (boss en 104 s) et deux moyens (108 s et 545 s). Défaites : 2 et
+## 20 revenus perdus en manche 9, puis 22 et 28, donc deux après la manche 20.
 const TOUS: Array[Dictionary] = [
 	{
 		"nom": "chanceux_riche",
-		"graine": 45,
+		"graine": 25,
 		"strategie": "bonne",
 		"classe": QualiteTirage.CHANCEUX,
 		"attendu": VICTOIRE,
 	},
 	{
-		"nom": "chanceux_revenus",
-		"graine": 13,
+		"nom": "moyen_rapide",
+		"graine": 45,
 		"strategie": "bonne",
-		"classe": QualiteTirage.CHANCEUX,
+		"classe": QualiteTirage.MOYEN,
 		"attendu": VICTOIRE,
 	},
 	{
 		"nom": "moyen_lent",
-		"graine": 1,
-		"strategie": "bonne",
-		"classe": QualiteTirage.MOYEN,
-		"attendu": BOSS_ATTEINT,
-	},
-	{
-		"nom": "moyen_tres_lent",
 		"graine": 20,
 		"strategie": "bonne",
 		"classe": QualiteTirage.MOYEN,
-		"attendu": BOSS_ATTEINT,
+		"attendu": VICTOIRE,
 	},
 	{
 		"nom": "pauvre_extreme",
@@ -81,6 +79,13 @@ const TOUS: Array[Dictionary] = [
 	{
 		"nom": "pauvre_en_revenu",
 		"graine": 10,
+		"strategie": "bonne",
+		"classe": QualiteTirage.PAUVRE,
+		"attendu": PERDU_AVANT_BOSS,
+	},
+	{
+		"nom": "pauvre_tardif",
+		"graine": 47,
 		"strategie": "bonne",
 		"classe": QualiteTirage.PAUVRE,
 		"attendu": PERDU_AVANT_BOSS,
@@ -102,6 +107,22 @@ static func issue(d: Donnees, resultat: Dictionary) -> String:
 	if int(resultat["manche"]) >= int(d.partie["manche_boss"]):
 		return BOSS_ATTEINT
 	return PERDU_AVANT_BOSS
+
+
+## Part des parties (`brut` : devenir → nombre) qui atteignent le boss sans le vaincre en
+## `DUREE_BOSS_MAX_S` : victoire lente ou boss jamais battu.
+static func part_boss_sans_victoire(brut: Dictionary) -> float:
+	var total := 0
+	for cas: String in DEVENIRS:
+		total += int(brut.get(cas, 0))
+	if total == 0:
+		return 0.0
+	var sans := int(brut.get(VICTOIRE_LENTE, 0)) + int(brut.get(BOSS_NON_BATTU, 0))
+	return float(sans) / float(total)
+
+
+static func boss_sans_victoire_assez_rare(brut: Dictionary) -> bool:
+	return part_boss_sans_victoire(brut) <= PART_BOSS_SANS_VICTOIRE_MAX
 
 
 ## Un des quatre `DEVENIRS` d'une partie rendue par `SimulationEquilibrage.jouer`.

@@ -100,7 +100,8 @@ func _jouer(
 	if sortie != "":
 		var f := FileAccess.open(sortie, FileAccess.WRITE)
 		f.store_string(JSON.stringify(archive))
-	_resume(par_classe, brut)
+	if not _resume(par_classe, brut):
+		ecarts += 1
 	return 1 if ecarts > 0 else 0
 
 
@@ -134,8 +135,7 @@ func _requalifier(d: Donnees, chemin: String) -> int:
 		issues[jeu["issue"]] = int(issues.get(jeu["issue"], 0)) + 1
 		par_classe[classe] = issues
 		_compter(d, r, brut)
-	_resume(par_classe, brut)
-	return 0
+	return 0 if _resume(par_classe, brut) else 1
 
 
 func _compter(d: Donnees, resultat: Dictionary, brut: Dictionary) -> void:
@@ -144,7 +144,8 @@ func _compter(d: Donnees, resultat: Dictionary, brut: Dictionary) -> void:
 
 
 ## La répartition brute d'abord (la difficulté réelle, sans grille de classes), puis par classe.
-func _resume(par_classe: Dictionary, brut: Dictionary) -> void:
+## Rend faux si la part « boss atteint sans victoire en 600 s » dépasse son plafond (Phil, 01/12).
+func _resume(par_classe: Dictionary, brut: Dictionary) -> bool:
 	print("--- répartition brute ---")
 	var total := 0
 	for cas: String in ScenariosDifficulte.DEVENIRS:
@@ -160,3 +161,16 @@ func _resume(par_classe: Dictionary, brut: Dictionary) -> void:
 		for issue: String in issues:
 			n += int(issues[issue])
 		print("%-8s : %2d graine(s) %s" % [classe, n, issues])
+	var part := ScenariosDifficulte.part_boss_sans_victoire(brut)
+	var rare := ScenariosDifficulte.boss_sans_victoire_assez_rare(brut)
+	print(
+		(
+			"boss atteint sans victoire en 600 s : %.0f %% (plafond %.0f %%) : %s"
+			% [
+				100.0 * part,
+				100.0 * ScenariosDifficulte.PART_BOSS_SANS_VICTOIRE_MAX,
+				"ok" if rare else "TROP FRÉQUENT"
+			]
+		)
+	)
+	return rare
