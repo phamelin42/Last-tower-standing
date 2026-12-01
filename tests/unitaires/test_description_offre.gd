@@ -244,8 +244,8 @@ func test_une_arme_dit_son_type_ses_degats_sa_recharge_sa_portee_et_sa_cible() -
 	var ligne := _ligne("lame_de_fil", Types.Genre.ARME)
 	for attendu: String in [
 		"Tranchant",
-		"30,6 dégâts toutes les 0,8 s",
-		"portée 500",
+		"56 dégâts toutes les 0,8 s",
+		"portée 1" + FINE + "250",
 	]:
 		verifier(ligne.contains(attendu), "« %s » absent de « %s »" % [attendu, ligne])
 	verifier_faux(
@@ -277,22 +277,14 @@ func test_le_ciblage_ne_s_ecrit_que_s_il_change_du_plus_proche() -> void:
 
 
 func test_l_efficacite_contre_l_armure_se_lit_dans_l_infobulle_pas_dans_la_ligne() -> void:
-	# `efficacite.json` : chaque type dit toutes ses armures non neutres, avantages et faiblesses
-	# (équité des types, 30/11/2026) ; l'armure « aucune » et le boss restent neutres.
+	# `efficacite.json` (table de la map, 01/12/2026) : chaque type dit ses armures non neutres, une
+	# seule (×2) sauf le chaos qui n'en a aucune ; l'armure « aucune » et le boss restent neutres.
 	var attendu := {
 		"lame_de_fil": "×2 contre armure moyenne",
-		"arbalete_de_bureau":
-		(
-			"×2 contre armure légère · ×1,15 contre armure moyenne"
-			+ " · ×1,15 contre armure lourde · ×1,15 contre armure fortifiée"
-		),
+		"arbalete_de_bureau": "×2 contre armure légère",
 		"etincelle_runique": "×2 contre armure lourde",
 		"bombarde_de_poche": "×2 contre armure fortifiée",
-		"de_pipe":
-		(
-			"×1,5 contre armure légère · ×1,4 contre armure moyenne"
-			+ " · ×1,3 contre armure lourde · ×1,3 contre armure fortifiée"
-		),
+		"de_pipe": "",
 	}
 	for id: String in attendu:
 		var entree: Dictionary = _donnees.armes[id]
@@ -306,7 +298,7 @@ func test_l_efficacite_contre_l_armure_se_lit_dans_l_infobulle_pas_dans_la_ligne
 
 func test_les_milliers_se_separent_par_une_espace_fine() -> void:
 	var ligne := _ligne("grande_bombarde", Types.Genre.ARME)
-	verifier(ligne.contains("1" + FINE + "087,8 dégâts"), "1 087,8 : %s" % ligne)
+	verifier(ligne.contains("1" + FINE + "200 dégâts"), "1 200 : %s" % ligne)
 
 
 func test_le_rebond_dit_le_nombre_de_cibles_et_la_perte_par_saut() -> void:
@@ -370,13 +362,13 @@ func test_les_statistiques_a_rendement_decroissant_le_disent() -> void:
 	var armure := _ligne("plaques_de_laiton", Types.Genre.AMELIORATION)
 	verifier(armure.contains("−13" + NBSP + "% de dégâts reçus"), armure)
 	var esquive := _ligne("meurtrieres_biaisees", Types.Genre.AMELIORATION)
-	verifier(esquive.contains("7,4" + NBSP + "%"), esquive)
+	verifier(esquive.contains("9,1" + NBSP + "%"), esquive)
 	verifier(esquive.contains("décroissant"), esquive)
 
 
 func test_le_revenu_dit_ce_qu_il_multiplie_et_la_periode() -> void:
 	var fixe := _ligne("cagnotte_du_guet", Types.Genre.AMELIORATION)
-	verifier(fixe.contains("+4 or toutes les 10 s"), fixe)
+	verifier(fixe.contains("+10 or toutes les 10 s"), fixe)
 	var mult := _ligne("livre_de_comptes", Types.Genre.AMELIORATION)
 	verifier(mult.contains("revenu acheté"), mult)
 	verifier(mult.contains("base"), mult)
@@ -776,12 +768,12 @@ func test_la_ligne_d_un_palier_de_type_dit_les_communes_du_meme_type_et_le_plafo
 		NBSP, " "
 	)
 	verifier(plat.contains("+5 % de dégâts par arme commune du même type possédée"), plat)
-	verifier(plat.contains("×20"), "le plafond du produit : " + plat)
+	verifier(plat.contains("×50"), "le plafond du produit : " + plat)
 
 
 func test_la_ligne_d_une_croissance_dit_le_pas_de_partie_et_le_total_maximal() -> void:
 	var plat := _ligne("metronome_patient", Types.Genre.AMELIORATION).replace(NBSP, " ")
-	verifier(plat.contains("+2 % de dégâts par tranche de 30 s de partie, jusqu’à +30 %"), plat)
+	verifier(plat.contains("+1 % de dégâts par tranche de 30 s de partie, jusqu’à +30 %"), plat)
 	verifier_faux(plat.contains("du même type"), "le global compte les communes de tous les types")
 
 

@@ -531,6 +531,8 @@ static func _valider_boutique(b: Dictionary, err: Array[String]) -> void:
 		var relance: Dictionary = b["relance"]
 		for spec: Dictionary in [_ent("cout_depart", 0.0), _ent("increment", 0.0)]:
 			_nombre(relance, spec, f, "relance", err)
+		if relance.has("remise_a_zero"):
+			_booleen(relance, "remise_a_zero", f, "relance", err)
 	var noir_ok := _objet(b, "marche_noir", f, "", err)
 	if noir_ok:
 		var noir: Dictionary = b["marche_noir"]

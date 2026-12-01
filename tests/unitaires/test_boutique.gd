@@ -388,22 +388,34 @@ func test_relance_a_zero_or_refusee_offres_inchangees() -> void:
 	verifier_egal(b.cout_relance, 50)
 
 
-func test_les_relances_coutent_50_puis_75_puis_100() -> void:
+func test_les_relances_coutent_50_puis_60_puis_70() -> void:
 	var d := _donnees_reelles()
 	var b := _boutique(d)
 	b.nouvelle_manche(1, 0)
 	var eco := _eco(d, 1000)
-	var attendus: Array[int] = [50, 75, 100]
+	var attendus: Array[int] = [50, 60, 70]
 	for cout: int in attendus:
 		verifier_egal(b.cout_relance, cout, "coût annoncé")
 		var avant := eco.argent
 		verifier_egal(b.relancer(eco, 0)[0], Types.Resultat.OK)
 		verifier_egal(avant - eco.argent, cout, "or débité")
-	verifier_egal(b.cout_relance, 125)
+	verifier_egal(b.cout_relance, 80)
 
 
-func test_le_cout_revient_a_50_a_la_manche_suivante() -> void:
+func test_le_cout_ne_revient_pas_a_50_a_la_manche_suivante_comme_dans_la_map() -> void:
 	var d := _donnees_reelles()
+	var b := _boutique(d)
+	b.nouvelle_manche(1, 0)
+	var eco := _eco(d, 1000)
+	b.relancer(eco, 0)
+	b.relancer(eco, 0)
+	b.nouvelle_manche(2, 0)
+	verifier_egal(b.cout_relance, 70, "la map ne remet jamais le coût à zéro")
+
+
+func test_le_cout_revient_a_50_a_la_manche_suivante_quand_la_donnee_le_demande() -> void:
+	var d := _donnees_reelles()
+	(d.boutique["relance"] as Dictionary)["remise_a_zero"] = true
 	var b := _boutique(d)
 	b.nouvelle_manche(1, 0)
 	var eco := _eco(d, 1000)
@@ -446,7 +458,7 @@ func test_relance_gratuite_consommee_avant_l_or_sans_faire_monter_le_cout() -> v
 	r = b.relancer(eco, 0)
 	verifier_egal(r[0], Types.Resultat.OK)
 	verifier_egal(eco.argent, 950, "la première payante coûte 50")
-	verifier_egal(b.cout_relance, 75)
+	verifier_egal(b.cout_relance, 60)
 
 
 func test_relance_gratuite_marche_meme_sans_or() -> void:

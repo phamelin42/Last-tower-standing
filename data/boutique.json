@@ -32,6 +32,6 @@
 		{"manche": 30, "commune": 23.68, "peu_commune": 24.1, "rare": 26.77, "epique": 9.45, "ancestrale": 10, "souveraine": 6}
 	],
 	"lignes": {"armes": 4, "ameliorations": 4},
-	"relance": {"cout_depart": 50, "increment": 10},
+	"relance": {"cout_depart": 50, "increment": 10, "remise_a_zero": false},
 	"marche_noir": {"raretes_max": "rare"}
 }

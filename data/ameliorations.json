@@ -993,10 +993,6 @@
   "famille": "pv_max",
   "effets": [
    {
-    "stat": "pv_max",
-    "valeur": 400.0
-   },
-   {
     "stat": "pv_max_mult",
     "valeur": 0.25
    }
@@ -1043,18 +1039,14 @@
  },
  {
   "id": "braise_de_phenix",
-  "rarete": "rare",
-  "prix": 1000,
+  "rarete": "epique",
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "pv_max",
   "effets": [
    {
-    "stat": "pv_max",
-    "valeur": 400.0
-   },
-   {
     "stat": "resurrection",
-    "valeur": 100
+    "valeur": 50
    }
   ]
  },
@@ -1094,10 +1086,6 @@
   "famille": "armure",
   "effets": [
    {
-    "stat": "armure",
-    "valeur": 10
-   },
-   {
     "stat": "armure_croissante",
     "max": 45.0,
     "valeur": 1.5
@@ -1112,10 +1100,6 @@
   "famille": "armure",
   "effets": [
    {
-    "stat": "armure",
-    "valeur": 10
-   },
-   {
     "stat": "riposte_statut",
     "statut": "givre",
     "valeur": 1.0
@@ -1129,10 +1113,6 @@
   "categorie": "amelioration",
   "famille": "armure",
   "effets": [
-   {
-    "stat": "armure",
-    "valeur": 10
-   },
    {
     "stat": "riposte_statut",
     "statut": "poison",
@@ -1155,15 +1135,11 @@
  },
  {
   "id": "bouclier_en_eclats",
-  "rarete": "peu_commune",
-  "prix": 400,
+  "rarete": "rare",
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
-   {
-    "stat": "mana_max",
-    "valeur": 400.0
-   },
    {
     "stat": "mana_rupture_etourdit",
     "rayon": 300.0,
@@ -1191,10 +1167,6 @@
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
-   {
-    "stat": "mana_max",
-    "valeur": 800.0
-   },
    {
     "stat": "reduction_tant_que_mana",
     "valeur": 0.25
