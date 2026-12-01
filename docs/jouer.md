@@ -8,6 +8,10 @@ Vous achetez, vous améliorez et vous survivez aux vagues. Le dernier en vie gag
 - **Préparation** : 30 secondes avant la première vague. La boutique est ouverte.
 - **Manches** de 30 secondes. Au début de chaque manche, une nouvelle offre apparaît et une
   famille d'ennemis est tirée au hasard. La difficulté monte.
+- **Difficulté** : jusqu'à la manche 20, les ennemis suivent une table ; ensuite leurs PV et leurs dégâts
+  croissent d'une quantité fixe par manche, et les dégâts qu'ils infligent montent en rampe de ×1
+  (manche 14) à ×3 (manche 30). Tout ennemi est immunisé 2 secondes à l'étourdissement et au gel après
+  un contrôle.
 - **Boss** à la manche 31 : les apparitions normales s'arrêtent, et le boss marche sur votre tour.
   Le tuer vous donne la victoire.
 - **Défaite** : la tour tombe à 0 PV. Vous voyez votre récapitulatif, puis vous pouvez observer
@@ -18,9 +22,12 @@ Vous achetez, vous améliorez et vous survivez aux vagues. Le dernier en vie gag
 
 ## La boutique
 
-- Chaque manche, la boutique propose **4 offres**. Chacune a une rareté : commune, peu commune,
-  rare ou épique. Les offres épiques sont absentes au début et deviennent plus fréquentes au fil
-  des manches.
+- Chaque manche, la boutique propose **8 offres** sur deux lignes de quatre : **quatre armes** en haut,
+  **quatre améliorations** en dessous. Chacune a une rareté : commune, peu commune, rare, épique, puis,
+  en fin de partie, **ancestrale** et **souveraine** (les plus chères : plusieurs milliers d'or). Les
+  raretés hautes sont absentes au début et deviennent plus fréquentes au fil des manches.
+- **Niveaux d'arme** : acheter une arme que vous portez déjà la fait monter de niveau (elle ne s'empile
+  plus) ; l'offre indique « niv. N → N + 1 » et les dégâts gagnés. Il n'y a plus de vente.
 - Une offre achetée disparaît de l'offre en cours.
 - **Acheter vite** : les touches **1** à **4** achètent les quatre armes, de gauche à droite, et **5** à **8**
   les quatre améliorations (la touche est écrite sur l'offre) ; **R** relance. **Tout acheter** (touche **T**) prend toutes les offres que votre
@@ -28,8 +35,8 @@ Vous achetez, vous améliorez et vous survivez aux vagues. Le dernier en vie gag
 - **Relancer** renouvelle les huit offres. La première relance payante coûte 50 or, et chaque relance
   payante de la même manche coûte 25 or de plus. Le prix repart de 50 à la manche suivante.
   Certains objets donnent des relances gratuites.
-- **Armes** : vous avez 8 emplacements. Une arme se revend à 50 % de son prix. Les améliorations
-  n'occupent pas d'emplacement.
+- **Armes** : vous avez 8 emplacements. Les armes ne se vendent pas. Les améliorations n'occupent pas
+  d'emplacement.
 - **Marché noir** : un objet spécial. Au lieu d'une offre au hasard, il vous laisse choisir une
   amélioration dans une liste (jusqu'à la rareté rare).
 
@@ -48,6 +55,17 @@ les rappelle. Une arme peut aussi poser des **statuts** sur les ennemis touchés
 étourdissement, vol de vie, vulnérabilité (ils subissent plus de dégâts), malédiction, repoussement, siphon de
 mana, mana au coup. Les effets cumulables ont un plafond : empiler une même altération ne rend pas un ennemi
 sans défense.
+
+Quelques améliorations ancestrales et souveraines ajoutent à **chaque coup** un pourcentage des **PV max**
+de la cible (D24) : le bonus se cumule jusqu'à un plafond et ne pèse presque rien sur le boss.
+
+### Types de dégâts et armures
+
+Chaque ennemi porte une armure (légère, moyenne, lourde, fortifiée, ou aucune ; le boss n'en a pas) et chaque
+type de dégâts a ses forces et ses faiblesses : le **tranchant** frappe double les armures moyennes, le
+**perçant** les légères (et un peu plus que la normale les moyennes, lourdes et fortifiées), le **magique** les
+lourdes, le **siège** les fortifiées, et le **chaos** frappe de 30 à 50 % de plus partout sauf contre
+« aucune ». Les cinq types sont équitables : choisis-en un pour son rôle, pas parce qu'il serait plus fort.
 
 ## La tour qui change d'apparence
 

@@ -165,7 +165,10 @@ func test_un_coup_sur_une_cible_seule_reste_petit_et_ne_lance_presque_rien() -> 
 		_a.vider()
 		verifier(_a.impacter(_element(id), CIBLE, 0.0, false), id)
 		verifier(_a.diametre_max() <= DIAMETRE_MAX_CIBLE_UNIQUE, "%s : au plus 60 px" % id)
-		verifier(_a.particules_actives() <= PARTICULES_MAX, "%s : au plus 8 particules" % id)
+		verifier(
+			_a.particules_actives() <= PARTICULES_MAX,
+			"%s : au plus %d particules" % [id, PARTICULES_MAX]
+		)
 		verifier_egal(_a.gel_restant(), 0.0, "%s : pas un coup de siège, pas de gel" % id)
 		verifier_egal(_a.etats("").size(), 0, "%s : pas d'anneau : la cible est la zone" % id)
 
