@@ -28,14 +28,22 @@ var d: Donnees
 
 
 func avant_chaque() -> void:
-	d = AidesPartie.donnees(
-		{
-			"difficulte.json":
-			[
-				[["paliers"], TABLE_UNIFORME.duplicate(true)],
-				[["apres_table"], APRES_TABLE.duplicate()]
-			]
-		}
+	d = (
+		AidesPartie
+		. donnees(
+			{
+				"difficulte.json":
+				[
+					[["paliers"], TABLE_UNIFORME.duplicate(true)],
+					[["apres_table"], APRES_TABLE.duplicate()],
+					[["lineaire"], {"pv_par_manche": 0.0, "degats_par_manche": 0.0}],
+					[
+						["rampe_degats"],
+						{"manche_debut": 14, "manche_fin": 30, "facteur_final": 1.0}
+					],
+				]
+			}
+		)
 	)
 
 

@@ -2746,3 +2746,5 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 - [ ] **Objectif :** `docs/jouer.md` (niveaux d'arme, raretés tardives), `CREDITS.md` (sons des 15 armes), suivis
       relevés, `tools/verifier.sh` complet, rapport et rétro.
 - **Dépend de :** T12.1 à T12.9 et T12.11.
+
+- [ ] **T12.13 — Courbe linéaire, rampe de dégâts ×1→×3, immunité de tous (D25)** : `data/difficulte.json` (`lineaire`, `multiplicateur_degats`, `apres_table` neutre pour PV et dégâts), `Planning.multiplicateurs`, `Ennemis` (immunité de tous), tests `test_courbe_lineaire`. Appliquée en brouillon ; la cible (au moins 25 boss tués en moins de 600 s sur 50) n'est pas tenue : voir `docs/equilibrage.md`.
