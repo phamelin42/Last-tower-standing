@@ -45,12 +45,13 @@ const ISSUE_DE_CLASSE := {
 
 ## `{nom, graine, strategie, classe, attendu}`, robot « bonne » (T12.9c, relance dès la manche 14),
 ## boutique à 8 offres, courbe D25 (T12.13), choisis sur les graines 1 à 50 (docs/equilibrage.md).
-## Victoires : un tirage chanceux (boss en 104 s) et deux moyens (108 s et 545 s). Défaites : 2 et
-## 20 revenus perdus en manche 9, puis 22 et 28, donc deux après la manche 20.
+## Victoires : un tirage chanceux (boss en 294 s) et deux moyens (142 s et 134 s). Défaites : trois
+## tirages pauvres (8 à 16 revenus), tous tombés en manche 22, donc après la manche 20 (matrice
+## d'efficacité du 01/12/2026, `docs/equilibrage.md`).
 const TOUS: Array[Dictionary] = [
 	{
 		"nom": "chanceux_riche",
-		"graine": 25,
+		"graine": 34,
 		"strategie": "bonne",
 		"classe": QualiteTirage.CHANCEUX,
 		"attendu": VICTOIRE,
@@ -78,7 +79,7 @@ const TOUS: Array[Dictionary] = [
 	},
 	{
 		"nom": "pauvre_en_revenu",
-		"graine": 10,
+		"graine": 11,
 		"strategie": "bonne",
 		"classe": QualiteTirage.PAUVRE,
 		"attendu": PERDU_AVANT_BOSS,
