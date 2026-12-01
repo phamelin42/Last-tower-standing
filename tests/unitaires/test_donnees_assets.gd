@@ -2,6 +2,8 @@ extends CasDeTest
 ## `data/assets.json` est validé au chargement : un pack mal décrit se voit à l'ouverture des
 ## données, pas à l'écran. Chaque mutation ci-dessous casse une règle à la fois.
 
+const CLES_PRIORITE: Array[String] = ["decisif", "arme_rare", "impact", "decor"]
+
 
 func _donnees() -> Dictionary:
 	return Assets.tout().duplicate(true)
@@ -160,3 +162,63 @@ func test_la_taille_du_coup_de_siege_seul_doit_etre_positive() -> void:
 	var a := _donnees()
 	((a["effets"] as Dictionary)["impact_siege_cible_unique"] as Dictionary)["diametre"] = 0.0
 	verifier(_a_une_erreur(_erreurs(a), "impact_siege_cible_unique.diametre"))
+
+
+func _priorites(a: Dictionary) -> Dictionary:
+	return (a["effets"] as Dictionary)["priorites"] as Dictionary
+
+
+func test_les_priorites_d_effets_sont_facultatives() -> void:
+	var a := _donnees()
+	verifier(not _priorites(a).is_empty(), "le fichier livré porte la section")
+	(a["effets"] as Dictionary).erase("priorites")
+	verifier_egal(_erreurs(a), [] as Array[String])
+
+
+func test_une_priorite_doit_etre_un_entier_de_un_au_nombre_de_niveaux() -> void:
+	verifier_egal(DonneesAssets.PRIORITE_MAX, PrioritesEffets.NIVEAUX)
+	for cle: String in CLES_PRIORITE:
+		for valeur: Variant in [0, DonneesAssets.PRIORITE_MAX + 1, 2.5, "1", -1, null]:
+			var a := _donnees()
+			_priorites(a)[cle] = valeur
+			verifier(
+				_a_une_erreur(_erreurs(a), "effets.priorites.%s" % cle),
+				"%s = %s refusé" % [cle, str(valeur)]
+			)
+		for valeur: int in [1, DonneesAssets.PRIORITE_MAX]:
+			var b := _donnees()
+			_priorites(b)[cle] = valeur
+			verifier_egal(_erreurs(b), [] as Array[String])
+		var c := _donnees()
+		_priorites(c).erase(cle)
+		verifier(_a_une_erreur(_erreurs(c), "effets.priorites.%s" % cle), "%s manquant" % cle)
+
+
+func test_quatre_priorites_egales_sont_acceptees() -> void:
+	for niveau: int in range(1, DonneesAssets.PRIORITE_MAX + 1):
+		var a := _donnees()
+		for cle: String in CLES_PRIORITE:
+			_priorites(a)[cle] = niveau
+		verifier_egal(_erreurs(a), [] as Array[String])
+
+
+func test_la_rarete_minimale_doit_etre_une_rarete_connue() -> void:
+	for valeur: Variant in ["rarre", "", 3, null]:
+		var a := _donnees()
+		_priorites(a)["rarete_min"] = valeur
+		verifier(
+			_a_une_erreur(_erreurs(a), "effets.priorites.rarete_min"), "%s refusée" % str(valeur)
+		)
+	for nom: String in Types.NOMS_RARETES:
+		var b := _donnees()
+		_priorites(b)["rarete_min"] = nom
+		verifier_egal(_erreurs(b), [] as Array[String])
+	var c := _donnees()
+	_priorites(c).erase("rarete_min")
+	verifier(_a_une_erreur(_erreurs(c), "effets.priorites.rarete_min"), "rarete_min manquante")
+
+
+func test_une_cle_inconnue_des_priorites_est_refusee() -> void:
+	var a := _donnees()
+	_priorites(a)["decor_"] = 2
+	verifier(_a_une_erreur(_erreurs(a), "effets.priorites.decor_"), "faute de frappe")
