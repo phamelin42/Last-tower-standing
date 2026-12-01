@@ -33,9 +33,7 @@ const INTERVALLE_ECLAT: float = 0.34
 const IMAGES_MONTEE_IMPACT: float = 3.0
 const ECHELLE_DEPART_IMPACT: float = 0.6
 const IMAGES_ANNEAU: float = 4.0
-const EPAISSEUR_ANNEAU: int = 4
-const COTE_ANNEAU: int = 128
-const COTE_CARRE: int = 4
+const COTE_ANNEAU: int = TexturesProcedurales.COTE_ANNEAU
 const PLAFOND_EMETTEURS: int = 24
 const GRAINE: int = 20261127
 const EPSILON: float = 0.000001
@@ -95,7 +93,6 @@ var _vivants: Array[Dictionary] = []
 var _libres: Array[Sprite2D] = []
 var _eclairs_libres: Array[Node2D] = []
 var _textures: Dictionary = {}
-var _anneau: Texture2D = null
 var _pause_eclat: float = 0.0
 var _nb_salves: int = 0
 var _nb_effets: int = 0
@@ -103,8 +100,6 @@ var _nb_effets: int = 0
 ## pas les effets (`retirer_pieges` tourne à chaque impact).
 var _nb_pieges: int = 0
 var _emetteurs: Array[Dictionary] = []
-var _carre: Texture2D = null
-var _degrade: Gradient = null
 ## La teinte de l'élément en cours : posée par `_choisir`, copiée dans chaque effet créé ensuite.
 var _teinte: Color = Color.WHITE
 
@@ -576,7 +571,7 @@ func anneau_impact(ou: Vector2, diametre: float, images: int, age: float, couleu
 	effet["diametre"] = diametre
 	effet["couleur"] = couleur
 	effet["echelle"] = diametre / float(COTE_ANNEAU)
-	(effet["n"] as Sprite2D).texture = _texture_anneau()
+	(effet["n"] as Sprite2D).texture = TexturesProcedurales.anneau()
 	(effet["n"] as Sprite2D).region_rect = Rect2(0.0, 0.0, COTE_ANNEAU, COTE_ANNEAU)
 	(effet["n"] as Sprite2D).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	poser(effet)
@@ -842,11 +837,11 @@ func _emetteur_libre() -> Dictionary:
 	p.name = "Particules"
 	p.emitting = false
 	p.local_coords = false
-	p.texture = _texture_carre()
+	p.texture = TexturesProcedurales.carre()
 	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	p.direction = Vector2.UP
 	p.spread = 180.0
-	p.color_ramp = _degrade_fondu()
+	p.color_ramp = TexturesProcedurales.degrade_fondu()
 	p.use_fixed_seed = true
 	p.z_index = 1
 	add_child(p)
@@ -915,7 +910,7 @@ func _prendre_eclair(couleur: Color) -> Node2D:
 
 func _texture(planche: String) -> Texture2D:
 	if planche == "":
-		return _texture_anneau()
+		return TexturesProcedurales.anneau()
 	var cle: String = "%s@%d" % [planche, Assets.version]
 	if not _textures.has(cle):
 		var texture: Texture2D = load(PlanchesEffets.chemin_planche(planche)) as Texture2D
@@ -927,34 +922,3 @@ func _texture(planche: String) -> Texture2D:
 			)
 		_textures[cle] = texture
 	return _textures[cle]
-
-
-## Un anneau blanc fin (`modulate` le teinte), de 128 px.
-func _texture_anneau() -> Texture2D:
-	if _anneau == null:
-		var image := Image.create(COTE_ANNEAU, COTE_ANNEAU, false, Image.FORMAT_RGBA8)
-		var centre := Vector2(COTE_ANNEAU, COTE_ANNEAU) * 0.5
-		var exterieur: float = COTE_ANNEAU * 0.5
-		for y: int in COTE_ANNEAU:
-			for x: int in COTE_ANNEAU:
-				var d: float = (Vector2(x + 0.5, y + 0.5) - centre).length()
-				if d <= exterieur and d >= exterieur - EPAISSEUR_ANNEAU:
-					image.set_pixel(x, y, Color.WHITE)
-		_anneau = ImageTexture.create_from_image(image)
-	return _anneau
-
-
-func _texture_carre() -> Texture2D:
-	if _carre == null:
-		var image := Image.create(COTE_CARRE, COTE_CARRE, false, Image.FORMAT_RGBA8)
-		image.fill(Color.WHITE)
-		_carre = ImageTexture.create_from_image(image)
-	return _carre
-
-
-func _degrade_fondu() -> Gradient:
-	if _degrade == null:
-		_degrade = Gradient.new()
-		_degrade.set_color(0, Color.WHITE)
-		_degrade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
-	return _degrade
