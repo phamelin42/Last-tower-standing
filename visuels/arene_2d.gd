@@ -638,11 +638,11 @@ func _afficher_echantillon() -> void:
 		var reagit: bool = not calme and _reactions.suit(id)
 		var lutin: Lutin = sprite as Lutin
 		if (
-			not reagit
+			lutin.cle_image == image_courante
+			and not reagit
 			and lutin.cle_id == id
 			and lutin.cle_position == p
 			and lutin.cle_statut == octet
-			and lutin.cle_image == image_courante
 		):
 			# Le sprite est à jour ; seuls les marqueurs et la teinte de statut, refaits à chaque image,
 			# restent à poser.
