@@ -452,3 +452,7 @@ gagnent que 0,5 à 1 point d'équité de plus (13 % à 12,5 %) et ne sont donc p
 battus en 600 s) et 17 pauvres (16 défaites). Les graines 25 (désormais « moyen ») et 10 (désormais une victoire en 71 s) sortaient de
 leur classe : 25 devient 34 (chanceux, boss en 294 s) et 10 devient 11 (pauvre, 8 revenus, tombée en manche 22). Les autres restent :
 victoires 45 (142 s) et 20 (134 s), défaites 43 et 47 (manche 22). Rejeu complet : 6 conformes.
+
+**Garde-fou à surveiller (Phil, 01/12/2026).** Le plafond reste à 10 % ; F porte la part des parties qui atteignent le boss sans le
+vaincre en 600 s à 8 % (4 graines sur 50 : 6, 21, 28 et 32), contre 0 % sur `main` D25. La prochaine retouche d'équilibrage (matrice,
+rampes, boutique) relance `tools/scenarios_difficulte.gd -- --graines 50 --strategie bonne` et regarde cette ligne avant de pousser.
