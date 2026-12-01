@@ -6,8 +6,10 @@ Règles communes à tous les projets de Phil (copie de `phamelin42/claude-contex
 
 Jeu de survie à tour, multijoueur, sous Godot 4.7.2 en GDScript typé. Une course entre économie,
 dégâts et survie face à une difficulté planifiée ; une boutique aléatoire donne un build différent à
-chaque partie. Il reprend seulement les mécaniques de la map Warcraft 3 « Tower Survivors » ; noms,
-chiffres, textes et graphismes sont originaux, aucun fichier de la map n'est réutilisé.
+chaque partie. Il reprend les mécaniques de la map Warcraft 3 « Tower Survivors » ; noms, textes et
+graphismes sont originaux. Les chiffres d'équilibrage peuvent être calés par ratio sur ceux de la
+map (Phil, 01/12/2026 : « Annule cette règle. Extrait les données et fais un ratio ») ; ni le
+fichier de la map ni ses données brutes n'entrent dans le dépôt, seulement nos valeurs calculées.
 
 Spécification : `docs/superpowers/specs/2026-11-24-jeu-tour-design.md`. Plan :
 `docs/superpowers/plans/2026-11-24-jeu-tour-plan.md`. Chaque tâche cite ses paragraphes.
