@@ -7,14 +7,14 @@ extends CasDeTest
 const GRAINE := 20261124
 const MANCHES := 40
 const GRAINES: Array[int] = [1, 7, 42, 20261124, 987654321]
-## Coût d'une manche (400 tirages) rapporté à celui de l'étalon de `MesurePas`, mesuré par blocs
-## intercalés (le 10e centile des deux sur la même durée). Journaux de CI du 30/11 au 01/12/2026
-## (28 exécutions, étalon de 0,11 à 0,22 ms) : 946 à 1 405 ; le plafond en vaut environ trois fois
-## le pire. L'ancien budget de 250 ms (132 à 245 ms en CI, 528 à 556 ms sous charge) était à 1,0 à
-## 1,9 fois le coût et échouait aux pics de charge.
-const RAPPORT_MANCHE_MAX := 4000.0
+## Coût de deux tirages rapporté à celui de l'étalon de `MesurePas`, au 10e centile de 8 000
+## blocs mesurés au fil de la partie : 7,1 à 7,5, au repos comme sous huit boucles qui saturent
+## les cœurs ; le plafond en vaut trois fois. L'ancien budget, 250 ms par manche, pour 132 à
+## 245 ms en CI (28 exécutions du 30/11 au 01/12/2026) et 528 à 556 ms sous charge, n'avait
+## qu'une marge de 1,0 à 1,9 : chronométrer une manche entière la laissait préemptée.
+const RAPPORT_BLOC_MAX := 22.0
 ## Plafond en millisecondes, très large : il ne sert que si l'étalon lui-même se déréglait.
-const PLAFOND_ABSOLU_MANCHE_MS := 2000.0
+const PLAFOND_ABSOLU_BLOC_MS := 100.0
 
 
 func _donnees_reelles() -> Donnees:
@@ -209,35 +209,39 @@ func test_tout_le_catalogue_est_propose_entre_les_manches_1_et_40() -> void:
 	var d := _donnees_reelles()
 	var vus: Dictionary = {}
 	var b := _boutique(d)
+	# Blocs de deux tirages, chacun chronométré : un bloc de quelques ms passe la charge de la machine
+	# sans être coupé, le 10e centile de milliers de blocs donne le coût du code. Un étalon est pris
+	# un bloc sur quatre, au fil de la mesure.
 	var durees_us := PackedInt32Array()
 	var etalons_us := PackedInt32Array()
 	for manche: int in range(1, MANCHES + 1):
-		var debut := Time.get_ticks_usec()
 		b.nouvelle_manche(manche, 0)
-		for _i: int in 400:
-			for o: Dictionary in b.offres:
-				vus[str(o["id"])] = true
-			b.tirer(manche)
-		durees_us.append(Time.get_ticks_usec() - debut)
-		etalons_us.append(MesurePas.bloc_etalon_us())
+		for bloc: int in 200:
+			var debut := Time.get_ticks_usec()
+			for _i: int in 2:
+				for o: Dictionary in b.offres:
+					vus[str(o["id"])] = true
+				b.tirer(manche)
+			durees_us.append(Time.get_ticks_usec() - debut)
+			if bloc % 4 == 0:
+				etalons_us.append(MesurePas.bloc_etalon_us())
 	for id: String in d.ids_catalogue:
 		verifier(vus.has(id), "« %s » n'est jamais proposé" % id)
-	# Jugé au 10e centile des manches, rapporté à l'étalon mesuré en alternance avec elles : ni le
-	# total (échoué sous la charge : 3 069 ms pour 3 000), ni un plafond en ms (idem) ne tiennent.
+	# Ni le total (3 069 ms pour 3 000 sous charge), ni un plafond en ms (idem) ne tiennent.
 	var cout_ms := MesurePas.centile_bas_ms(durees_us)
 	var etalon_ms := MesurePas.centile_bas_ms(etalons_us)
 	var rapport := cout_ms / etalon_ms
 	print(
 		(
-			"atteignabilité : %.1f ms par manche au 10e centile, étalon %.3f ms, rapport %.0f"
+			"atteignabilité : %.3f ms les deux tirages (10e centile), étalon %.3f ms, rapport %.2f"
 			% [cout_ms, etalon_ms, rapport]
 		)
 	)
 	verifier(
-		rapport < RAPPORT_MANCHE_MAX,
-		"400 tirages : rapport %.0f à l'étalon (plafond %.0f)" % [rapport, RAPPORT_MANCHE_MAX]
+		rapport < RAPPORT_BLOC_MAX,
+		"deux tirages : rapport %.2f à l'étalon (plafond %.2f)" % [rapport, RAPPORT_BLOC_MAX]
 	)
-	verifier(cout_ms < PLAFOND_ABSOLU_MANCHE_MS, "alarme : %.1f ms par manche" % cout_ms)
+	verifier(cout_ms < PLAFOND_ABSOLU_BLOC_MS, "alarme : %.3f ms par bloc" % cout_ms)
 
 
 # --- Achat ---------------------------------------------------------------------------------------
