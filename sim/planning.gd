@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Tolérance sur la comparaison d'un temps à un palier : le temps vient d'un compte de pas.
 const EPSILON_TEMPS := 1e-9
+## Facteurs qu'une ligne de table peut omettre (×1).
+const FACULTATIVES: Array[String] = ["degats_subis", "par_coup", "par_seconde"]
 ## Grandeurs de la table de difficulté, lues à chaque manche.
 const CLES_MULT: Array[String] = [
 	"pv", "degats", "vitesse", "resistance_controle", "degats_subis", "par_coup", "par_seconde"
@@ -96,7 +98,7 @@ static func multiplicateurs(donnees: Donnees, manche: int, temps: float) -> Dict
 	var apres: Dictionary = diff["apres_table"]
 	var m := {}
 	for cle: String in CLES_MULT:
-		var base := donnees.palier(paliers, manche, cle)
+		var base := donnees.palier(paliers, manche, cle, 1.0 if cle in FACULTATIVES else NAN)
 		m[cle] = base * pow(float(apres.get(cle, 1.0)), en_plus)
 	var accelerations: Array = diff["accelerations"]
 	for entree: Variant in accelerations:

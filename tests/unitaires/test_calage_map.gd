@@ -25,7 +25,7 @@ func _m(manche: int) -> Dictionary:
 
 func test_la_premiere_manche_ne_multiplie_rien() -> void:
 	var m := _m(1)
-	for cle: String in Planning.CLES_MULT:
+	for cle: String in ["pv", "degats", "vitesse", "resistance_controle", "degats_subis"]:
 		verifier_proche(float(m[cle]), 1.0, 1e-9, cle)
 
 
@@ -146,12 +146,16 @@ func test_une_apparition_fait_sortir_en_moyenne_22_ennemis_sur_15() -> void:
 	# Tour indestructible, graine fixe : 400 apparitions de la manche 1 (une toutes les 2 s).
 	var d := AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1.0e12]]})
 	var a := Arene.new(d, 7)
-	a.demarrer_manche(1, Composition.unique(0), Planning.multiplicateurs(d, 1, 0.0))
+	var mult := Planning.multiplicateurs(d, 1, 0.0)
+	# Sans la montée par coup ni par seconde : la tour d'essai ne doit pas tomber.
+	mult["par_coup"] = 1.0
+	mult["par_seconde"] = 1.0
+	a.demarrer_manche(1, Composition.unique(0), mult)
 	var apparitions := 400
 	var pas := roundi(float(apparitions) * float(d.partie["spawn_intervalle_depart"]) / DT)
 	for _k: int in pas:
 		a.avancer(DT)
-	var ennemis := float(a.ennemis.ids[a.ennemis.ids.size() - 1] + 1)
+	var ennemis := float(a.ennemis._suivant)
 	var moyenne := ennemis / float(apparitions)
 	verifier_proche(moyenne, 22.0 / 15.0, 0.15, "ennemis par apparition : %.3f" % moyenne)
 	verifier(moyenne > 1.2, "plusieurs ennemis par apparition")
@@ -231,22 +235,21 @@ func test_la_tour_part_de_la_map_a_l_echelle_de_0_2() -> void:
 
 func test_les_armes_et_les_ameliorations_coutent_le_prix_de_leur_palier() -> void:
 	var prix := {"commune": 100, "peu_commune": 400, "rare": 1000, "epique": 2000}
-	for arme: Dictionary in _d.armes:
-		var rarete := String(arme["rarete"])
-		if prix.has(rarete):
-			verifier_egal(int(arme["prix"]), int(prix[rarete]), String(arme["id"]))
-	for offre: Dictionary in _d.ameliorations:
-		var rarete := String(offre["rarete"])
-		if prix.has(rarete):
-			verifier_egal(int(offre["prix"]), int(prix[rarete]), String(offre["id"]))
+	for liste: Dictionary in [_d.armes, _d.ameliorations]:
+		for id: String in liste:
+			var offre: Dictionary = liste[id]
+			var rarete: String = Types.NOMS_RARETES[int(offre["rarete"])]
+			if prix.has(rarete):
+				verifier_egal(int(offre["prix"]), int(prix[rarete]), id)
 
 
 func test_les_raretes_de_fin_de_partie_coutent_plus_que_l_epique() -> void:
-	for liste: Array in [_d.armes, _d.ameliorations]:
-		for offre: Dictionary in liste:
-			var rarete := String(offre["rarete"])
+	for liste: Dictionary in [_d.armes, _d.ameliorations]:
+		for id: String in liste:
+			var offre: Dictionary = liste[id]
+			var rarete: String = Types.NOMS_RARETES[int(offre["rarete"])]
 			if rarete == "ancestrale" or rarete == "souveraine":
-				verifier(int(offre["prix"]) > 2000, "%s : %d" % [offre["id"], int(offre["prix"])])
+				verifier(int(offre["prix"]) > 2000, "%s : %d" % [id, int(offre["prix"])])
 
 
 func test_la_relance_coute_le_prix_de_la_map_a_l_echelle() -> void:

@@ -207,7 +207,7 @@ func demarrer_boss(mult: Dictionary) -> void:
 		Types.Armure.BOSS
 	)
 	ennemis.definir_croissance_par_coup(
-		_boss_id, float(b["degats_par_coup"]), float(b["cadence_par_coup"])
+		_boss_id, float(b.get("degats_par_coup", 1.0)), float(b.get("cadence_par_coup", 1.0))
 	)
 	var classe_boss: String = b["classe_portee"]
 	ennemis.definir_contact(

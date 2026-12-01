@@ -1538,7 +1538,7 @@
  {
   "id": "fendoir_des_ages",
   "rarete": "ancestrale",
-  "prix": 2000,
+  "prix": 3000,
   "categorie": "amelioration",
   "famille": "degats_global",
   "effets": [
@@ -1551,7 +1551,7 @@
  {
   "id": "serre_des_ancetres",
   "rarete": "ancestrale",
-  "prix": 2000,
+  "prix": 3000,
   "categorie": "amelioration",
   "famille": "degats_global",
   "effets": [
@@ -1590,7 +1590,7 @@
  {
   "id": "taillade_des_ages",
   "rarete": "ancestrale",
-  "prix": 2000,
+  "prix": 3000,
   "categorie": "amelioration",
   "famille": "degats_global",
   "effets": [
@@ -1603,7 +1603,7 @@
  {
   "id": "breche_des_ancetres",
   "rarete": "ancestrale",
-  "prix": 2000,
+  "prix": 3000,
   "categorie": "amelioration",
   "famille": "degats_global",
   "effets": [

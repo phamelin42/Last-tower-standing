@@ -1561,7 +1561,7 @@
   "rarete": "rare",
   "prix": 1000,
   "type_degats": "chaos",
-  "degats": 3000.0,
+  "degats": 342.0,
   "recharge": 5.0,
   "portee": 750,
   "ciblage": "plus_proche",

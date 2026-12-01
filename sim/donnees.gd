@@ -263,7 +263,7 @@ func famille_de(id: String) -> String:
 ## Dernier palier dont `manche` ≤ la manche demandée. Avant le premier palier (la préparation,
 ## manche 0), c'est le premier qui s'applique. Une table vide ou une clé absente est une
 ## erreur de programmation : journalisée, et 0.0 renvoyé.
-func palier(table: Array, manche: int, cle: String) -> float:
+func palier(table: Array, manche: int, cle: String, defaut: float = NAN) -> float:
 	if table.is_empty():
 		push_error("palier : table vide (clé « %s »)" % cle)
 		return 0.0
@@ -274,6 +274,8 @@ func palier(table: Array, manche: int, cle: String) -> float:
 			break
 		retenu = ligne
 	if not retenu.has(cle):
+		if not is_nan(defaut):
+			return defaut
 		push_error("palier : clé « %s » absente du palier" % cle)
 		return 0.0
 	return float(retenu[cle])
@@ -445,15 +447,33 @@ static func _valider_difficulte(d: Dictionary, err: Array[String]) -> void:
 	# Calage sur la map (Phil, 01/12/2026) : la table va jusqu'au-delà du boss, et porte trois
 	# facteurs de plus (dégâts subis par les ennemis, croissance des dégâts par coup et par seconde).
 	var supplement: Array = [_pos("degats_subis"), _pos("par_coup"), _pos("par_seconde")]
-	var paliers: Array = multiplicateurs + [_pos("resistance_controle")] + supplement
+	var paliers: Array = multiplicateurs + [_pos("resistance_controle")]
 	_table(d, "paliers", f, "", err, "manche", paliers)
+	_supplements_difficulte(d, supplement, err)
 	_table(d, "accelerations", f, "", err, "temps_s", multiplicateurs, true)
 	var apres_ok := _objet(d, "apres_table", f, "", err)
 	if apres_ok:
 		var apres: Dictionary = d["apres_table"]
 		for spec: Dictionary in paliers:
 			_nombre(apres, spec, f, "apres_table", err)
+		for spec: Dictionary in supplement:
+			if apres.has(spec["nom"]):
+				_nombre(apres, spec, f, "apres_table", err)
 	_nombre(d, _ratio("resistance_plancher"), f, "", err)
+
+## Facteurs facultatifs d'une ligne de la table (absents : ×1) ; présents, ils doivent être valides.
+static func _supplements_difficulte(d: Dictionary, specs: Array, err: Array[String]) -> void:
+	if not d.get("paliers") is Array:
+		return
+	var lignes: Array = d["paliers"]
+	for i in lignes.size():
+		if not lignes[i] is Dictionary:
+			continue
+		var ligne: Dictionary = lignes[i]
+		for spec: Dictionary in specs:
+			if ligne.has(spec["nom"]):
+				_nombre(ligne, spec, "difficulte.json", "paliers[%d]" % i, err)
+
 
 ## `convoi.manches` : liste non vide de manches (entiers ≥ 1) strictement croissantes, sans
 ## tirage au sort (le chariot d'or de la map vient aux manches 13 et 25).

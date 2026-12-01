@@ -1,7 +1,11 @@
 extends CasDeTest
-## Équité des types de dégâts (Phil, 30/11/2026 : « Les armes doivent être équitables »). Le DPS
-## d'un type, pondéré par les armures qu'il rencontre vraiment, ne s'écarte pas de plus de 15 % de
-## celui des cinq types en moyenne : ce que le joueur obtient d'une arme ne dépend pas de son type.
+## Équité des types de dégâts. Le calage sur la map (Phil, 01/12/2026) remplace la décision du
+## 30/11 (#191, « Les armes doivent être équitables », ±15 % obtenus en retouchant la matrice) : la
+## matrice est celle de la map et les armes en viennent, donc les écarts sont ceux de la map (le
+## siège de la map frappe plus fort que les autres types). Ce test ne fige plus ±15 % : il mesure
+## le DPS d'un type, pondéré par les armures qu'il rencontre vraiment, et garde un écart grossier
+## (de ×0,4 à ×2,5 de la moyenne géométrique) pour attraper une régression franche. La matrice
+## elle-même est gardée par `test_calage_map`.
 ## Le DPS vient des 90 armes du catalogue (mines, pièges et zones posées compris), une arme seule
 ## contre un flot d'ennemis qui marchent vers la tour, sous trois densités ; les armures viennent
 ## de la vraie composition des manches (`Planning`) et la matrice de `efficacite.json`.
@@ -11,8 +15,9 @@ extends CasDeTest
 const DT := 0.05
 const GRAINE := 7
 const DUREE_MESURE_S := 40.0
-## Écart maximal d'un type à la moyenne géométrique des cinq (±15 %).
-const ECART_MAX := 0.15
+## Rapport admis d'un type à la moyenne géométrique des cinq.
+const RAPPORT_MIN := 0.4
+const RAPPORT_MAX := 2.5
 const GRAINES_COMPOSITION := 100
 const MANCHES := 30
 const DISTANCE_APPARITION := 1300.0
@@ -114,7 +119,7 @@ func _multiplicateur(type_degats: int, parts: PackedFloat64Array) -> float:
 	return somme
 
 
-func test_le_dps_pondere_par_armure_des_cinq_types_tient_dans_quinze_pour_cent() -> void:
+func test_le_dps_pondere_par_armure_des_cinq_types_reste_dans_un_ecart_grossier() -> void:
 	var parts := _parts_d_armure()
 	verifier_proche(parts[Types.Armure.BOSS], 0.0, 1.0e-9, "le boss n'est pas une armure de vague")
 	for flot: Array in FLOTS:
@@ -135,28 +140,23 @@ func test_le_dps_pondere_par_armure_des_cinq_types_tient_dans_quinze_pour_cent()
 				)
 			)
 			verifier(
-				absf(ecart) <= ECART_MAX,
+				ecart + 1.0 >= RAPPORT_MIN and ecart + 1.0 <= RAPPORT_MAX,
 				(
-					"%s, %s : %+.1f %% de la moyenne (limite ±%.0f %%)"
-					% [titre, Types.NOMS_TYPES[t], ecart * 100.0, ECART_MAX * 100.0]
+					"%s, %s : %+.1f %% de la moyenne (de ×%.1f à ×%.1f admis)"
+					% [titre, Types.NOMS_TYPES[t], ecart * 100.0, RAPPORT_MIN, RAPPORT_MAX]
 				)
 			)
 
 
-## Rendre les types équitables ne rend pas la matrice plate : chaque type garde une force (une
-## armure où il frappe nettement plus fort) et une faiblesse (une où il frappe moins).
-func test_chaque_type_garde_une_force_et_une_faiblesse() -> void:
+## La matrice est celle de la map : chaque type n'a qu'une armure qu'il frappe à ×2 (tranchant
+## contre moyenne, perçant contre légère, magique contre lourde, siège contre fortifiée), le chaos
+## n'en a aucune, et rien ne frappe à moins de ×1.
+func test_la_matrice_a_une_seule_force_par_type_et_aucune_faiblesse() -> void:
 	for t: int in Types.NOMS_TYPES.size():
 		var ligne: Array = d.efficacite[t]
-		var fort := 0.0
-		var faible := INF
-		for a: int in Types.NOMS_ARMURES.size() - 1:
-			fort = maxf(fort, float(ligne[a]))
-			faible = minf(faible, float(ligne[a]))
-		verifier(
-			fort >= 1.25 * faible,
-			(
-				"%s : force %.2f, faiblesse %.2f (au moins 25 %% d'écart)"
-				% [Types.NOMS_TYPES[t], fort, faible]
-			)
-		)
+		var forces := 0
+		for a: int in Types.NOMS_ARMURES.size():
+			verifier(float(ligne[a]) >= 1.0, "%s : jamais sous ×1" % Types.NOMS_TYPES[t])
+			if float(ligne[a]) > 1.0:
+				forces += 1
+		verifier_egal(forces, 0 if Types.NOMS_TYPES[t] == "chaos" else 1, Types.NOMS_TYPES[t])

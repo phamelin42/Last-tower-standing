@@ -577,11 +577,11 @@ func test_palier_sur_les_tables_reelles_de_chaque_fichier() -> void:
 	if d == null:
 		return
 	var revenu: Array = d.economie["revenu_base"]
-	verifier_proche(d.palier(revenu, 1, "valeur"), 20.0)
-	verifier_proche(d.palier(revenu, 6, "valeur"), 30.0)
+	verifier_proche(d.palier(revenu, 1, "valeur"), 100.0)
+	verifier_proche(d.palier(revenu, 6, "valeur"), 150.0)
 	var prime: Array = d.economie["prime_mult"]
 	verifier_proche(d.palier(prime, 9, "valeur"), 1.0)
-	verifier_proche(d.palier(prime, 10, "valeur"), 1.5)
+	verifier_proche(d.palier(prime, 40, "valeur"), 1.0)
 	var diff: Array = d.difficulte["paliers"]
 	var ligne_3: Dictionary = {}
 	for entree: Dictionary in diff:
@@ -590,7 +590,7 @@ func test_palier_sur_les_tables_reelles_de_chaque_fichier() -> void:
 	verifier_proche(d.palier(diff, 3, "pv"), float(ligne_3["pv"]))
 	verifier_proche(d.palier(diff, 3, "degats"), float(ligne_3["degats"]))
 	var poids: Array = d.boutique["poids"]
-	verifier_proche(d.palier(poids, 1, "commune"), 30.0)
+	verifier_proche(d.palier(poids, 1, "commune"), 40.75)
 
 
 func test_palier_sur_table_vide_ou_cle_inconnue_signale_sans_planter() -> void:
