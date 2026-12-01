@@ -374,3 +374,85 @@ issues, victoire pour un tirage chanceux ou moyen, défaite avant le boss pour u
 part des parties qui atteignent le boss sans le vaincre en 600 s (victoire lente ou boss jamais battu) ne dépasse pas 10 %
 (`ScenariosDifficulte.PART_BOSS_SANS_VICTOIRE_MAX`, seuil proposé, à confirmer par Phil). `tools/scenarios_difficulte.gd` l'imprime
 à la fin du rapport des 50 graines et sort en erreur (code 1) au-delà. Mesure actuelle : 0 sur 50.
+
+## Équité des types de dégâts (Phil, 30/11/2026 : « Les armes doivent être équitables »)
+
+Demande : que les cinq types (tranchant, perçant, magique, siège, chaos) aient un DPS pondéré par armure comparable, en ne touchant
+qu'aux valeurs de `data/efficacite.json`. Garde : `tests/unitaires/test_equite_types_degats.gd` (±15 % autour de la moyenne
+géométrique des cinq types) ; la table de référence des tests est `tests/outils/matrice_efficacite.gd`.
+
+**Méthode.**
+
+- **DPS d'un type** : moyenne géométrique des DPS de ses 18 armes (les 90 du catalogue, mines, pièges et zones posées compris), chacune
+  seule, niveau 1, sans amélioration, contre des ennemis d'armure « aucune » (efficacité 1 pour tous les types), 40 s ; puis multiplié
+  par le multiplicateur moyen de sa ligne de la matrice.
+- **Armures** : la vraie composition des manches (`Planning`, graines 1 à 100, manches 1 à 30, chaque manche à poids égal, familles
+  pesées par leurs PV) : légère 10 %, moyenne 27 %, lourde 25 %, fortifiée 25 %, aucune 12 % (stable de la manche 1 à la 30). Une pondération
+  uniforme des six modèles donnait 50 % de fortifiée : fausse.
+- **Trois flots d'ennemis qui marchent** vers la tour (PV énormes, contact à 105) : 12 ennemis apparus un toutes les 1,5 s à vitesse
+  100 ; 30 ennemis un toutes les 0,6 s à vitesse 70 ; 6 ennemis un toutes les 3 s à vitesse 100. Ce sont des choix de mesure : une autre
+  densité peut déplacer les écarts de quelques points.
+
+**Le perçant immobile était un artefact du banc.** Sur dix ennemis immobiles, le perçant paraissait 37 % sous la moyenne (DPS pondéré 391
+contre 618 en moyenne) et une première matrice le relevait de 70 %. En marche, ses armes (qui percent des cibles alignées ou posent
+des pièges) ne sont plus faibles : −5 %, −14 % et +3 % avec la matrice d'avant. Le seul type franchement trop faible est le chaos, et le magique
+et le siège sont un peu trop forts. Un banc d'armes se fait donc avec des cibles qui bougent, et la première matrice (perçant ×2,5) sur-corrigeait.
+
+| Matrice d'avant, écart à la moyenne | tranchant | perçant | magique | siège | chaos |
+| ----------------------------------- | --------- | ------- | ------- | ----- | ----- |
+| 12 ennemis, un toutes les 1,5 s     | +5 %      | −5 %    | +14 %   | +14 % | −23 % |
+| 30 ennemis, un toutes les 0,6 s     | +9 %      | −14 %   | +22 %   | +22 % | −29 % |
+| 6 ennemis, un toutes les 3 s        | 0 %       | +3 %    | +3 %    | +14 % | −17 % |
+| 10 ennemis immobiles (artefact)     | +18 %     | −37 %   | +37 %   | +10 % | −11 % |
+
+**Deux matrices candidates** (colonnes légère, moyenne, lourde, fortifiée ; « aucune » et le boss restent à 1) :
+
+| Type      | Matrice d'avant | B                   | E                   |
+| --------- | --------------- | ------------------- | ------------------- |
+| tranchant | 1, 2, 1, 1      | 0,95, 2, 0,95, 0,95 | 1, 2, 1, 1          |
+| perçant   | 2, 1, 1, 1      | 2, 1,1, 1,1, 1,1    | 2, 1,1, 1,1, 1,1    |
+| magique   | 1, 1, 2, 1      | 0,9, 0,9, 2, 0,85   | 0,95, 0,95, 2, 0,9  |
+| siège     | 1, 1, 1, 2      | 0,85, 0,85, 0,85, 2 | 0,9, 0,9, 0,9, 2    |
+| chaos     | 1, 1, 1, 1      | 1,4, 1,3, 1,25, 1,2 | 1,4, 1,3, 1,3, 1,25 |
+
+Les deux tiennent ±15 % sur les trois flots (pire écart : −14 % pour le chaos du flot dense). Robots, graines 1 à 10, avant le rééquilibrage
+puis avec chacune :
+
+| Mesure                         | Avant        | B                                | E                                                               |
+| ------------------------------ | ------------ | -------------------------------- | --------------------------------------------------------------- |
+| « passive » (D16)              | manche 3     | manche 3                         | non rejouée                                                     |
+| « bonne » : victoires, minimum | 9/10, 24     | 8/10, **manche 18** (D17 rompue) | 10/10, 31                                                       |
+| « raisonnable »                | 7/10, min 20 | 7/10, min 19                     | non rejouée                                                     |
+| Scénarios dans leur classe     | 6 sur 6      | 2 sur 6                          | 0 sur 6 (graines 1, 20 et 43 gagnent à tort ; 45 ne gagne plus) |
+
+B nerfe le tranchant, le magique et le siège : les robots bâtissent leur arsenal sur les mines et zones communes (pétard de rempart, faucille,
+sablier, chausse-trape) et la « bonne » tombe plus tôt. E garde D17 mais rend la partie plus facile. **Aucune matrice n'est choisie** : la
+difficulté change avec T12.13, la matrice sera remesurée sur cette base (équité, D16/D17, boss en moins de 600 s sur au moins 25 graines
+sur 50) et les scénarios recalés à ce moment. Effets de bord de toute matrice qui monte le chaos : les épines et l'aura mixte (type chaos)
+gagnent 20 à 40 % contre les armures de vague, et l'infobulle d'une arme liste ses quatre armures.
+
+### Retenue : la variante F (01/12/2026, sur la base D25)
+
+D17 est une décision de Phil : E la rompait (la « bonne » tombait en manche 18 sur la graine 7) et B aussi (manche 18). La variante F ne
+baisse aucun type : seuls le perçant et le chaos montent. Colonnes légère, moyenne, lourde, fortifiée (« aucune » et le boss à 1) :
+tranchant 1, 2, 1, 1 ; perçant 2, 1,15, 1,15, 1,15 ; magique 1, 1, 2, 1 ; siège 1, 1, 1, 2 ; chaos 1,5, 1,4, 1,3, 1,3. Une recherche
+sur les trois flots donne ±13,5 % au pire sans aucun affaiblissement ; les nerfs de 0,95 à 0,98 sur le magique et le siège ne
+gagnent que 0,5 à 1 point d'équité de plus (13 % à 12,5 %) et ne sont donc pas nécessaires.
+
+| Critère (base D25, main 4ab81b8)                | Avant (main)                        | F                                                                        |
+| ----------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------ |
+| Équité en marche (±15 %)                        | chaos −29 %, magique et siège +22 % | pire écart 13,5 % (perçant −12 %, chaos −13 % au flot dense)             |
+| D16 : « passive »                               | manche 3                            | manche 3                                                                 |
+| D17 : « bonne », graines 1 à 10                 | aucune mort avant la 20             | minimum manche 25, 5/10 victoires (« raisonnable » : minimum 24, 5/10)   |
+| Boss tué en 600 s ou moins, 50 graines          | 26                                  | 30 (60 %) ; vaincu plus lentement 4 (8 %) ; tour tombée avant le boss 16 |
+| Garde-fou (boss atteint sans victoire en 600 s) | 0 %                                 | 8 % (plafond 10 %)                                                       |
+| Scénarios                                       | 6 sur 6                             | 6 sur 6 après recalage (voir ci-dessous)                                 |
+
+**Scénarios recalés pour F.** Sur 50 graines la « bonne » donne 1 tirage chanceux (la 34), 32 moyens (29 victoires, 3 boss non
+battus en 600 s) et 17 pauvres (16 défaites). Les graines 25 (désormais « moyen ») et 10 (désormais une victoire en 71 s) sortaient de
+leur classe : 25 devient 34 (chanceux, boss en 294 s) et 10 devient 11 (pauvre, 8 revenus, tombée en manche 22). Les autres restent :
+victoires 45 (142 s) et 20 (134 s), défaites 43 et 47 (manche 22). Rejeu complet : 6 conformes.
+
+**Garde-fou à surveiller (Phil, 01/12/2026).** Le plafond reste à 10 % ; F porte la part des parties qui atteignent le boss sans le
+vaincre en 600 s à 8 % (4 graines sur 50 : 6, 21, 28 et 32), contre 0 % sur `main` D25. La prochaine retouche d'équilibrage (matrice,
+rampes, boutique) relance `tools/scenarios_difficulte.gd -- --graines 50 --strategie bonne` et regarde cette ligne avant de pousser.

@@ -382,20 +382,14 @@ func test_critique_partiel_melange_et_graine_fixe_reproductible() -> void:
 	verifier(critiques > 60 and critiques < 140, "environ la moitié : %d" % critiques)
 
 
-func test_efficacite_x2_aux_quatre_couples_x1_ailleurs_jamais_x4() -> void:
-	var doubles := {
-		Types.TypeDegats.TRANCHANT: Types.Armure.MOYENNE,
-		Types.TypeDegats.PERCANT: Types.Armure.LEGERE,
-		Types.TypeDegats.MAGIQUE: Types.Armure.LOURDE,
-		Types.TypeDegats.SIEGE: Types.Armure.FORTIFIEE,
-	}
+func test_l_efficacite_des_trente_couples_s_applique_une_seule_fois_jamais_au_carre() -> void:
 	for t: int in range(5):
 		for a: int in range(6):
 			avant_chaque()
 			var arme := ArmeEquipee.new(_def({"kind": "cible_unique"}, [], 10.0, 1.0, 600, t))
 			var id := _placer(Vector2(100, 0), PV, a)
 			var bilan := _pas(arme)
-			var attendu := 20.0 if doubles.get(t, -1) == a else 10.0
+			var attendu := 10.0 * MatriceEfficacite.attendu(t, a)
 			_p(bilan.degats, attendu, "type %d armure %d" % [t, a])
 			_p(PV - _pv(id), attendu, "PV retirés, type %d armure %d" % [t, a])
 

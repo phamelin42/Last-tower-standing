@@ -24,15 +24,9 @@ func _table() -> Array:
 
 func test_efficacite_des_trente_couples() -> void:
 	var table := _table()
-	var doubles := {
-		Types.TypeDegats.TRANCHANT: Types.Armure.MOYENNE,
-		Types.TypeDegats.PERCANT: Types.Armure.LEGERE,
-		Types.TypeDegats.MAGIQUE: Types.Armure.LOURDE,
-		Types.TypeDegats.SIEGE: Types.Armure.FORTIFIEE,
-	}
 	for t: int in range(5):
 		for a: int in range(6):
-			var attendu := 2.0 if doubles.get(t, -1) == a else 1.0
+			var attendu := MatriceEfficacite.attendu(t, a)
 			_p(Combat.efficacite(table, t, a), attendu, "type %d armure %d" % [t, a])
 
 

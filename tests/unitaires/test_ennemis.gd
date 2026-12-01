@@ -192,22 +192,16 @@ func test_degats_rendus_sont_plafonnes_aux_pv_restants() -> void:
 	var id := _ajouter(Vector2(500, 0), 30.0, Types.Armure.MOYENNE)
 	_p(e.infliger(_i(id), 100.0, Types.TypeDegats.TRANCHANT), 30.0, 0.0001)
 	verifier_egal(e.taille, 0)
-	var autre := _ajouter(Vector2(500, 0), 30.0, Types.Armure.MOYENNE)
+	var autre := _ajouter(Vector2(500, 0), 30.0, Types.Armure.AUCUNE)
 	e.infliger(_i(autre), 5.0, Types.TypeDegats.CHAOS)
 	_p(e.infliger(_i(autre), 100.0, Types.TypeDegats.CHAOS), 25.0, 0.0001, "reste 25")
 
 
 func test_efficacite_des_trente_couples_dans_infliger() -> void:
-	var doubles := {
-		Types.TypeDegats.TRANCHANT: Types.Armure.MOYENNE,
-		Types.TypeDegats.PERCANT: Types.Armure.LEGERE,
-		Types.TypeDegats.MAGIQUE: Types.Armure.LOURDE,
-		Types.TypeDegats.SIEGE: Types.Armure.FORTIFIEE,
-	}
 	for t: int in range(5):
 		for a: int in range(6):
 			var id := _ajouter(Vector2(500, 0), 1000.0, a)
-			var attendu := 2.0 if doubles.get(t, -1) == a else 1.0
+			var attendu := MatriceEfficacite.attendu(t, a)
 			_p(e.infliger(_i(id), 10.0, t), 10.0 * attendu, 0.0001, "type %d armure %d" % [t, a])
 
 
@@ -222,7 +216,7 @@ func test_les_statuts_ne_subissent_pas_l_efficacite() -> void:
 
 
 func test_montant_negatif_nul_ou_nan_ne_soigne_ni_ne_plante() -> void:
-	var id := _ajouter(Vector2(500, 0), 100.0, Types.Armure.MOYENNE)
+	var id := _ajouter(Vector2(500, 0), 100.0, Types.Armure.AUCUNE)
 	e.infliger(_i(id), 30.0, Types.TypeDegats.CHAOS)
 	for montant: float in [-50.0, -0.0001, 0.0, NAN, -INF]:
 		_p(e.infliger(_i(id), montant, Types.TypeDegats.TRANCHANT), 0.0, 0.0001)
@@ -453,7 +447,7 @@ func test_convoi_sans_degats_ne_frappe_pas() -> void:
 
 func test_vers_vue_copie_300_ennemis_sans_partage_de_memoire() -> void:
 	for k: int in 300:
-		e.ajouter(k % 8, Vector2(500 + k, k), 100.0, 60.0, 4.0, 40.0, 1.0, 2, 0)
+		e.ajouter(k % 8, Vector2(500 + k, k), 100.0, 60.0, 4.0, 40.0, 1.0, 2, Types.Armure.AUCUNE)
 	e.infliger(10, 25.0, Types.TypeDegats.CHAOS)
 	e.etourdir(11, 5.0, 1.0)
 	var vue := VueArene.new()
@@ -480,8 +474,8 @@ func test_vers_vue_copie_300_ennemis_sans_partage_de_memoire() -> void:
 
 
 func test_vers_vue_un_vivant_presque_mort_reste_visible_et_les_morts_sont_omis() -> void:
-	var a := _ajouter(Vector2(500, 0), 10000.0)
-	var b := _ajouter(Vector2(500, 10), 100.0)
+	var a := _ajouter(Vector2(500, 0), 10000.0, Types.Armure.AUCUNE)
+	var b := _ajouter(Vector2(500, 10), 100.0, Types.Armure.AUCUNE)
 	e.infliger(_i(a), 9999.5, Types.TypeDegats.CHAOS)
 	e.infliger(_i(b), 1e6, Types.TypeDegats.CHAOS)
 	var vue := VueArene.new()
