@@ -503,13 +503,13 @@ fichier de la map ni ses données brutes ne sont dans le dépôt, seulement nos 
    que le prix du palier.
 2. **Un facteur fixe par grandeur**, puis calcul de nos valeurs. Aucun chiffre n'est ajusté à la main pour « faire gagner » le robot.
 
-| Grandeur | Facteur | Choix                                                                                                                                                                         |
-| -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PV       | ×0,2    | l'échelle où nos armes de départ (≈ 21 DPS) valent déjà 0,2 fois celles de la map ; la tour passe de 1 000 à 300 PV, les ennemis à 60 ou 120 PV                               |
-| Dégâts   | ×0,2    | même facteur que les PV : le rapport dégâts sur PV, donc le temps pour tuer et pour être tué, est celui de la map                                                             |
-| Or       | ×0,2    | paliers de prix 100, 400, 1 000, 2 000 ; départ 1 000, revenu 10 or/s puis +1 or/s par manche, relance 50 puis +10 sans remise à zéro                                          |
-| Temps    | ×1      | manche de 30 s, pas de 20 Hz, versement de 10 s (la map verse chaque seconde : montant ×10)                                                                                   |
-| Distance | ×1,083  | 1 300 / 1 200 (notre rayon d'apparition garde 1 300) : appliqué aux vitesses des ennemis, du chariot et du boss ; portées d'arme : même classe de portée                       |
+| Grandeur | Facteur | Choix                                                                                                                                                    |
+| -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PV       | ×0,2    | l'échelle où nos armes de départ (≈ 21 DPS) valent déjà 0,2 fois celles de la map ; la tour passe de 1 000 à 300 PV, les ennemis à 60 ou 120 PV          |
+| Dégâts   | ×0,2    | même facteur que les PV : le rapport dégâts sur PV, donc le temps pour tuer et pour être tué, est celui de la map                                        |
+| Or       | ×0,2    | paliers de prix 100, 400, 1 000, 2 000 ; départ 1 000, revenu 10 or/s puis +1 or/s par manche, relance 50 puis +10 sans remise à zéro                    |
+| Temps    | ×1      | manche de 30 s, pas de 20 Hz, versement de 10 s (la map verse chaque seconde : montant ×10)                                                              |
+| Distance | ×1,083  | 1 300 / 1 200 (notre rayon d'apparition garde 1 300) : appliqué aux vitesses des ennemis, du chariot et du boss ; portées d'arme : même classe de portée |
 
 ### Appliqué
 
@@ -552,16 +552,16 @@ fichier de la map ni ses données brutes ne sont dans le dépôt, seulement nos 
 
 ### Mesures, robot « bonne » (`tools/scenarios_difficulte.gd`)
 
-| Mesure                                   | Avant (`main`, 64035fa)         | Après le calage                                           |
-| ---------------------------------------- | ------------------------------- | --------------------------------------------------------- |
-| Boss vaincu en 600 s ou moins            | 7 sur 10 (graines 1 à 10)       | **0 sur 10, 0 sur 50**                                    |
-| Tour tombée avant le boss                | 3 sur 10 (manches 27, 27, 26)   | **10 sur 10, 50 sur 50**                                  |
-| Manche de la mort, graines 1 à 10        | 26 et 27 pour les 3 morts       | 11, 20, 14, 15, 9, 9, 11, 21, 17, 11 (minimum **9**)      |
-| Manche de la mort, 50 graines            | non rejouée                     | minimum 8, médiane 15, maximum 29                         |
-| Morts avant la manche 20                 | 0 sur 10                        | 8 sur 10 ; 42 sur 50                                      |
-| Garde-fou « boss atteint sans victoire » | 0 %                             | 0 % (le boss n'est jamais atteint)                        |
-| D16 : « passive »                        | manche 3                        | manche 2 (tenue : « au plus tard à la manche 3 »)         |
-| D17 : « bonne », aucune mort avant la 20 | tenue                           | **rompue** (manche 9 au plus tôt)                         |
+| Mesure                                   | Avant (`main`, 64035fa)       | Après le calage                                      |
+| ---------------------------------------- | ----------------------------- | ---------------------------------------------------- |
+| Boss vaincu en 600 s ou moins            | 7 sur 10 (graines 1 à 10)     | **0 sur 10, 0 sur 50**                               |
+| Tour tombée avant le boss                | 3 sur 10 (manches 27, 27, 26) | **10 sur 10, 50 sur 50**                             |
+| Manche de la mort, graines 1 à 10        | 26 et 27 pour les 3 morts     | 11, 20, 14, 15, 9, 9, 11, 21, 17, 11 (minimum **9**) |
+| Manche de la mort, 50 graines            | non rejouée                   | minimum 8, médiane 15, maximum 29                    |
+| Morts avant la manche 20                 | 0 sur 10                      | 8 sur 10 ; 42 sur 50                                 |
+| Garde-fou « boss atteint sans victoire » | 0 %                           | 0 % (le boss n'est jamais atteint)                   |
+| D16 : « passive »                        | manche 3                      | manche 2 (tenue : « au plus tard à la manche 3 »)    |
+| D17 : « bonne », aucune mort avant la 20 | tenue                         | **rompue** (manche 9 au plus tôt)                    |
 
 Ce que le calage fait : la courbe de la map est conçue pour tuer tous les joueurs sauf un (dernier survivant, boss après la manche 30).
 Appliquée au robot « bonne » par un facteur fixe, elle le tue entre les manches 8 et 29 sans qu'il atteigne le boss. Décomposition
