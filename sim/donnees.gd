@@ -461,6 +461,7 @@ static func _valider_difficulte(d: Dictionary, err: Array[String]) -> void:
 				_nombre(apres, spec, f, "apres_table", err)
 	_nombre(d, _ratio("resistance_plancher"), f, "", err)
 
+
 ## Facteurs facultatifs d'une ligne de la table (absents : ×1) ; présents, ils doivent être valides.
 static func _supplements_difficulte(d: Dictionary, specs: Array, err: Array[String]) -> void:
 	if not d.get("paliers") is Array:

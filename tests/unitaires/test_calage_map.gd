@@ -46,7 +46,7 @@ func test_la_courbe_des_pv_est_exponentielle_pas_lineaire() -> void:
 		verifier(rapport > 1.10, "rapport %.3f à la manche %d" % [rapport, manche])
 
 
-func test_les_pv_suivent_les_repères_de_la_courbe() -> void:
+func test_les_pv_suivent_les_reperes_de_la_courbe() -> void:
 	# Repères du calage (manches 10, 20, 30) : ×4,45 ; ×25,1 ; ×333, à 1 % près.
 	var reperes := {10: 4.45, 20: 25.07, 30: 332.8}
 	for manche: int in reperes:
@@ -59,7 +59,9 @@ func test_les_ennemis_encaissent_moins_apres_la_manche_20() -> void:
 		verifier_proche(float(_m(manche)["degats_subis"]), 1.0, 1e-9, "manche %d" % manche)
 	for manche: int in range(21, 41):
 		var avant := float(_m(manche - 1)["degats_subis"])
-		verifier_proche(float(_m(manche)["degats_subis"]), avant * 0.9, avant * 1e-3, "m %d" % manche)
+		verifier_proche(
+			float(_m(manche)["degats_subis"]), avant * 0.9, avant * 1e-3, "m %d" % manche
+		)
 
 
 func test_la_resistance_au_controle_baisse_sans_passer_sous_le_plancher() -> void:
@@ -132,7 +134,9 @@ func test_un_ennemi_qui_accelere_attaque_de_plus_en_plus_vite_sans_passer_sous_u
 
 func test_les_degats_subis_reduisent_ce_que_les_ennemis_encaissent() -> void:
 	var e := Ennemis.new(_d)
-	var id := e.ajouter(0, Vector2(500.0, 0.0), 1000.0, 50.0, 1.0, 55.0, 1.0, 1, Types.Armure.AUCUNE)
+	var id := e.ajouter(
+		0, Vector2(500.0, 0.0), 1000.0, 50.0, 1.0, 55.0, 1.0, 1, Types.Armure.AUCUNE
+	)
 	e.degats_subis = 0.25
 	var reels := e.infliger(e.indice_de(id), 100.0, 0)
 	verifier_proche(reels, 25.0, 1e-3)
@@ -217,7 +221,9 @@ func test_l_economie_part_de_la_map_a_l_echelle_de_0_2() -> void:
 	for manche: int in range(1, 31):
 		# 50 or/s + 5 par manche, ×0,2, par versement de `periode` s.
 		var attendu := (50.0 + 5.0 * float(manche - 1)) * 0.2 * periode
-		verifier_egal(e.revenu_par_periode(manche, stats, 0.0), roundi(attendu), "manche %d" % manche)
+		verifier_egal(
+			e.revenu_par_periode(manche, stats, 0.0), roundi(attendu), "manche %d" % manche
+		)
 
 
 func test_les_primes_ne_montent_pas_avec_la_manche() -> void:
@@ -276,5 +282,8 @@ func test_la_table_d_efficacite_est_celle_de_la_map() -> void:
 			var nom_armure: String = colonnes[colonne]
 			var voulu: float = (attendu[nom_type] as Dictionary).get(nom_armure, 1.0)
 			verifier_proche(
-				float(_d.efficacite[ligne][colonne]), voulu, 1e-9, "%s contre %s" % [nom_type, nom_armure]
+				float(_d.efficacite[ligne][colonne]),
+				voulu,
+				1e-9,
+				"%s contre %s" % [nom_type, nom_armure]
 			)

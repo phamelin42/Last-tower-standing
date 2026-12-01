@@ -3,7 +3,7 @@ extends CasDeTest
 ## 01/12/2026 (choix 1A du calage sur la map) : la courbe de difficulté est celle de la map,
 ## exponentielle. Ce fichier garde la nouvelle décision au même endroit que l'ancienne : plus de
 ## pente fixe ni de rampe de dégâts, une table par manche qui s'emballe, prolongée après sa dernière
-## ligne par un facteur par manche (`apres_table`). Les repères chiffrés sont dans `test_calage_map`.
+## ligne par un facteur par manche (`apres_table`). Repères chiffrés : `test_calage_map`.
 
 const MANCHES := 80
 

@@ -36,7 +36,9 @@ func test_le_convoi_et_le_boss_vont_a_la_vitesse_de_la_map() -> void:
 
 
 func test_aucun_modele_ne_porte_de_raison_de_lenteur_puisqu_aucun_n_est_plus_lent() -> void:
-	var brut: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ennemis.json"))
+	var brut: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/ennemis.json")
+	)
 	for modele: Dictionary in brut["modeles"]:
 		verifier(String(modele["raison_lenteur"]).is_empty(), String(modele["id"]))
 
@@ -44,8 +46,10 @@ func test_aucun_modele_ne_porte_de_raison_de_lenteur_puisqu_aucun_n_est_plus_len
 func test_la_vitesse_monte_a_chaque_manche_de_la_table() -> void:
 	for manche: int in range(1, 41):
 		verifier(
-			float(Planning.multiplicateurs(d, manche + 1, 0.0)["vitesse"])
-			> float(Planning.multiplicateurs(d, manche, 0.0)["vitesse"]),
+			(
+				float(Planning.multiplicateurs(d, manche + 1, 0.0)["vitesse"])
+				> float(Planning.multiplicateurs(d, manche, 0.0)["vitesse"])
+			),
 			"manche %d" % manche
 		)
 

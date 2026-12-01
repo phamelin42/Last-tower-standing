@@ -121,7 +121,8 @@ func _poids_de_la_map(manche: int) -> Array[float]:
 func test_les_quatre_raretes_de_la_map_suivent_ses_chances_de_tirage() -> void:
 	var table: Array = _reel.boutique["poids"]
 	for manche: int in range(1, 31):
-		var reste := 100.0 - _reel.palier(table, manche, "ancestrale") - _reel.palier(table, manche, "souveraine")
+		var anc := _reel.palier(table, manche, "ancestrale")
+		var reste := 100.0 - anc - _reel.palier(table, manche, "souveraine")
 		var attendus := _poids_de_la_map(manche)
 		for i: int in 4:
 			verifier_proche(

@@ -70,7 +70,9 @@ func test_un_petit_siphon_sous_le_plafond_n_est_pas_rogne() -> void:
 
 ## Mana perdue par la tour sur un pas où un ennemi au corps à corps l'attaque, et PV perdus.
 func _un_coup(cout: float, mana_depart: float) -> Vector2:
-	var donnees := AidesPartie.donnees_de_banc({"partie.json": [[["tour", "mana_cout_par_pv"], cout]]})
+	var donnees := AidesPartie.donnees_de_banc(
+		{"partie.json": [[["tour", "mana_cout_par_pv"], cout]]}
+	)
 	var a := _arene(donnees, 1000.0)
 	a.mana = mana_depart
 	a.ennemis.ajouter(0, Vector2(100, 0), 1.0e6, 0.0, 10.0, 40.0, 1.0, 1, 0)

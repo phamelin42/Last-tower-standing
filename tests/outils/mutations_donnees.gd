@@ -140,7 +140,13 @@ static func _partie() -> Array[Array]:
 		["partie : convoi sans manche", f, ["convoi", "manches"], [], "convoi.manches"],
 		["partie : convoi manche nulle", f, ["convoi", "manches"], [0], "convoi.manches[0]"],
 		["partie : convoi manche décimale", f, ["convoi", "manches"], [2.5], "convoi.manches[0]"],
-		["partie : convoi manches non triées", f, ["convoi", "manches"], [25, 13], "convoi.manches[1]"],
+		[
+			"partie : convoi manches non triées",
+			f,
+			["convoi", "manches"],
+			[25, 13],
+			"convoi.manches[1]"
+		],
 		["partie : convoi manches absentes", f, ["convoi", "manches"], SUP, "convoi.manches"],
 		["partie : groupes vides", f, ["apparition_groupes"], [], "apparition_groupes"],
 		["partie : groupe de taille nulle", f, ["apparition_groupes", 0, "taille"], 0, "taille"],
@@ -179,7 +185,13 @@ static func _economie_difficulte() -> Array[Array]:
 		],
 		["difficulté : dégâts subis nuls", d, ["paliers", 0, "degats_subis"], 0, "degats_subis"],
 		["difficulté : montée par coup négative", d, ["paliers", 0, "par_coup"], -1, "par_coup"],
-		["difficulté : montée par seconde en chaîne", d, ["paliers", 0, "par_seconde"], "1", "par_seconde"],
+		[
+			"difficulté : par seconde en chaîne",
+			d,
+			["paliers", 0, "par_seconde"],
+			"1",
+			"par_seconde"
+		],
 		["difficulté : après la table négatif", d, ["apres_table", "pv"], -1.0, "apres_table.pv"],
 		["difficulté : plancher > 1", d, ["resistance_plancher"], 2.0, "resistance_plancher"],
 	]
@@ -309,8 +321,20 @@ static func _ennemis() -> Array[Array]:
 		["ennemis : id dupliqué", f, ["modeles", 1, "id"], "rampant", "id"],
 		["ennemis : id du convoi pris", f, ["convoi", "id"], "rampant", "convoi.id"],
 		["ennemis : boss sans id", f, ["boss", "id"], SUP, "boss.id"],
-		["ennemis : boss, dégâts par coup nuls", f, ["boss", "degats_par_coup"], 0, "degats_par_coup"],
-		["ennemis : boss, cadence par coup > 1", f, ["boss", "cadence_par_coup"], 1.5, "cadence_par_coup"],
+		[
+			"ennemis : boss, dégâts par coup nuls",
+			f,
+			["boss", "degats_par_coup"],
+			0,
+			"degats_par_coup"
+		],
+		[
+			"ennemis : boss, cadence par coup > 1",
+			f,
+			["boss", "cadence_par_coup"],
+			1.5,
+			"cadence_par"
+		],
 		["ennemis : boss, sans_montee en chaîne", f, ["boss", "sans_montee"], "oui", "sans_montee"],
 		["ennemis : PV nuls", f, ["modeles", 0, "pv"], 0, "pv"],
 		["ennemis : explose en chaîne", f, ["modeles", 0, "explose"], "non", "explose"],

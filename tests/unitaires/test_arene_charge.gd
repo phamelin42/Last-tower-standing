@@ -24,7 +24,7 @@ func avant_chaque() -> void:
 
 
 func _mult(vitesse: float) -> Dictionary:
-	# PV élevés : les armes équipées (plus fortes depuis le calage) ne vident pas l arène avant la mesure.
+	# PV élevés : les armes équipées (plus fortes depuis le calage) ne vident pas l’arène.
 	return {"pv": 1.0e5, "degats": 1.0, "vitesse": vitesse, "resistance_controle": 1.0}
 
 

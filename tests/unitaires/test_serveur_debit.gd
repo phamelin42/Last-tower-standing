@@ -23,16 +23,19 @@ var plus_gros: int = 0
 
 
 func avant_chaque() -> void:
-	foule = AidesPartie.donnees(
-		{
-			"partie.json":
-			[
-				[["tour", "pv"], 1.0e9],
-				[["spawn_intervalle_depart"], 0.1],
-				[["spawn_plancher"], 0.1],
-				[["apparition_groupes"], [{"taille": 1, "poids": 1}]],
-			]
-		}
+	foule = (
+		AidesPartie
+		. donnees(
+			{
+				"partie.json":
+				[
+					[["tour", "pv"], 1.0e9],
+					[["spawn_intervalle_depart"], 0.1],
+					[["spawn_plancher"], 0.1],
+					[["apparition_groupes"], [{"taille": 1, "poids": 1}]],
+				]
+			}
+		)
 	)
 	delai_max = 180.0
 	s = null
