@@ -141,6 +141,12 @@ class Lutin:
 	var miroir: bool = false
 	## La teinte posée : lue ici plutôt que par `modulate`, un appel natif.
 	var teinte: Color = Color(-1.0, -1.0, -1.0, -1.0)
+	## Ce que le sprite montre déjà, hors réaction : si l'ennemi qui l'occupe ne change ni
+	## d'identifiant, ni de position, ni de statut, ni d'image d'animation, rien n'est à refaire.
+	var cle_id: int = -1
+	var cle_position: Vector2 = Vector2.ZERO
+	var cle_statut: int = 0
+	var cle_image: int = 0
 
 
 ## Les sprites sont nets : plus proche voisin sur toute l'arène.
@@ -628,8 +634,25 @@ func _afficher_echantillon() -> void:
 		decompte[f] = rang + 1
 		var p: Vector2 = positions[i]
 		var id: int = ids[i]
-		var pixels: Vector2 = p * Apparence.PX_PAR_UNITE
+		var octet: int = statuts[i] if i < statuts.size() else 0
 		var reagit: bool = not calme and _reactions.suit(id)
+		var lutin: Lutin = sprite as Lutin
+		if (
+			not reagit
+			and lutin.cle_id == id
+			and lutin.cle_position == p
+			and lutin.cle_statut == octet
+			and lutin.cle_image == image_courante
+		):
+			# Le sprite est à jour ; seuls les marqueurs et la teinte de statut, refaits à chaque image,
+			# restent à poser.
+			if octet != 0:
+				_teintes[f][rang] = teinte_statut(octet)
+				if octet & MarquesStatut.MASQUE_MARQUES != 0:
+					var pieds: Vector2 = p * Apparence.PX_PAR_UNITE
+					_marques.poser(pieds, _couvre_h[f] * Apparence.PX_PAR_UNITE, octet)
+			continue
+		var pixels: Vector2 = p * Apparence.PX_PAR_UNITE
 		sprite.position = _reactions.position_affichee(id, pixels) if reagit else pixels
 		var miroir: bool = p.x > 0.0
 		var cle: int = f * NB_ANIMATIONS + _animation(f, p)
@@ -637,14 +660,12 @@ func _afficher_echantillon() -> void:
 			id + (_reactions.image_animation(id, image_courante) if reagit else image_courante)
 		)
 		var image: int = _lignes[cle] * _colonnes[f] + phase % _images[cle]
-		var lutin: Lutin = sprite as Lutin
 		if lutin.image != image or lutin.miroir != miroir:
 			lutin.image = image
 			lutin.miroir = miroir
 			sprite.flip_h = miroir
 			_poser_image(sprite, _regions[f], _decalages[f], image, miroir)
 		var couvre: bool = p.y >= 0.0 and absf(p.x) < _couvre_x[f] and p.y < _couvre_h[f]
-		var octet: int = statuts[i] if i < statuts.size() else 0
 		var voulue: Color
 		if octet == 0 and not reagit:
 			voulue = _recouvertes[f] if couvre else _pleines[f]
@@ -665,6 +686,11 @@ func _afficher_echantillon() -> void:
 		if lutin.teinte != voulue:
 			lutin.teinte = voulue
 			sprite.modulate = voulue
+		# Un ennemi qui réagit se refait à l'image suivante, pour revenir au repos.
+		lutin.cle_id = -1 if reagit else id
+		lutin.cle_position = p
+		lutin.cle_statut = octet
+		lutin.cle_image = image_courante
 	_marques.fin()
 	_tirs_ennemis.mettre_a_jour(_horloge, ids, positions, familles)
 	_allies.afficher(_interpolation.echantillon_allies(_horloge), image_courante)
