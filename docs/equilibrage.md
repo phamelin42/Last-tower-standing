@@ -86,9 +86,11 @@ Conséquences pour toute mesure d'équilibrage :
 
 ## Points ouverts
 
-- Le mur de PV après la manche 20 (×2,8 par manche) est démesuré : la puissance du joueur croît
-  sans plafond (améliorations multiplicatives, or inutilisé une fois l'arsenal plein).
-- Les armes de portée 300 sont trop courtes face aux archers : à vérifier si c'est voulu.
+- Le mur de PV après la manche 20 (×2,8 par manche) a été remplacé par la courbe linéaire de D25 (T12.13) : PV et dégâts
+  croissent d'une quantité fixe par manche, les dégâts ennemis en rampe de ×1 à ×3. Il reste à surveiller : la puissance du
+  joueur croît sans plafond (améliorations multiplicatives, or inutilisé une fois l'arsenal plein).
+- Il n'y a plus d'arme de portée 300 : les portées sont celles de `data/armes.json`, et les archers à 650 ne sont visés
+  qu'une fois la mêlée tombée (revue T10.1, C6, C7).
 - Les robots sont approximatifs ; une bonne stratégie humaine peut faire nettement mieux ou pire.
 - Mesure à 50 graines : après T9.22, et **reprise par T12.9** une fois les armes tardives du lot 12 en place
   (le lot 12 rééquilibre tout) ; aucune valeur de T9.22 n'est donc figée à 50 graines.
@@ -248,8 +250,10 @@ vie reste jugé trop fort.
 ## Dégâts en % des PV max par coup (D24, T12.9b, 30/11/2026)
 
 Mécanique : chaque coup ajoute `p × PV max` de la cible ; `p` est la somme des exemplaires, bornée par
-`partie.json` `ameliorations.pct_pv_max_plafond`, puis multipliée par `pct_pv_max_boss_ratio` sur le boss. Quatre
-améliorations (deux ancestrales, deux souveraines). Mesure sur `main` avec la boutique à 8 offres (T12.12), robot
+`partie.json` `ameliorations.pct_pv_max_plafond`, puis multipliée par `pct_pv_max_boss_ratio` sur le boss. **Huit
+améliorations** au catalogue (ancestrales et souveraines), valeurs **retenues par le choix C de Phil (30/11/2026)** :
+0,5 % par coup pour l'ancestrale, 1,2 % pour la souveraine, plafond 6 %, boss ÷100, prix 2 000 et 4 500 or. Le premier
+tableau, à quatre objets et valeurs provisoires, garde la trace des essais. Mesure sur `main` avec la boutique à 8 offres (T12.12), robot
 « bonne » (qui valorise la stat), graines 1 à 10, victoire contre le boss en moins de 600 s :
 
 | Réglage (ancestrale / souveraine / plafond / prix)   | Victoires | Graines qui achètent au moins une amélioration D24 |

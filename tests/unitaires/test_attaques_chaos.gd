@@ -97,7 +97,13 @@ func test_l_impact_du_de_est_un_eclat_de_points_petit_et_discret() -> void:
 	verifier(_a.impacter("de_pipe", CIBLE, 0.0, false, TOUR))
 	verifier_egal(_a.etats("eclat_des").size(), 1, "un éclat de points")
 	verifier(_a.diametre_max() <= 60.0, "cible unique : au plus 60 px")
-	verifier(_a.particules_actives() >= 1 and _a.particules_actives() <= 8, "de 1 à 8 particules")
+	verifier(
+		(
+			_a.particules_actives() >= 1
+			and _a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS
+		),
+		"des particules, dans le plafond"
+	)
 	verifier_egal(_a.gel_restant(), 0.0, "coup courant : pas de gel")
 	_avancer(40)
 	verifier_egal(_a.nombre_vivants(), 0, "tout se dissipe")
@@ -187,7 +193,10 @@ func test_le_tourbillon_de_sable_est_dessine_au_rayon_reel_sans_gel() -> void:
 	verifier_egal(_a.etats("").size(), 1, "un anneau")
 	verifier_proche(_a.etats("")[0]["diametre"], rayon * 2.0, 0.5, "anneau au rayon exact")
 	verifier_egal(_a.gel_restant(), 0.0, "coup courant : pas de gel")
-	verifier(_a.particules_actives() <= 8, "au plus huit particules")
+	verifier(
+		_a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"dans le plafond d'émetteurs"
+	)
 	_avancer(60)
 	verifier_egal(_a.nombre_vivants(), 0)
 
@@ -257,7 +266,13 @@ func test_l_impact_du_miroir_est_une_gerbe_de_verre_petite_avec_quelques_eclats(
 	verifier(_a.impacter("miroir", CIBLE, 0.0, false, TOUR))
 	verifier_egal(_a.etats("gerbe_verre").size(), 1, "une gerbe de verre")
 	verifier(_a.diametre_max() <= 60.0, "cible unique : au plus 60 px")
-	verifier(_a.particules_actives() >= 1 and _a.particules_actives() <= 8, "de 1 à 8 particules")
+	verifier(
+		(
+			_a.particules_actives() >= 1
+			and _a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS
+		),
+		"des particules, dans le plafond"
+	)
 	_avancer(40)
 	verifier_egal(_a.nombre_vivants(), 0, "tout se dissipe")
 
@@ -390,7 +405,10 @@ func test_chaque_impact_de_l_horloge_est_petit_avec_peu_d_eclats() -> void:
 	_a.impacter_en_groupe("horloge", CIBLE, 30.0)
 	verifier_egal(_a.etats("eclat_engrenage").size(), 1, "un éclat de rouages")
 	verifier(_a.etats("eclat_engrenage")[0]["diametre"] <= 60.0, "reste petit")
-	verifier(_a.particules_actives() <= 8, "au plus huit particules par impact")
+	verifier(
+		_a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"dans le plafond d'émetteurs"
+	)
 	verifier_egal(_a.gel_restant(), 0.0, "coup courant : pas de gel")
 	_avancer(60)
 	verifier_egal(_a.nombre_vivants(), 0, "tout se dissipe")

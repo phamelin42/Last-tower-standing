@@ -102,6 +102,9 @@ tools/           install-godot.sh, scripts de vérification
 - **Préparation** : 30 s avant la première vague. La boutique est ouverte.
 - **Manches de 30 s**. Au début de chaque manche : une nouvelle offre de boutique, une famille
   d'ennemis tirée au hasard (jamais deux fois de suite), et la difficulté qui monte.
+- **Décisions D23 à D25** (armes de fin de partie et niveaux d'arme, dégâts en % des PV max, courbe
+  linéaire et rampe de dégâts) : tableau des décisions et §6.17, §6.18 de
+  `2026-11-25-retours-partie-design.md` ; mesures dans `docs/equilibrage.md`.
 - **Boss** à la manche 31 (environ 15 min) : les apparitions normales s'arrêtent, et le boss
   marche sur la tour. Le tuer, c'est la **victoire** du joueur, qui peut ensuite continuer en
   **mode sans fin** (les manches reprennent et la difficulté continue de monter).

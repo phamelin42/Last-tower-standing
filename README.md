@@ -33,6 +33,11 @@ Le menu propose :
   saisir l'adresse IP de l'hôte et son port (7777 par défaut).
 - **Réglages** et **Quitter**.
 
+### Boutique
+
+Huit offres par manche (quatre armes, quatre améliorations), achetées à la souris ou par les touches **1** à **8** ;
+**R** relance, **T** achète tout. Détail dans [`docs/jouer.md`](docs/jouer.md).
+
 ### Vitesse de partie
 
 L'hôte choisit la vitesse dans le salon : **×1**, **×2** ou **×4**. Une vitesse ×2 divise toutes les

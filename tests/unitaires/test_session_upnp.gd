@@ -5,6 +5,10 @@ extends CasDeTest
 const TestUpnp := preload("res://tests/unitaires/test_upnp_hote.gd")
 const DELAI_MS := 6000
 const PORT_JEU := 7790
+## Excès de la fermeture sur son délai, rendu à l'étalon de `MesurePas` : de 0 à 25 mesuré, au repos
+## et sous six boucles qui saturent les cœurs (réveil d'un fil) ; le plafond laisse plus de dix fois
+## cette marge et attrape une fermeture qui attendrait la box (des secondes : 10 000 et plus).
+const RAPPORT_FERMETURE_MAX := 300.0
 ## Graine des ports de test, additionnée au PID : deux processus qui lancent ce fichier en même
 ## temps (agents, CI) ne tirent pas les mêmes ports (comme `test_annuaire_serveur`, PR #62).
 const GRAINE_PORT := 20291130
@@ -202,9 +206,21 @@ func test_quitter_avec_une_box_lente_ne_fige_pas_et_referme_le_port_ensuite() ->
 	_heberger(s, port)
 	box.entree.wait()
 	s.upnp.delai_fermeture = 0.1
-	var debut := Time.get_ticks_msec()
+	var etalon := MesurePas.etalon_ms()
+	var debut := Time.get_ticks_usec()
 	s.fermer()
-	verifier(Time.get_ticks_msec() - debut < 1500, "quitter ne bloque pas sur une box muette")
+	# Au délai de fermeture près (0,1 s, attendu), le reste est du travail : jugé à l'étalon.
+	var exces_ms := float(Time.get_ticks_usec() - debut) / 1000.0 - 100.0
+	var rapport := maxf(exces_ms, 0.0) / etalon
+	print(
+		(
+			"  [mesure] fermeture : excès %.2f ms, rapport %.2f à l'étalon de %.3f ms"
+			% [exces_ms, rapport, etalon]
+		)
+	)
+	verifier(
+		rapport < RAPPORT_FERMETURE_MAX, "quitter ne bloque pas sur une box muette (%.1f)" % rapport
+	)
 	verifier_nul(s.upnp, "le nœud est déjà libéré, le fil tourne encore")
 	box.barrage.post()
 	verifier(await _jusqua(func() -> bool: return UpnpHote.fils_abandonnes() == 0))

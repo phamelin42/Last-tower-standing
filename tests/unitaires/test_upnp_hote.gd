@@ -4,6 +4,10 @@ extends CasDeTest
 ## et un port refermé en partant.
 
 const PORT_JEU := 7777
+## Excès de la fermeture sur son délai, rendu à l'étalon de `MesurePas` : de 0 à 25 mesuré, au repos
+## et sous six boucles qui saturent les cœurs (réveil d'un fil) ; le plafond laisse plus de dix fois
+## cette marge et attrape une fermeture qui attendrait la box (des secondes : 10 000 et plus).
+const RAPPORT_FERMETURE_MAX := 300.0
 const IP_PUBLIQUE := "203.0.113.7"
 
 var _hotes: Array[UpnpHote] = []
@@ -301,9 +305,21 @@ func test_une_box_qui_ne_repond_plus_a_la_fermeture_est_abandonnee_apres_le_dela
 	h.delai_fermeture = 0.2
 	h.demarrer(PORT_JEU)
 	box.entree.wait()
-	var debut := Time.get_ticks_msec()
+	var etalon := MesurePas.etalon_ms()
+	var debut := Time.get_ticks_usec()
 	h.fermer()
-	verifier(Time.get_ticks_msec() - debut < 1500, "la fermeture ne bloque pas indéfiniment")
+	# Au délai de fermeture près (0,2 s, attendu), le reste est du travail : jugé à l'étalon.
+	var exces_ms := float(Time.get_ticks_usec() - debut) / 1000.0 - 200.0
+	var rapport := maxf(exces_ms, 0.0) / etalon
+	print(
+		(
+			"  [mesure] fermeture : excès %.2f ms, rapport %.2f à l'étalon de %.3f ms"
+			% [exces_ms, rapport, etalon]
+		)
+	)
+	verifier(
+		rapport < RAPPORT_FERMETURE_MAX, "la fermeture ne bloque pas indéfiniment (%.1f)" % rapport
+	)
 	verifier_egal(UpnpHote.fils_abandonnes(), 1)
 	box.barrage.post()
 	var fini := await _jusqua(func() -> bool: return UpnpHote.fils_abandonnes() == 0)

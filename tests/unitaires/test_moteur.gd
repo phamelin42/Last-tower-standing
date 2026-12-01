@@ -373,15 +373,19 @@ func test_executer_une_methode_trop_longue_echoue_et_la_suite_continue() -> void
 	var source := (
 		"\nfunc avant_chaque() -> void:\n\tdelai_max = 0.1\n"
 		+ "\n\nfunc test_a_lent() -> void:\n\tverifier(true)\n\tawait arbre.create_timer(5.0).timeout\n"
+		+ '\tEngine.set_meta(&"methode_lente_finie", true)\n'
 		+ "\n\nfunc test_b() -> void:\n\tverifier(true)\n"
 	)
-	var debut := Time.get_ticks_msec()
+	Engine.remove_meta(&"methode_lente_finie")
 	var res := await _executer_source("test_delai.gd", source)
-	var duree := Time.get_ticks_msec() - debut
 	verifier_egal(res["tests"], 2)
 	verifier_egal(res["echecs"], 1)
 	verifier_contient(_lignes(res)[0], "délai dépassé")
-	verifier(duree < 3000, "le moteur n'attend pas la fin de la méthode lente (%d ms)" % duree)
+	# Compté, pas chronométré : la méthode lente n'a pas fini (ses 5 s ne sont pas écoulées) quand le
+	# moteur rend la main.
+	verifier_faux(
+		Engine.has_meta(&"methode_lente_finie"), "le moteur n'attend pas la méthode lente"
+	)
 
 
 func test_executer_attribue_l_erreur_a_la_methode_qui_attendait() -> void:

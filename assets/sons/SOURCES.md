@@ -1,6 +1,6 @@
 # Origine des sons
 
-Deux sources, toutes deux sous licence CC0 1.0. Chaque fichier est converti en Ogg Vorbis par
+Sept packs, tous sous licence CC0 1.0 (les cinq derniers sont décrits plus bas). Chaque fichier est converti en Ogg Vorbis par
 ffmpeg : silence de tête coupé, volume normalisé (`loudnorm`, −18 LUFS). Crédits dans
 `CREDITS.md`. Aucun fichier d’origine n’est utilisé deux fois.
 
@@ -22,6 +22,8 @@ ffmpeg : silence de tête coupé, volume normalisé (`loudnorm`, −18 LUFS). Cr
   « 75 CC0 Breaking/Falling/Hit SFX » (<https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>),
   « Magic Spell SFX » (<https://opengameart.org/content/magic-spell-sfx>) et « 80 CC0 RPG SFX »
   (<https://opengameart.org/content/80-cc0-rpg-sfx>). Aucun de ces fichiers n’est utilisé deux fois.
+  Phil a confirmé le 30/11/2026 les crédits de ces cinq packs, l’auteur étant le premier compte
+  OpenGameArt affiché sur la page de chaque pack (liste complète dans `CREDITS.md`).
 
 | Identifiant                      | Sous-dossier du pack           | Fichier d’origine                                             |
 | -------------------------------- | ------------------------------ | ------------------------------------------------------------- |

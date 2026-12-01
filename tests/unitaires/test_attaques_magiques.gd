@@ -76,7 +76,10 @@ func test_le_cercle_de_givre_laisse_du_givre_au_sol_au_rayon_puis_tout_s_efface(
 	_a.aura("cercle_givre", TOUR, rayon)
 	verifier_egal(_a.etats("givre_sol").size(), 1, "du givre au sol")
 	verifier_proche(_a.etats("givre_sol")[0]["diametre"], rayon * 2.0, rayon * 0.1)
-	verifier(_a.particules_actives() <= 8, "au plus huit particules")
+	verifier(
+		_a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"dans le plafond d'émetteurs"
+	)
 	verifier(_a.opacite_max() <= AttaquesElementaires.ALPHA_MAX + 0.0001, "jamais opaque")
 	_avancer(40)
 	verifier_egal(_a.nombre_vivants(), 0, "plus rien")
@@ -217,7 +220,13 @@ func test_l_impact_de_la_tempete_est_un_eclat_etoile_petit_avec_des_etincelles()
 	verifier(_a.impacter("tempete", CIBLE, 0.0, false, TOUR))
 	verifier_egal(_a.etats("eclat_astral").size(), 1, "un éclat étoilé")
 	verifier(_a.diametre_max() <= 60.0, "cible unique : au plus 60 px")
-	verifier(_a.particules_actives() >= 1 and _a.particules_actives() <= 8, "de 1 à 8 particules")
+	verifier(
+		(
+			_a.particules_actives() >= 1
+			and _a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS
+		),
+		"des particules, dans le plafond"
+	)
 	_avancer(40)
 	verifier_egal(_a.nombre_vivants(), 0, "tout se dissipe")
 

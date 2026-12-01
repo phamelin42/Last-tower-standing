@@ -325,11 +325,19 @@ func test_un_annuaire_qui_ne_repond_jamais_est_abandonne_dans_le_delai() -> void
 	var port := _faux_annuaire(PackedByteArray(), true)
 	var c := _client(port)
 	c.delai_reponse_liste_ms = 400
-	var debut := Time.get_ticks_msec()
-	var r := await _lister(c)
-	var duree := Time.get_ticks_msec() - debut
-	verifier_egal(r.get("etat"), AnnuaireClient.Etat.INDISPONIBLE)
-	verifier(duree >= 380 and duree < 3000, "abandonné après le délai (%d ms)" % duree)
+	# Horloge du client injectée : le délai se franchit d'un saut, sans attendre ni dépendre de la
+	# charge de la machine.
+	var decalage: Array[int] = [0]
+	c.horloge = func() -> int: return Time.get_ticks_msec() + decalage[0]
+	var recu: Array = []
+	c.liste_terminee.connect(func(etat: int, _salons: Array[Dictionary]) -> void: recu.append(etat))
+	c.lister()
+	verifier(await _jusqua(func() -> bool: return _faux.recus.size() >= 1), "la demande est partie")
+	await attendre_images(20)
+	verifier(recu.is_empty(), "rien tant que le délai n'est pas écoulé")
+	decalage[0] += 401
+	verifier(await _jusqua(func() -> bool: return not recu.is_empty()), "abandonné après le délai")
+	verifier_egal(recu[0], AnnuaireClient.Etat.INDISPONIBLE)
 
 
 func test_les_delais_par_defaut_sont_ceux_de_l_adr() -> void:

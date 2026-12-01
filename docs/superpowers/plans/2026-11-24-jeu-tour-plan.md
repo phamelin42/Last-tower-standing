@@ -2507,9 +2507,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 
 ## Session « Simulation »
 
-### Task 12.1 : Niveaux d'arme dans l'inventaire, la boutique et le tir — `sonnet`
+### Task 12.1 : Niveaux d'arme dans l'inventaire, la boutique et le tir — `sonnet` (#132)
 
-- [ ] **Objectif :** §6.17.3. Une arme achetée une seconde fois monte de niveau au lieu d'être ajoutée ; les
+- [x] **Objectif :** §6.17.3. Une arme achetée une seconde fois monte de niveau au lieu d'être ajoutée ; les
       dégâts du niveau n valent base × (1 + `gain_degats` × (n − 1)) et la cadence base × (1 + `gain_cadence` ×
       (n − 1)), bornée par `cadence_max` ; `copie_prochaine_offre` donne un niveau gratuit ; une `ArmeEquipee`
       par arme distincte.
@@ -2534,9 +2534,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 - **Vérif :** `T --filtre test_inventaire`, `test_boutique`, `test_tir`, `test_donnees`, puis `tools/verifier.sh`
   (interface partagée).
 
-### Task 12.1b : Fin de la vente — `sonnet`
+### Task 12.1b : Fin de la vente — `sonnet` (#132)
 
-- [ ] **Objectif :** §6.17.4 (Phil, Q4 : « No selling in game »). Retirer la vente partout : simulation, réseau,
+- [x] **Objectif :** §6.17.4 (Phil, Q4 : « No selling in game »). Retirer la vente partout : simulation, réseau,
       interface, textes, robot de test et données ; **montée de `Protocole.VERSION`** (relire celle de `main`).
 - **Fichiers :** `sim/boutique.gd` (`vendre`), `sim/arene.gd` (`vendre`), `sim/partie.gd` (`intention_vendre`),
   `sim/inventaire.gd` (`prix_vente`, `retirer_arme` si plus rien ne l'appelle), `sim/donnees.gd` et `data/partie.json`
@@ -2557,9 +2557,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 - **Dépend de :** T12.1.
 - **Reporté de T9.22 (décision de la pilote, 27/11/2026)** : la mesure à 50 graines avec le catalogue complet et la part d'armes dans les offres de la manche 1 (constante `PART_ARMES_AVANT`, levier `poids_genre`) se font en T12.9, une fois le catalogue et les prix du lot 12 arrêtés ; les mesurer avant serait à refaire.
 
-### Task 12.2 : `degats_par_exemplaire` devient `degats_par_niveau` — `haiku`
+### Task 12.2 : `degats_par_exemplaire` devient `degats_par_niveau` — `haiku` (#137)
 
-- [ ] **Objectif :** §6.17.3 (M5). Renommer le champ des 2 armes concernées dans `data/armes.json`, le schéma, la
+- [x] **Objectif :** §6.17.3 (M5). Renommer le champ des 2 armes concernées dans `data/armes.json`, le schéma, la
       description de l'offre et `Equilibrage.rendement`, avec la même formule sur le niveau.
 - **Fichiers :** `data/armes.json`, `sim/donnees.gd`, `sim/equilibrage.gd`, `ui/description_offre.gd`, `i18n/*.csv`
   (si le libellé cite « exemplaire ») ; tests `test_donnees.gd`, `test_description_offre.gd`, `test_equilibrage.gd`.
@@ -2567,9 +2567,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
   `test_le_bonus_par_niveau_est_borne_par_bonus_selon_stat_max` ; la description dit « par niveau ».
 - **Dépend de :** T12.1b.
 
-### Task 12.3 : Niveau dans la vue et le protocole — `sonnet`
+### Task 12.3 : Niveau dans la vue et le protocole — `sonnet` (#137)
 
-- [ ] **Objectif :** §6.17.4. `VueArene.armes` gagne `niveau`, encodé sur un octet par arme ; **montée de
+- [x] **Objectif :** §6.17.4. `VueArene.armes` gagne `niveau`, encodé sur un octet par arme ; **montée de
       `Protocole.VERSION`** : relire celle de `main` avant de l'incrémenter ; à l'intégration, si une autre PR a pris
       le numéro, prendre le suivant et garder les deux formats.
 - **Fichiers :** `sim/vue_arene.gd` (`SCHEMA_ARME`, `to_dict`, `from_dict`), `sim/arene.gd` (`vue`),
@@ -2583,9 +2583,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 
 ## Session « Interface »
 
-### Task 12.4 : Boutique, grille des armes et textes en niveaux — `sonnet`
+### Task 12.4 : Boutique, grille des armes et textes en niveaux — `sonnet` (#139)
 
-- [ ] **Objectif :** §6.17.4. L'offre d'une arme déjà portée affiche « niv. N → N + 1 » et les dégâts gagnés ;
+- [x] **Objectif :** §6.17.4. L'offre d'une arme déjà portée affiche « niv. N → N + 1 » et les dégâts gagnés ;
       la grille des armes montre une icône par arme distincte avec l'insigne de niveau ; l'infobulle donne les
       dégâts du niveau courant ; plus de bouton ni de ligne de vente (la grille ne sert qu'à lire).
 - **Fichiers :** `ui/boutique_ui.gd`, `ui/hud.gd` ou le fichier de la grille des armes (à trouver par `grep` sur `armes` dans `ui/`), `ui/description_offre.gd`, `i18n/*.csv` ; tests `test_boutique_description.gd`,
@@ -2595,9 +2595,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
   plus petite qu'avant** (D13) et ne saute pas (`test_boutons_stables`).
 - **Dépend de :** T12.3.
 
-### Task 12.5 : Défis et bilan en niveaux — `haiku`
+### Task 12.5 : Défis et bilan en niveaux — `haiku` (#141)
 
-- [ ] **Objectif :** §6.17.4. Les deux défis « exemplaires d'une seule arme » deviennent « niveaux d'une seule
+- [x] **Objectif :** §6.17.4. Les deux défis « exemplaires d'une seule arme » deviennent « niveaux d'une seule
       arme » ; `armes_achetees` compte un achat par niveau ; aucun changement du format de sauvegarde.
 - **Fichiers :** `data/defis.json`, `i18n/*.csv`, `sim/bilan.gd` (commentaires et test seulement si nécessaire) ;
   tests `test_defis.gd`, `test_bilan.gd`, `test_sauvegarde.gd`.
@@ -2607,9 +2607,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 
 ## Session « Catalogue »
 
-### Task 12.6 : Raretés ancestrale et souveraine — `sonnet`
+### Task 12.6 : Raretés ancestrale et souveraine — `sonnet` (#140)
 
-- [ ] **Objectif :** §6.17.2. `Types.Rarete` et `NOMS_RARETES` passent à six ; apparition et poids dans
+- [x] **Objectif :** §6.17.2. `Types.Rarete` et `NOMS_RARETES` passent à six ; apparition et poids dans
       `data/boutique.json` (ancestrale dès la manche 14, souveraine dès la 22 ; marché noir inchangé) ; couleur,
       symbole et libellé de chaque rareté ; tous les tableaux indexés par rareté suivent.
 - **Fichiers :** `sim/types.gd`, `sim/boutique.gd`, `sim/donnees.gd`, `data/boutique.json`, `visuels/apparence.gd`
@@ -2620,9 +2620,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
   `test_le_marche_noir_ne_propose_jamais_une_rarete_tardive` ; `test_chaque_rarete_est_atteignable`.
 - **Vérif :** `tools/verifier.sh` (schéma de `data/` partagé).
 
-### Task 12.7 : 15 armes de fin de partie — `sonnet`
+### Task 12.7 : 15 armes de fin de partie — `sonnet` (#145)
 
-- [ ] **Objectif :** §6.17.2. 3 armes par type de dégâts (2 ancestrales à 3 000 à 5 000 or, 1 souveraine à 8 000
+- [x] **Objectif :** §6.17.2. 3 armes par type de dégâts (2 ancestrales à 3 000 à 5 000 or, 1 souveraine à 8 000
       à 10 000 or), noms originaux, descriptions, rendement 1,2 × et 1,5 × celui de la meilleure épique du type ;
       sons de tir (D15) et `SignaturesArmes` en liste `TABLE_LOT_12` jusqu'à validation (modèle de `TABLE_LOT_9`).
 - **Fichiers :** `data/armes.json`, `i18n/*.csv`, `sons/catalogue_sons.gd` (ids d'armes), `assets/sons/`,
@@ -2634,9 +2634,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 - **Dépend de :** T12.1 (niveaux) et T12.6 (raretés). Une douzaine de fichiers de test lisent le catalogue :
   `tools/verifier.sh --etape tests` avant de pousser.
 
-### Task 12.7b : 20 améliorations de fin de partie — `sonnet`
+### Task 12.7b : 20 améliorations de fin de partie — `sonnet` (#144)
 
-- [ ] **Objectif :** §6.17.2 (Phil, Q6 : « Oui late game upgrade aussi »). Une amélioration ancestrale et une
+- [x] **Objectif :** §6.17.2 (Phil, Q6 : « Oui late game upgrade aussi »). Une amélioration ancestrale et une
       souveraine par famille des 10 épiques d'aujourd'hui (dégâts globaux, cadence, revenu, dégâts de chacun des 5
       types, PV maximum, résurrection), soit 20, noms originaux, descriptions. Valeur de l'effet 1,2 × (ancestrale) et
       1,5 × (souveraine) celle de l'épique de la même famille ; prix dans les bandes des armes de la rareté (3 000 à
@@ -2676,9 +2676,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 - **Dépend de :** S28 (touches, « Tout acheter »). **Précède :** T12.9 (qui remesure l'équilibrage avec huit offres par manche : l'or se dépense plus vite, la part d'armes parmi les offres n'est plus un levier).
 - **Fichiers :** `sim/boutique.gd`, `sim/donnees.gd`, `data/boutique.json`, `data/partie.json`, `reseau/protocole.gd`, `ui/boutique_ui.gd`, `ui/achats_groupes.gd`, `app/jeu.gd`, `project.godot`, `i18n/textes_boutique.csv`, tests, spec §5.3, `docs/jouer.md`, `docs/equilibrage.md`.
 
-### Task 12.9 : Passe d'équilibrage et mesure du boss — `sonnet`
+### Task 12.9 : Passe d'équilibrage et mesure du boss — `sonnet` (#146, #152, #157, #160)
 
-- [ ] **Objectif :** §6.17.5. Réécrire `StrategiesJoueur` pour monter des niveaux et acheter les raretés tardives,
+- [x] **Objectif :** §6.17.5. Réécrire `StrategiesJoueur` pour monter des niveaux et acheter les raretés tardives,
       rejouer `SimulationEquilibrage` (graines 1 à 10 d'abord, puis 50) et consigner dans `docs/equilibrage.md`.
 - **Cibles :** (1) or restant au boss ≤ 10 % de l'or gagné sur ≥ 8 graines sur 10 ; (2) boss vaincu en moins
   de 10 minutes de combat sur ≥ 5 graines sur 10 (souhaité : 5 minutes) ; (3) D16 et D17 intactes, robot de
@@ -2700,8 +2700,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
 - **Coût du pas (S27)** : avec 90 armes et 1 000 ennemis à portée, un pas coûte 5,2 à 5,7 ms au 10e centile (budget du test 7 ms, cible du plan 5 ms) ; le coût vient des coups sur les ennemis touchés (statuts compris). Tout ajout d'une arme à zone large ou à statuts le rejoue : relever `test_cout_du_pas` avant et après.
 - **Dépend de :** T12.1 à T12.7b.
 
-### Task 12.9b : Dégâts en pourcentage des PV max (D24) — `sonnet`
+### Task 12.9b : Dégâts en pourcentage des PV max (D24) — `sonnet` (#180)
 
+- [x] **Fait.**
 - **But :** la statistique `degats_pct_pv_max` (D24, spec §6.18) : chaque coup ajoute un pourcentage des PV max de la
   cible, plafonné, bien plus bas contre le boss, par huit améliorations ancestrales et souveraines (choix C de Phil, 30/11/2026 :
   0,5 % et 1,2 % par coup, plafond 6 %, boss ÷100, prix 2 000 et 4 500).
@@ -2713,9 +2714,9 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
   ratio ; sans la stat un coup ne change pas ; un ennemi tué par le bonus verse sa prime.
 - **Dépend de :** T12.9 (mesure), T12.12 (boutique à 8 offres) pour la mesure finale.
 
-### Task 12.11 : Scénarios de difficulté — `sonnet`
+### Task 12.11 : Scénarios de difficulté — `sonnet` (#183, #187, #188)
 
-- [ ] **Objectif :** jauger la difficulté par des **scénarios à graine fixe** plutôt que par une médiane de graines
+- [x] **Objectif :** jauger la difficulté par des **scénarios à graine fixe** plutôt que par une médiane de graines
       (Phil, 27/11/2026 : « Une partie gagnable est une partie où on trouve un peu toutes les bonnes armes et
       améliorations, il faut aussi trouver suffisamment d'améliorations d'income. », voir « Partie gagnable » de
       `docs/equilibrage.md`). Chaque scénario fixe la graine et l'offre de la boutique (ou la stratégie qui la
@@ -2741,10 +2742,12 @@ validation de Phil sur la planche ; T12.9 après T12.1 à T12.7b ; T12.11 apr�
     le tirage qu'il prétend (armes et améliorations de revenu dans l'inventaire) ; sinon il est invalide.
 - **Dépend de :** T12.9.
 
-### Task 12.10 : Clôture du lot 12 — `sonnet`
+### Task 12.10 : Clôture du lot 12 — `sonnet` (cette PR)
 
-- [ ] **Objectif :** `docs/jouer.md` (niveaux d'arme, raretés tardives), `CREDITS.md` (sons des 15 armes), suivis
+- [x] **Objectif :** `docs/jouer.md` (niveaux d'arme, raretés tardives), `CREDITS.md` (sons des 15 armes), suivis
       relevés, `tools/verifier.sh` complet, rapport et rétro.
 - **Dépend de :** T12.1 à T12.9 et T12.11.
 
-- [ ] **T12.13 — Courbe linéaire, rampe de dégâts ×1→×3, immunité de tous (D25)** : `data/difficulte.json` (`lineaire`, `multiplicateur_degats`, `apres_table` neutre pour PV et dégâts), `Planning.multiplicateurs`, `Ennemis` (immunité de tous), tests `test_courbe_lineaire`. Appliquée en brouillon ; la cible (au moins 25 boss tués en moins de 600 s sur 50) n'est pas tenue : voir `docs/equilibrage.md`.
+- [x] **T12.13 — Courbe linéaire, rampe de dégâts ×1→×3, immunité de tous (D25)** (#190) : `data/difficulte.json` (`lineaire`, `multiplicateur_degats`, `apres_table` neutre pour PV et dégâts), `Planning.multiplicateurs`, `Ennemis` (immunité de tous), tests `test_courbe_lineaire`. Mesure finale : 30 boss tués en 600 s ou moins sur 50 graines (cible : 25), voir `docs/equilibrage.md`.
+- [x] **T12.9c — Robot « bonne » corrigé** (#184) : recalage du 30/11/2026 (choix C, D24), voir `docs/equilibrage.md`.
+- [x] **T12.14 — Types de dégâts équitables** (#191, Phil, 30/11/2026 : « Les armes doivent être équitables ») : matrice d'efficacité variante F (perçant et chaos montent, rien n'est affaibli), `test_equite_types_degats` (±15 % du DPS pondéré par armure), scénarios recalés (graines 34 et 11).

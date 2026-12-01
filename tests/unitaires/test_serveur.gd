@@ -3,6 +3,9 @@ extends CasDeTest
 ## il ne croit que le numéro du pair, refuse proprement tout ce qui est faux ou en trop, et la
 ## partie continue pour les autres quand un joueur part. Les envois sont captés par `emetteur`.
 
+## Coût d'une intention rendu à l'étalon de `MesurePas` (10e centile de dix blocs de cent) : 4,8 à
+## 4,9 mesuré, au repos comme sous six boucles qui saturent les cœurs. Plafond : trois fois cela.
+const RAPPORT_RAFALE_MAX := 15.0
 const PORT_MAUVAIS: Array[int] = [-1, 0, 65536, 70000]
 
 var d: Donnees
@@ -363,10 +366,19 @@ func test_une_rafale_est_bornee_par_pas_et_par_seconde_sans_geler_la_boucle() ->
 	var ids := _lancer(s, 2)
 	var rafale := Protocole.encoder_intention(Protocole.Intention.RELANCER, 0)
 	var base := s.admises(ids[0])
-	var debut := Time.get_ticks_msec()
-	for i: int in 1000:
-		s.traiter_intention(ids[0], rafale)
-	verifier(Time.get_ticks_msec() - debut < 2000, "1 000 intentions ne gèlent pas la boucle")
+	var etalon := MesurePas.etalon_ms()
+	# Dix blocs de cent : le 10e centile écarte les blocs ralentis par la charge de la machine.
+	var blocs := PackedInt32Array()
+	for _b: int in 10:
+		var debut := Time.get_ticks_usec()
+		for _i: int in 100:
+			s.traiter_intention(ids[0], rafale)
+		blocs.append(Time.get_ticks_usec() - debut)
+	var rapport := MesurePas.centile_bas_ms(blocs, 100) * 1000.0 / etalon
+	print("  [mesure] 1 000 intentions : rapport %.3f à l'étalon de %.3f ms" % [rapport, etalon])
+	verifier(
+		rapport < RAPPORT_RAFALE_MAX, "1 000 intentions ne gèlent pas la boucle (%.1f)" % rapport
+	)
 	verifier(
 		s.admises(ids[0]) - base <= Serveur.INTENTIONS_PAR_PAS,
 		"au plus %d par pas : %d" % [Serveur.INTENTIONS_PAR_PAS, s.admises(ids[0]) - base]
