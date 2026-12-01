@@ -96,10 +96,6 @@ const ARMES: Dictionary = {
 }
 ## Un coup sur une cible seule reste petit : jamais plus de ce diamètre (px).
 const DIAMETRE_MAX_CIBLE_UNIQUE: float = 60.0
-## Palier d'un coup moyen du skill `animer-attaques-sorts` (6 à 12). Décision du 27/11/2026 : aucune
-## borne de 8 ou de 12 par coup, seul compte le plafond d'effets d'`Effets` ; ce garde-fou ne fait
-## qu'écarter un coup qui passerait au palier d'un coup fort.
-const PARTICULES_MAX: int = 12
 
 var _a: AttaquesElementaires = null
 var _donnees: Donnees = Donnees.charger()
