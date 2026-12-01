@@ -9,7 +9,7 @@ var e: Ennemis
 
 
 func avant_chaque() -> void:
-	d = AidesPartie.donnees()
+	d = AidesPartie.donnees_de_banc()
 	e = Ennemis.new(d)
 
 
@@ -162,13 +162,14 @@ func test_un_maximum_de_mana_qui_monte_ne_donne_pas_le_siphon_en_double() -> voi
 	a.mana = 0.0
 	a.mana_gagnee(30.0)
 	verifier_proche(a.mana, 30.0, 0.0001)
-	# Le maximum monte de 150 (cristal de réserve) : la mana monte de 150 une fois, le gain
+	# Le maximum monte (cristal de réserve) : la mana monte de ce montant une fois, le gain
 	# précédent ne se recompte pas.
 	a.inventaire.ajouter("cristal_de_reserve")
 	a.synchroniser()
-	verifier_proche(a.mana, 180.0, 0.0001, "30 gagnés + 150 du nouveau maximum")
+	var plus := float(d.ameliorations["cristal_de_reserve"]["effets"][0]["valeur"])
+	verifier_proche(a.mana, 30.0 + plus, 0.0001, "30 gagnés + le nouveau maximum")
 	a.synchroniser()
-	verifier_proche(a.mana, 180.0, 0.0001, "une seconde synchronisation ne donne plus rien")
+	verifier_proche(a.mana, 30.0 + plus, 0.0001, "une seconde synchronisation ne donne plus rien")
 
 
 func test_la_mana_rendue_sert_de_bouclier_au_coup_suivant() -> void:

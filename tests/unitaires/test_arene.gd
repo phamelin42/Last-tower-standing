@@ -8,7 +8,7 @@ var d: Donnees
 
 
 func avant_chaque() -> void:
-	d = Donnees.charger()
+	d = AidesPartie.donnees_de_banc()
 
 
 # --- Aides -------------------------------------------------------------------------------------

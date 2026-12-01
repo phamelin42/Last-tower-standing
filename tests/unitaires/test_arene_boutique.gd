@@ -8,7 +8,7 @@ var d: Donnees
 
 
 func avant_chaque() -> void:
-	d = Donnees.charger()
+	d = AidesPartie.donnees_de_banc()
 
 
 # --- Aides -------------------------------------------------------------------------------------
@@ -54,11 +54,12 @@ func test_le_revenu_est_verse_toutes_les_10_s() -> void:
 
 func test_un_objet_de_revenu_augmente_le_versement() -> void:
 	var a := Arene.new(d, GRAINE)
-	a.inventaire.ameliorations["cagnotte_du_guet"] = 1  # +4
+	a.inventaire.ameliorations["cagnotte_du_guet"] = 1
+	var plus := int(d.ameliorations["cagnotte_du_guet"]["effets"][0]["valeur"])
 	a.synchroniser()
-	verifier_egal(_vue(a).revenu, 24)
+	verifier_egal(_vue(a).revenu, 20 + plus)
 	_avancer(a, 200)
-	verifier_egal(a.economie.argent, 524)
+	verifier_egal(a.economie.argent, 500 + 20 + plus)
 
 
 func test_le_revenu_suit_le_palier_de_la_manche() -> void:
@@ -93,7 +94,8 @@ func test_la_prime_suit_le_palier_et_les_objets() -> void:
 	var i := a.ennemis.ajouter(0, Vector2(1300, 0), 10.0, 0.0, 0.0, 30.0, 1.0, 10, 4)
 	a.ennemis.infliger(a.ennemis.indice_de(i), 1e6, Types.TypeDegats.CHAOS)
 	a.avancer(DT)
-	verifier_egal(a.economie.argent, 500 + roundi(10.0 * 1.5 * 1.15), "10 × 1,5 × 1,15")
+	var bonus := float(d.ameliorations["prime_du_guet"]["effets"][0]["valeur"])
+	verifier_egal(a.economie.argent, 500 + roundi(10.0 * 1.5 * (1.0 + bonus)), "10 × 1,5 × bonus")
 
 
 func test_le_bonus_tous_les_n_est_verse_a_chaque_serie() -> void:
@@ -132,7 +134,7 @@ func test_le_bonus_est_verse_meme_si_la_serie_meurt_au_meme_pas() -> void:
 func test_acheter_pendant_la_preparation_debite_le_prix_exact() -> void:
 	var a := Arene.new(d, GRAINE)  # aucune manche démarrée : préparation
 	_poser_offre(a, 0, "orbe_de_brume")
-	var attendu := 500 - 130
+	var attendu := 500 - int(d.armes["orbe_de_brume"]["prix"])
 	verifier_egal(a.acheter(0), Types.Resultat.OK, "la boutique est ouverte en préparation")
 	verifier_egal(a.economie.argent, attendu, "débit exact")
 	verifier(bool(_vue(a).offres[0]["vendu"]), "l'offre est marquée vendue")
@@ -155,7 +157,8 @@ func test_acheter_une_amelioration_modifie_les_stats() -> void:
 	var a := Arene.new(d, GRAINE)
 	_poser_offre(a, 1, "renfort_de_poutres")
 	verifier_egal(a.acheter(1), Types.Resultat.OK)
-	verifier_proche(_vue(a).tour_pv_max, 1150.0)
+	var gain := float(d.ameliorations["renfort_de_poutres"]["effets"][0]["valeur"])
+	verifier_proche(_vue(a).tour_pv_max, 1000.0 + gain)
 	verifier_egal(_vue(a).ameliorations["renfort_de_poutres"], 1)
 
 
@@ -188,11 +191,12 @@ func test_la_neuvieme_et_la_quarantieme_arme_sont_achetees_et_debitees() -> void
 
 func test_racheter_une_arme_montee_de_niveau_la_garde_unique_et_ne_rend_rien() -> void:
 	var a := Arene.new(d, GRAINE)
-	_poser_offre(a, 0, "orbe_de_brume")  # 130
+	_poser_offre(a, 0, "orbe_de_brume")
 	a.acheter(0)
 	_poser_offre(a, 1, "orbe_de_brume")
 	verifier_egal(a.acheter(1), Types.Resultat.OK)
-	verifier_egal(a.economie.argent, 240, "deux achats payés plein pot")
+	var prix := int(d.armes["orbe_de_brume"]["prix"])
+	verifier_egal(a.economie.argent, 500 - 2 * prix, "deux achats payés plein pot")
 	verifier_egal(_vue(a).armes.size(), 1, "une seule arme portée")
 	verifier_egal(a.inventaire.niveau("orbe_de_brume"), 2)
 

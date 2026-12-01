@@ -10,7 +10,7 @@ var manches: Array[int] = []
 
 
 func avant_chaque() -> void:
-	d = Donnees.charger()
+	d = AidesPartie.donnees_de_banc()
 	termines = []
 	elimines = []
 	manches = []
@@ -211,7 +211,7 @@ func test_la_preparation_dure_30_s_puis_les_manches_30_s() -> void:
 
 
 func test_les_familles_annoncees_sont_celles_qui_apparaissent() -> void:
-	var solide := AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1000000.0]]})
+	var solide := AidesPartie.donnees_de_banc({"partie.json": [[["tour", "pv"], 1000000.0]]})
 	for graine: int in range(1, 6):
 		var p := AidesPartie.partie(solide, graine, 1)
 		var annoncee := p.vue_arene(1, 1).prochaines_familles
@@ -339,7 +339,7 @@ func test_lire_la_vue_globale_ne_change_pas_la_partie() -> void:
 
 
 func test_les_evenements_lus_par_la_vue_globale_ne_sont_pas_perdus() -> void:
-	var solide := AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1000000.0]]})
+	var solide := AidesPartie.donnees_de_banc({"partie.json": [[["tour", "pv"], 1000000.0]]})
 	var comptes: Array[int] = []
 	for lire: bool in [false, true]:
 		var p := AidesPartie.partie(solide, GRAINE, 1)

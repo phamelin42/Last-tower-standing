@@ -42,6 +42,56 @@ static func donnees(reglages: Dictionary = {}) -> Donnees:
 	return Donnees.depuis_brut(b)
 
 
+## Les données réelles, avec les chiffres d'avant le calage sur la map (01/12/2026) pour ce que les
+## tests de mécanique supposent : tour de 1 000 PV, or et revenu d'avant, une apparition = un
+## ennemi, relance remise à zéro, boss multiplié par la manche et sans croissance par coup. Un test
+## de mécanique (épines, soin, boutique, apparitions) ne doit pas bouger quand l'équilibrage
+## change ; les chiffres du jeu ont leurs gardes (`test_calage_map`).
+static func donnees_de_banc(reglages: Dictionary = {}) -> Donnees:
+	var b := brut()
+	var banc := {
+		"partie.json":
+		[
+			[["tour", "pv"], 1000.0],
+			[["apparition_groupes"], [{"taille": 1, "poids": 1}]],
+			[["spawn_plancher"], 0.1],
+		],
+		"economie.json":
+		[
+			[["or_depart"], 500],
+			[["revenu_base"], [{"manche": 1, "valeur": 20}, {"manche": 6, "valeur": 30}]],
+			[["prime_mult"], [{"manche": 1, "valeur": 1.0}, {"manche": 10, "valeur": 1.5}]],
+		],
+		"boutique.json": [[["relance"], {"cout_depart": 50, "increment": 25}]],
+		"ennemis.json":
+		[
+			[["boss", "sans_montee"], false],
+			[["boss", "pv"], 35000.0],
+			[["boss", "degats"], 60.0],
+			[["boss", "cadence_attaque"], 1.5],
+			[["boss", "vitesse"], 52.5],
+			[["boss", "degats_par_coup"], 1.0],
+			[["boss", "cadence_par_coup"], 1.0],
+		],
+	}
+	for fichier: String in banc:
+		for entree: Variant in banc[fichier]:
+			var paire: Array = entree
+			regler(b, fichier, paire[0], paire[1])
+	# Sans croissance des dégâts ennemis par coup ni par seconde : une tour sans arme ne meurt pas
+	# d'un emballement qui n'est pas ce que le test regarde.
+	var diff: Dictionary = b["difficulte.json"]
+	for ligne: Dictionary in diff["paliers"]:
+		ligne["par_coup"] = 1.0
+		ligne["par_seconde"] = 1.0
+	(diff["apres_table"] as Dictionary)["par_coup"] = 1.0
+	for fichier: String in reglages:
+		for entree: Variant in reglages[fichier]:
+			var paire: Array = entree
+			regler(b, fichier, paire[0], paire[1])
+	return Donnees.depuis_brut(b)
+
+
 static func config(graine: int, facteur: float = 1.0) -> Partie.Config:
 	var c := Partie.Config.new()
 	c.graine = graine
