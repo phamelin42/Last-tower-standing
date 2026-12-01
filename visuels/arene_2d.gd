@@ -142,10 +142,10 @@ class Lutin:
 	## La teinte posée : lue ici plutôt que par `modulate`, un appel natif.
 	var teinte: Color = Color(-1.0, -1.0, -1.0, -1.0)
 	## Ce que le sprite montre déjà, hors réaction : si l'ennemi qui l'occupe ne change ni
-	## d'identifiant, ni de position, ni de statut, ni d'image d'animation, rien n'est à refaire.
-	var cle_id: int = -1
+	## d'identifiant ni de statut (réunis dans `cle_etat`), ni de position, ni d'image d'animation,
+	## rien n'est à refaire.
+	var cle_etat: int = -1
 	var cle_position: Vector2 = Vector2.ZERO
-	var cle_statut: int = 0
 	var cle_image: int = 0
 
 
@@ -636,13 +636,13 @@ func _afficher_echantillon() -> void:
 		var id: int = ids[i]
 		var octet: int = statuts[i] if i < statuts.size() else 0
 		var reagit: bool = not calme and _reactions.suit(id)
+		var etat: int = id * 256 + octet
 		var lutin: Lutin = sprite as Lutin
 		if (
 			lutin.cle_image == image_courante
 			and not reagit
-			and lutin.cle_id == id
+			and lutin.cle_etat == etat
 			and lutin.cle_position == p
-			and lutin.cle_statut == octet
 		):
 			# Le sprite est à jour ; seuls les marqueurs et la teinte de statut, refaits à chaque image,
 			# restent à poser.
@@ -687,9 +687,8 @@ func _afficher_echantillon() -> void:
 			lutin.teinte = voulue
 			sprite.modulate = voulue
 		# Un ennemi qui réagit se refait à l'image suivante, pour revenir au repos.
-		lutin.cle_id = -1 if reagit else id
+		lutin.cle_etat = -1 if reagit else etat
 		lutin.cle_position = p
-		lutin.cle_statut = octet
 		lutin.cle_image = image_courante
 	_marques.fin()
 	_tirs_ennemis.mettre_a_jour(_horloge, ids, positions, familles)
