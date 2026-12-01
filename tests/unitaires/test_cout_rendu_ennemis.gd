@@ -7,39 +7,41 @@ extends CasDeTest
 ## machine chargée ralentit l'un comme l'autre.
 
 const ENNEMIS := 1000
-const RAPPORT_MARQUES_MAX := 3.5
-const RAPPORT_REACTIONS_MAX := 5.2
+## Plafonds : environ trois fois le pire rapport relevé dans les journaux de la CI (28 exécutions,
+## du 30/11 au 01/12/2026 : marqueurs 1,97 à 2,37, réactions 3,21 à 4,61, pièges 1,28 à 1,57). Les
+## anciens plafonds (3,5 et 5,2) étaient à 1,1 à 1,5 fois le pire : un pic de charge pendant la
+## mesure les franchissait.
+const RAPPORT_MARQUES_MAX := 8.0
+const RAPPORT_REACTIONS_MAX := 14.0
 const RAPPORT_PIEGES_MAX := 20.0
 
 
-## Le coût d'un travail fixe de même nature que le rendu (boucle GDScript, vecteurs, sommes).
-func _etalon_ms() -> float:
+## Un bloc de l'étalon : le coût d'un travail fixe de même nature que le rendu (boucle GDScript,
+## vecteurs, sommes), en microsecondes.
+func _bloc_etalon_us() -> int:
 	var somme := 0.0
-	var blocs := PackedInt32Array()
-	for _b: int in 60:
-		var debut := Time.get_ticks_usec()
-		for i: int in ENNEMIS:
-			var p := Vector2(fmod(float(i) * 0.37, 211.0), fmod(float(i) * 0.91, 197.0))
-			if p.distance_squared_to(Vector2.ZERO) < 20000.0:
-				somme += p.x * 0.5
-		blocs.append(Time.get_ticks_usec() - debut)
+	var debut := Time.get_ticks_usec()
+	for i: int in ENNEMIS:
+		var p := Vector2(fmod(float(i) * 0.37, 211.0), fmod(float(i) * 0.91, 197.0))
+		if p.distance_squared_to(Vector2.ZERO) < 20000.0:
+			somme += p.x * 0.5
+	var duree := Time.get_ticks_usec() - debut
 	verifier(somme > 0.0, "l'étalon a travaillé")
-	return MesurePas.centile_bas_ms(blocs, 1)
+	return duree
 
 
-## 10e centile de 60 blocs de `ENNEMIS` appels de `travail`, en ms par bloc.
-func _mesurer_ms(travail: Callable) -> float:
+## Le travail et l'étalon alternent sur 60 tours : la charge de la machine change pendant la mesure
+## (un étalon pris avant, ou après, ne la suivrait pas) ; chacun est jugé à son 10e centile.
+func _juger(travail: Callable, rapport_max: float, titre: String) -> void:
 	var blocs := PackedInt32Array()
+	var etalons := PackedInt32Array()
 	for _b: int in 60:
 		var debut := Time.get_ticks_usec()
 		travail.call()
 		blocs.append(Time.get_ticks_usec() - debut)
-	return MesurePas.centile_bas_ms(blocs, 1)
-
-
-func _juger(travail: Callable, rapport_max: float, titre: String) -> void:
-	var etalon := _etalon_ms()
-	var ms := _mesurer_ms(travail)
+		etalons.append(_bloc_etalon_us())
+	var ms := MesurePas.centile_bas_ms(blocs, 1)
+	var etalon := MesurePas.centile_bas_ms(etalons, 1)
 	var rapport := ms / etalon
 	print(
 		(
