@@ -21,21 +21,18 @@ var _debuts: PackedFloat64Array = PackedFloat64Array()
 var _images: PackedInt32Array = PackedInt32Array()
 
 
-func _init(parent: Node2D) -> void:
+func _init(parent: Node2D, atlas: AtlasUnites = null) -> void:
 	_parent = parent
-	var mort: Dictionary = Apparence.mort
-	_texture = load(String(mort["feuille"])) as Texture2D
-	for image: int in int(mort["images"]):
-		var p: Dictionary = Apparence.placement(
-			String(mort["cle_boites"]),
-			image,
-			mort["case"],
-			int(mort["colonnes"]),
-			float(mort["pieds"]),
-			true
-		)
-		_regions.append(p["region"])
-		_decalages.append(p["offset"])
+	var feuille: String = String(Apparence.mort["feuille"])
+	var geometrie: Dictionary = ImagesAnnexes.geometrie_mort()
+	_regions = geometrie["regions"]
+	_decalages = geometrie["decalages"]
+	var dans_atlas: Array[Rect2] = ImagesAnnexes.regions_dans(atlas, feuille, _regions)
+	if dans_atlas.is_empty():
+		_texture = load(feuille) as Texture2D
+	else:
+		_texture = atlas.texture
+		_regions = dans_atlas
 
 
 ## Pose un crâne en `ou` (unités de jeu) à l'instant `horloge`, sauf si `PLAFOND` sont visibles ;

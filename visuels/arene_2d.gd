@@ -203,7 +203,7 @@ func _assurer_construite() -> void:
 		_preparer_entites()
 		_tirs_ennemis.configurer(donnees)
 		_barres.indice_boss = _pools.size() - 1
-	_cranes = CranesArene.new(_ennemis)
+	_cranes = CranesArene.new(_ennemis, _atlas)
 	_cranes.mouvement_reduit = mouvement_reduit
 
 
@@ -754,14 +754,9 @@ func _creer_sprite(famille: int) -> Sprite2D:
 	sprite.modulate = e["couleur"]
 	if e.has("accessoire"):
 		var a: Dictionary = e["accessoire"]
-		var accessoire := Sprite2D.new()
-		accessoire.name = "Accessoire"
-		accessoire.texture = load(String(a["feuille"])) as Texture2D
-		accessoire.position = a["decalage"]
-		accessoire.scale = Vector2.ONE * float(a["echelle"])
-		sprite.add_child(accessoire)
+		sprite.add_child(ImagesAnnexes.creer_accessoire(a, _atlas))
 	if famille == _entrees.size() - 1:
-		var flamme := Effets.creer_flamme() as FlammeBoss
+		var flamme := Effets.creer_flamme(_atlas) as FlammeBoss
 		flamme.mouvement_reduit = mouvement_reduit
 		sprite.add_child(flamme)
 	_ennemis.add_child(sprite)
@@ -845,8 +840,15 @@ func _preparer_entites() -> void:
 			_lignes[f * NB_ANIMATIONS + a] = anim.x
 			_images[f * NB_ANIMATIONS + a] = anim.y
 	_atlas = AtlasUnites.regrouper(
-		_entrees, _colonnes, NOMS_ANIMATIONS, _regions, _regions_feuille, _textures
+		_entrees,
+		_colonnes,
+		NOMS_ANIMATIONS,
+		_regions,
+		_regions_feuille,
+		_textures,
+		ImagesAnnexes.demandes(_entrees)
 	)
+	_allies.atlas = _atlas
 
 
 ## Atlas des ennemis, et région d'une image dans l'atlas ou dans sa feuille d'origine.

@@ -32,6 +32,7 @@ const CHARGENT_DES_IMAGES: Array[String] = [
 	"res://visuels/flamme_boss.gd",
 	"res://visuels/arene_2d.gd",
 	"res://visuels/atlas_unites.gd",
+	"res://visuels/images_annexes.gd",
 	"res://visuels/cranes_arene.gd",
 	"res://visuels/tirs_ennemis.gd",
 	"res://visuels/allies_2d.gd",

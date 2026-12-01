@@ -311,7 +311,9 @@ func test_la_mort_joue_la_feuille_commune_puis_disparait() -> void:
 	_arene.afficher(_vue({}, [_evenement("mort", Vector2(200, 100))]), 1.0)
 	verifier_egal(_arene.nombre_morts_visibles(), 1, "un mort affiché")
 	var mort := _arene.sprite_mort(0)
-	verifier(mort.texture.resource_path.ends_with("Dead.png"))
+	# La feuille du crâne (Dead.png) est lue dans l'atlas des ennemis, au pixel près
+	# (`test_atlas_annexes`).
+	verifier_egal(mort.texture, _arene.atlas_unites().texture, "texture de l'atlas")
 	verifier_egal(mort.global_position, Apparence.vers_pixels(Vector2(200, 100)))
 	_arene.afficher_courant(10.0)
 	verifier_egal(_arene.nombre_morts_visibles(), 0, "la mort est finie")

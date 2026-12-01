@@ -126,14 +126,16 @@ static func _construire(uniques: Dictionary, cles: Array, cote_max: int) -> Atla
 ## images qu'une animation peut afficher y entrent. `regions` (région affichée de chaque image, par
 ## entité) est réécrit pour pointer dans l'atlas, `regions_feuille` en garde la copie dans la
 ## feuille d'origine et `textures` reçoit la texture de chaque entité. Si l'atlas ne tient pas dans
-## la taille de texture permise, chaque entité garde sa feuille et `null` est rendu.
+## la taille de texture permise, chaque entité garde sa feuille et `null` est rendu. `annexes` :
+## d'autres images (`ImagesAnnexes.demandes`) qui partagent la même texture sans être des entités.
 static func regrouper(
 	entrees: Array[Dictionary],
 	colonnes: PackedInt32Array,
 	noms_animations: Array[String],
 	regions: Array[PackedFloat32Array],
 	regions_feuille: Array[PackedFloat32Array],
-	textures: Array[Texture2D]
+	textures: Array[Texture2D],
+	annexes: Array[Dictionary] = []
 ) -> AtlasUnites:
 	# Un tableau compact se passe par référence : chaque copie est faite à part.
 	regions_feuille.clear()
@@ -142,10 +144,11 @@ static func regrouper(
 	var images: Array[PackedInt32Array] = []
 	var demandes: Array[Dictionary] = []
 	for f: int in entrees.size():
-		images.append(_images_affichables(entrees[f], colonnes[f], noms_animations))
+		images.append(images_affichables(entrees[f], colonnes[f], noms_animations))
 		for image: int in images[f]:
 			var source := Rect2i(region_dans(regions_feuille, f, image))
 			demandes.append({"feuille": String(entrees[f]["feuille"]), "region": source})
+	demandes.append_array(annexes)
 	var atlas := obtenir(demandes)
 	for f: int in entrees.size():
 		var feuille: String = entrees[f]["feuille"]
@@ -169,7 +172,7 @@ static func region_dans(regions: Array[PackedFloat32Array], entite: int, image: 
 
 
 ## Les images de la feuille d'une entité qu'une de ses animations peut afficher.
-static func _images_affichables(
+static func images_affichables(
 	entree: Dictionary, colonnes: int, noms_animations: Array[String]
 ) -> PackedInt32Array:
 	var sortie := PackedInt32Array()
