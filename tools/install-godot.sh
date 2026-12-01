@@ -3,12 +3,14 @@
 #
 # Idempotent : si /opt/godot/<version>/godot répond à --version avec la bonne
 # version, rien n'est téléchargé. Sinon l'archive est téléchargée dans un
-# dossier neuf, sa somme SHA512 est vérifiée quand la liste officielle est
-# joignable, puis le binaire est installé dans /opt/godot/<version>.
+# dossier neuf, sa somme SHA512 est vérifiée contre la liste officielle, puis le binaire est installé dans /opt/godot/<version>. Sans liste de sommes, ou avec
+# une somme qui ne correspond pas, l'installation est refusée : jamais d'archive non vérifiée.
 #
 # Usage : install-godot.sh [--dry-run]
 #   Variables facultatives : GODOT_INSTALL_ROOT (défaut /opt/godot),
-#   GODOT_BIN_LINK (défaut /usr/local/bin/godot).
+#   GODOT_BIN_LINK (défaut /usr/local/bin/godot), GODOT_ARCHIVE_URL et GODOT_SUMS_URL (autre source de
+#   l'archive et de la liste de sommes, pour éprouver le refus d'une archive : tests/unitaires/
+#   test_outillage_installeurs.gd).
 
 set -euo pipefail
 
@@ -26,7 +28,10 @@ ARCHIVE_URLS=(
 	"${RELEASE_URL}/${ARCHIVE}"
 	"https://downloads.godotengine.org/?version=${GODOT_VERSION}&flavor=${GODOT_FLAVOR}&slug=linux.x86_64.zip&platform=linux.64"
 )
-SUMS_URL="${RELEASE_URL}/SHA512-SUMS.txt"
+SUMS_URL="${GODOT_SUMS_URL:-${RELEASE_URL}/SHA512-SUMS.txt}"
+if [[ -n "${GODOT_ARCHIVE_URL:-}" ]]; then
+	ARCHIVE_URLS=("$GODOT_ARCHIVE_URL")
+fi
 
 DEST_DIR="${INSTALL_ROOT}/${GODOT_VERSION}"
 DEST_BIN="${DEST_DIR}/godot"
@@ -101,19 +106,23 @@ if [[ "$telecharge" -ne 1 ]]; then
 	exit 1
 fi
 
-if curl -fsSL --retry 2 --max-time 120 -o "${WORK}/SHA512-SUMS.txt" "$SUMS_URL" 2>/dev/null; then
-	line="$(grep -F "  ${ARCHIVE}" "${WORK}/SHA512-SUMS.txt" || true)"
-	if [[ -z "$line" ]]; then
-		log "erreur : ${ARCHIVE} absent de la liste de sommes"
-		exit 1
-	fi
-	printf '%s\n' "$line" > "${WORK}/expected.sha512"
-	(cd "$WORK" && mv godot.zip "$ARCHIVE" && sha512sum -c expected.sha512 >/dev/null)
-	log "somme SHA512 vérifiée"
-else
-	log "avertissement : liste de sommes injoignable, archive non vérifiée"
-	mv "${WORK}/godot.zip" "${WORK}/${ARCHIVE}"
+# La liste de sommes est obligatoire : sans elle, l'archive n'est pas installée.
+if ! curl -fsSL --retry 2 --max-time 120 -o "${WORK}/SHA512-SUMS.txt" "$SUMS_URL" 2>/dev/null; then
+	log "erreur : liste de sommes injoignable (${SUMS_URL%%\?*}) : archive refusée faute de vérification"
+	exit 1
 fi
+line="$(grep -F "  ${ARCHIVE}" "${WORK}/SHA512-SUMS.txt" || true)"
+if [[ -z "$line" ]]; then
+	log "erreur : ${ARCHIVE} absent de la liste de sommes : archive refusée"
+	exit 1
+fi
+printf '%s\n' "$line" > "${WORK}/expected.sha512"
+mv "${WORK}/godot.zip" "${WORK}/${ARCHIVE}"
+if ! (cd "$WORK" && sha512sum -c expected.sha512 >/dev/null 2>&1); then
+	log "erreur : somme SHA512 différente de la liste officielle : archive refusée"
+	exit 1
+fi
+log "somme SHA512 vérifiée"
 
 mkdir -p "${WORK}/extract"
 unzip -q "${WORK}/${ARCHIVE}" -d "${WORK}/extract"

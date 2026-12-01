@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Installe gdtoolkit 4 (gdlint, gdformat) dans un venv dédié, sans toucher au Python du système.
+# Installe gdtoolkit (gdlint, gdformat) dans un venv dédié, sans toucher au Python du système.
 #
-# Idempotent : si gdlint et gdformat répondent tous deux en 4.x, rien n'est fait. Sinon le venv
-# /opt/gdtoolkit est créé (ou complété) avec gdtoolkit==4.*, et les commandes sont liées dans
-# /usr/local/bin. Les distributions récentes refusent `pip install` hors venv (PEP 668) : d'où le venv.
+# Idempotent : si gdlint et gdformat répondent tous deux en `GDTOOLKIT_VERSION`, rien n'est fait.
+# Sinon le venv /opt/gdtoolkit est créé (ou complété) avec cette version exacte (la CI et les sessions
+# lisent donc les mêmes règles : une version qui change d'un jour à l'autre changeait le lint), et les
+# commandes sont liées dans /usr/local/bin. Pour monter de version, changer la constante ici seule. Les distributions récentes refusent `pip install` hors venv (PEP 668) : d'où le venv.
 #
 # Usage : install-gdtoolkit.sh
 #   Variables facultatives : GDTOOLKIT_VENV (défaut /opt/gdtoolkit),
@@ -13,7 +14,8 @@ set -euo pipefail
 
 VENV="${GDTOOLKIT_VENV:-/opt/gdtoolkit}"
 BIN_DIR="${GDTOOLKIT_BIN_DIR:-/usr/local/bin}"
-PAQUET="gdtoolkit==4.*"
+GDTOOLKIT_VERSION="4.5.0"
+PAQUET="gdtoolkit==${GDTOOLKIT_VERSION}"
 
 log() {
 	printf '[install-gdtoolkit] %s\n' "$*"
@@ -31,16 +33,16 @@ as_root() {
 	fi
 }
 
-# Une seule version majeure pour les deux outils : gdlint et gdformat doivent parler la même 4.x.
-version_4_ok() {
+# La version épinglée pour les deux outils : gdlint et gdformat doivent parler la même.
+version_epinglee_ok() {
 	local commande="$1" sortie
 	command -v "$commande" >/dev/null 2>&1 || return 1
 	sortie="$("$commande" --version 2>/dev/null | head -n 1 || true)"
-	[[ "$sortie" =~ ^${commande}\ 4\. ]]
+	[[ "$sortie" == "${commande} ${GDTOOLKIT_VERSION}" ]]
 }
 
-if version_4_ok gdlint && version_4_ok gdformat; then
-	log "gdtoolkit 4.x déjà présent ($(gdlint --version | head -n 1)), rien à installer"
+if version_epinglee_ok gdlint && version_epinglee_ok gdformat; then
+	log "gdtoolkit ${GDTOOLKIT_VERSION} déjà présent ($(gdlint --version | head -n 1)), rien à installer"
 	exit 0
 fi
 
@@ -65,4 +67,7 @@ for outil in gdlint gdformat; do
 	fi
 done
 
-version_4_ok gdlint && version_4_ok gdformat || { log "erreur : gdlint ou gdformat hors 4.x après installation"; exit 1; }
+version_epinglee_ok gdlint && version_epinglee_ok gdformat || {
+	log "erreur : gdlint ou gdformat n'est pas en ${GDTOOLKIT_VERSION} après installation"
+	exit 1
+}
