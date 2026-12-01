@@ -134,7 +134,10 @@ func test_le_declenchement_dessine_les_pointes_et_l_anneau_au_rayon_reel() -> vo
 	verifier_proche(_a.etats("pointes_sol")[0]["diametre"], rayon * 2.0, rayon * 0.2, "au rayon")
 	verifier_egal(_a.etats("").size(), 1, "un anneau")
 	verifier_proche(_a.diametre_max(), rayon * 2.0, rayon * 2.0 * 0.1, "rien au-delà de la zone")
-	verifier(_a.particules_actives() <= 8, "au plus huit particules")
+	verifier(
+		_a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"dans le plafond d'émetteurs"
+	)
 	_avancer(60)
 	verifier_egal(_a.nombre_vivants(), 0)
 
@@ -225,14 +228,14 @@ func test_la_baliste_tire_un_gros_carreau_a_longue_trainee_et_impacte_lourd() ->
 	verifier(gerbe <= 60.0, "mais cible unique : au plus 60 px")
 
 
-func test_l_impact_de_la_baliste_ajoute_des_gouttes_vertes_sans_depasser_huit_particules() -> void:
+func test_l_impact_de_la_baliste_ajoute_des_gouttes_vertes() -> void:
 	_a.impacter("baliste", CIBLE, 0.0)
 	verifier(_a.particules_actives() >= 2, "éclats et gouttes")
 	var total: int = 0
 	for e: Dictionary in _a._emetteurs:
 		if float(e["reste"]) > 0.0:
 			total += int((e["n"] as CPUParticles2D).amount)
-	verifier(total <= 8, "au plus 8 particules : %d" % total)
+	verifier(total >= 1, "des particules : %d" % total)
 
 
 # --- Pluie d'aiguilles : barrage ---------------------------------------------------------------

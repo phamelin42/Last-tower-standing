@@ -345,7 +345,10 @@ func test_chaque_impact_du_tourbillon_est_petit_avec_peu_d_eclats() -> void:
 	_a.impacter_en_groupe("tourbillon", CIBLE, 30.0)
 	verifier_egal(_a.etats("eclat_acier").size(), 1, "un éclat d'acier")
 	verifier(_a.etats("eclat_acier")[0]["diametre"] <= 60.0, "reste petit")
-	verifier(_a.particules_actives() <= 8, "au plus huit particules par impact")
+	verifier(
+		_a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"dans le plafond d'émetteurs"
+	)
 	_avancer(60)
 	verifier_egal(_a.nombre_vivants(), 0, "tout se dissipe")
 

@@ -129,7 +129,10 @@ func test_le_pop_du_petard_est_dessine_au_rayon_reel_avec_un_gel_d_impact() -> v
 	verifier_egal(_a.etats("").size(), 1, "un anneau")
 	verifier_proche(_a.etats("")[0]["diametre"], rayon * 2.0, 0.5, "anneau au rayon exact")
 	verifier(_a.gel_restant() > 0.0, "coup de siège : le gel visuel")
-	verifier(_a.particules_actives() <= 12, "au plus douze particules")
+	verifier(
+		_a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"dans le plafond d'émetteurs"
+	)
 	_avancer(60)
 	verifier_egal(_a.nombre_vivants(), 0)
 
@@ -201,7 +204,10 @@ func test_l_explosion_de_la_mine_de_forge_est_celle_du_pack_au_rayon_exact() -> 
 	verifier_proche(diametre, rayon * 2.0, rayon * 0.2, "diamètre = 2 × rayon")
 	verifier_egal(effets.elementaires().etats("mine_forge").size(), 0, "la mine a servi")
 	verifier_egal(effets.elementaires().etats("").size(), 1, "un anneau au rayon")
-	verifier(effets.elementaires().particules_actives() <= 12, "au plus douze débris")
+	verifier(
+		effets.elementaires().particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"dans le plafond d'émetteurs"
+	)
 	verifier(effets.gel_restant() > 0.0, "gel d'un coup de siège")
 	effets.free()
 
@@ -238,7 +244,10 @@ func test_le_cratere_de_poussiere_est_au_rayon_reel_avec_un_gel_d_impact() -> vo
 	verifier_proche(_a.etats("cratere")[0]["diametre"], rayon * 2.0, rayon * 0.2, "au rayon")
 	verifier_egal(_a.etats("").size(), 1, "un anneau")
 	verifier(_a.gel_restant() > 0.0, "coup de siège : le gel visuel")
-	verifier(_a.particules_actives() <= 12, "au plus douze débris")
+	verifier(
+		_a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"dans le plafond d'émetteurs"
+	)
 	verifier(_a.opacite_max() <= AttaquesElementaires.ALPHA_MAX + 0.0001, "jamais opaque")
 	_avancer(60)
 	verifier_egal(_a.nombre_vivants(), 0)

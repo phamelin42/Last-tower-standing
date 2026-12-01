@@ -205,7 +205,19 @@ func test_mouvement_reduit_ni_rotation_ni_particule() -> void:
 func test_la_bombe_lance_dix_debris_a_l_impact() -> void:
 	verifier(_a.impacter("bombe", ARRIVEE, 65.0, true), "des débris sont lancés")
 	verifier_egal(_a.particules_actives(), 1)
-	verifier_egal((_a.get_child(0) as CPUParticles2D).amount, 10, "dix débris, au plus douze")
+	verifier_egal((_a.get_child(0) as CPUParticles2D).amount, 10, "dix débris")
+
+
+func test_une_rafale_de_coups_a_particules_ne_depasse_jamais_le_plafond_d_emetteurs() -> void:
+	# Aucune borne par coup (décision du 27/11/2026) : la borne qui compte est le plafond global.
+	for _i: int in 200:
+		_a.impacter("bombe", ARRIVEE, 65.0, true)
+	verifier(_a.particules_actives() >= 1, "des particules partent")
+	verifier(
+		_a.particules_actives() <= AttaquesElementaires.PLAFOND_EMETTEURS,
+		"%d émetteurs au plus" % AttaquesElementaires.PLAFOND_EMETTEURS
+	)
+	verifier(_a.nombre_vivants() <= _a.place, "le pool d'effets reste dans sa place")
 
 
 func test_le_poison_eclabousse_au_rayon_puis_laisse_trois_nuages() -> void:
