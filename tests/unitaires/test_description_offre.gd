@@ -283,23 +283,15 @@ func test_l_efficacite_contre_l_armure_se_lit_dans_l_infobulle_pas_dans_la_ligne
 		"lame_de_fil": "×2 contre armure moyenne",
 		"arbalete_de_bureau":
 		(
-			"×2 contre armure légère · ×1,1 contre armure moyenne"
-			+ " · ×1,1 contre armure lourde · ×1,1 contre armure fortifiée"
+			"×2 contre armure légère · ×1,15 contre armure moyenne"
+			+ " · ×1,15 contre armure lourde · ×1,15 contre armure fortifiée"
 		),
-		"etincelle_runique":
-		(
-			"×0,95 contre armure légère · ×0,95 contre armure moyenne"
-			+ " · ×2 contre armure lourde · ×0,9 contre armure fortifiée"
-		),
-		"bombarde_de_poche":
-		(
-			"×0,9 contre armure légère · ×0,9 contre armure moyenne"
-			+ " · ×0,9 contre armure lourde · ×2 contre armure fortifiée"
-		),
+		"etincelle_runique": "×2 contre armure lourde",
+		"bombarde_de_poche": "×2 contre armure fortifiée",
 		"de_pipe":
 		(
-			"×1,4 contre armure légère · ×1,3 contre armure moyenne"
-			+ " · ×1,3 contre armure lourde · ×1,25 contre armure fortifiée"
+			"×1,5 contre armure légère · ×1,4 contre armure moyenne"
+			+ " · ×1,3 contre armure lourde · ×1,3 contre armure fortifiée"
 		),
 	}
 	for id: String in attendu:
