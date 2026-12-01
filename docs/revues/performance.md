@@ -70,14 +70,14 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 - **Réserve** : le scénario est artificiel, toutes les armes sont montées à t = 0 avec la même recharge. Dans une vraie partie les achats s'étalent et les phases se désynchronisent. Le pas reste sous les 50 ms du 20 Hz, mais huit arènes qui tireraient ainsi sur un même serveur le dépasseraient.
 - **Proposition** : décaler la première recharge de chaque arme selon son rang d'achat (déterministe, par la graine). Cela change le moment des premiers tirs : une décision d'équilibrage, pas un correctif. Non appliquée.
 
-### C2 : réception des événements d'effets, en O(impacts × effets vivants) (défaut, corrigé, S)
+### C2 : réception des événements d'effets, en O(impacts × effets vivants) (défaut, corrigé en partie, S)
 
 - **Preuve** : `Arene2D._recevoir` (`visuels/arene_2d.gd:495`) coûte 1,2 ms par vue à 700 ennemis en médiane et 10 ms au 99e centile. Mesuré par instrumentation temporaire (retirée), sur 620 images, `Effets.ajouter` prend en moyenne 1,6 ms par vue, dont l'impact (`_impact_maintenant`) 0,76 ms, `retirer_pieges` 0,42 ms (`visuels/attaques_elementaires.gd:350`, 18 µs par appel avec 150 effets : parcours de tous les effets à chaque impact), `tirer_arme` 0,28 ms et `_retirer_objet_sol` 0,09 ms (`visuels/effets.gd:834`, même schéma). Un piège n'est vivant que dans 2 images sur 400 de ce scénario.
 - **Règle** : « faire moins de travail » avant d'optimiser une ligne (skill, § Core workflow, étape 5).
 - **Correctif** : commit « Saute la recherche des pièges quand aucun n'est posé ». Compteur de pièges vivants ; le 99e centile de `_recevoir` passe de 10,1 à 7,2 ms. Test de budget : 238 à 244 fois l'étalon avant, 1,4 après, plafond 20.
 - **Reste** : `_retirer_objet_sol` (0,09 ms par vue) a le même schéma ; gain trop petit pour un correctif. Le reste de `Effets.ajouter` est du travail utile (création des effets).
 
-### C3 : la boucle par ennemi de l'affichage fait du travail inutile (défaut, corrigé en partie, S)
+### C3 : la boucle par ennemi de l'affichage fait du travail inutile (défaut, corrigé, S)
 
 - **Preuve** : `Arene2D._afficher_echantillon` (`visuels/arene_2d.gd:584`) prend 2,9 à 3,4 ms à 700 ennemis, soit 4 à 5 µs par ennemi et plus de la moitié de `_process`. Deux fonctions y travaillaient en vain pour presque chaque ennemi : `MarquesStatut.poser` (`visuels/marques_statut.gd:57`, appelé à `arene_2d.gd:629`) construisait un tableau et parcourait trois marqueurs même sans statut à marqueur (5,6 à 5,9 fois l'étalon pour mille appels) ; `ReactionsCoups.eclat` et `recul` (`visuels/reactions_coups.gd:95` et `103`) construisaient un dictionnaire vide par appel (`get(id, {})`, 6,6 à 7,0 fois l'étalon pour mille appels des deux).
 - **Règle** : « Kill per-frame allocations » (skill, motif 6) : en GDScript, ne pas construire de tableau ou de dictionnaire à chaque image.
