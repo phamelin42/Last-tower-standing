@@ -7,7 +7,14 @@ extends CasDeTest
 const GRAINE := 20261124
 const MANCHES := 40
 const GRAINES: Array[int] = [1, 7, 42, 20261124, 987654321]
-const BUDGET_MANCHE_MS := 250
+## Coût d'une manche (400 tirages) rapporté à celui de l'étalon de `MesurePas`, mesuré par blocs
+## intercalés (le 10e centile des deux sur la même durée). Journaux de CI du 30/11 au 01/12/2026
+## (28 exécutions, étalon de 0,11 à 0,22 ms) : 946 à 1 405 ; le plafond en vaut environ trois fois
+## le pire. L'ancien budget de 250 ms (132 à 245 ms en CI, 528 à 556 ms sous charge) était à 1,0 à
+## 1,9 fois le coût et échouait aux pics de charge.
+const RAPPORT_MANCHE_MAX := 4000.0
+## Plafond en millisecondes, très large : il ne sert que si l'étalon lui-même se déréglait.
+const PLAFOND_ABSOLU_MANCHE_MS := 2000.0
 
 
 func _donnees_reelles() -> Donnees:
@@ -203,6 +210,7 @@ func test_tout_le_catalogue_est_propose_entre_les_manches_1_et_40() -> void:
 	var vus: Dictionary = {}
 	var b := _boutique(d)
 	var durees_us := PackedInt32Array()
+	var etalons_us := PackedInt32Array()
 	for manche: int in range(1, MANCHES + 1):
 		var debut := Time.get_ticks_usec()
 		b.nouvelle_manche(manche, 0)
@@ -211,17 +219,25 @@ func test_tout_le_catalogue_est_propose_entre_les_manches_1_et_40() -> void:
 				vus[str(o["id"])] = true
 			b.tirer(manche)
 		durees_us.append(Time.get_ticks_usec() - debut)
+		etalons_us.append(MesurePas.bloc_etalon_us())
 	for id: String in d.ids_catalogue:
 		verifier(vus.has(id), "« %s » n'est jamais proposé" % id)
-	# Budget par manche (400 tirages) au 10e centile, pas sur le total : une mesure globale échouait
-	# sous la charge (3 069 ms pour 3 000 en CI). Coût local au 10e centile : 47 à 55 ms ;
-	# budget retenu : 250 ms, environ 5 fois ce coût.
+	# Jugé au 10e centile des manches, rapporté à l'étalon mesuré en alternance avec elles : ni le
+	# total (échoué sous la charge : 3 069 ms pour 3 000), ni un plafond en ms (idem) ne tiennent.
 	var cout_ms := MesurePas.centile_bas_ms(durees_us)
-	print("atteignabilité : %.1f ms par manche au 10e centile" % cout_ms)
-	verifier(
-		cout_ms < BUDGET_MANCHE_MS,
-		"400 tirages dépassent %d ms : %.1f ms" % [BUDGET_MANCHE_MS, cout_ms]
+	var etalon_ms := MesurePas.centile_bas_ms(etalons_us)
+	var rapport := cout_ms / etalon_ms
+	print(
+		(
+			"atteignabilité : %.1f ms par manche au 10e centile, étalon %.3f ms, rapport %.0f"
+			% [cout_ms, etalon_ms, rapport]
+		)
 	)
+	verifier(
+		rapport < RAPPORT_MANCHE_MAX,
+		"400 tirages : rapport %.0f à l'étalon (plafond %.0f)" % [rapport, RAPPORT_MANCHE_MAX]
+	)
+	verifier(cout_ms < PLAFOND_ABSOLU_MANCHE_MS, "alarme : %.1f ms par manche" % cout_ms)
 
 
 # --- Achat ---------------------------------------------------------------------------------------
