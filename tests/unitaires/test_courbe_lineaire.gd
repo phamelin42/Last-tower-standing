@@ -60,7 +60,8 @@ func test_la_courbe_est_une_donnee_validee() -> void:
 	for cle: String in ["degats_subis", "par_coup", "par_seconde"]:
 		for mauvaise: Variant in [-1.0, 0.0, "2", null]:
 			var brut := AidesPartie.brut()
-			AidesPartie.regler(brut, "difficulte.json", ["paliers", 3, cle], mauvaise)
+			var ligne: Dictionary = (brut["difficulte.json"]["paliers"] as Array)[3]
+			ligne[cle] = mauvaise
 			var messages := Donnees.valider(brut)
 			verifier(not messages.is_empty(), "%s = %s accepté" % [cle, str(mauvaise)])
 	for cle: String in ["pv", "degats", "vitesse", "resistance_controle"]:
