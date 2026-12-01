@@ -460,3 +460,30 @@ victoires 45 (142 s) et 20 (134 s), défaites 43 et 47 (manche 22). Rejeu comple
 **Garde-fou à surveiller (Phil, 01/12/2026).** Le plafond reste à 10 % ; F porte la part des parties qui atteignent le boss sans le
 vaincre en 600 s à 8 % (4 graines sur 50 : 6, 21, 28 et 32), contre 0 % sur `main` D25. La prochaine retouche d'équilibrage (matrice,
 rampes, boutique) relance `tools/scenarios_difficulte.gd -- --graines 50 --strategie bonne` et regarde cette ligne avant de pousser.
+
+## Le robot « bonne » monte ses meilleures armes (T10.10, 01/12/2026)
+
+Outil de mesure seul : `data/` et le jeu ne changent pas. Avant, 91 % des niveaux d'armes allaient à des communes (7 688 sur 8 417,
+50 graines) : la « bonne » remplissait ses huit places de communes, bon marché, puis n'avait plus que leurs niveaux à acheter.
+
+- **Niveaux** (`StrategiesJoueur._vaut_un_niveau`) : le niveau d'une arme dont le débit de base (`dps_estime`) est sous 40 %
+  (`RAPPORT_NIVEAU_MIN`) de celui de sa meilleure arme portée ne vaut rien ; l'or reste pour un meilleur niveau ou pour les améliorations.
+  Le rendement par or (`Equilibrage.rendement`) ne départage pas : il est resserré par construction (commune 0,43 ; rare 0,7 à 0,9 ;
+  souveraine 1,2 à 1,35), un seuil dessus laissait 85 % des niveaux aux communes.
+- **Arsenal plein** : une arme neuve au moins aussi rentable que la meilleure portée entre encore (il n'y a plus de plafond dans le jeu).
+  Sans cette porte, la rare offerte en manche 15 ne trouvait pas de place : 77 % sur des communes et une mort en manche 18 (D17).
+- **Mesure** : `tools/equilibrage.gd` imprime désormais la part des niveaux sur des communes.
+
+| Critère                                | Avant                | Après                                                |
+| -------------------------------------- | -------------------- | ---------------------------------------------------- |
+| Niveaux sur des communes, 50 graines   | 91 % (7 688 / 8 417) | 16 % (72 / 445)                                      |
+| D17 : « bonne », graines 1 à 10        | minimum manche 25    | minimum manche 26, 7/10 victoires                    |
+| Boss tué en 600 s ou moins, 50 graines | 30 (60 %)            | 34 (68 %) ; plus lentement 2 (4 %) ; tombée avant 14 |
+| Garde-fou (boss atteint sans victoire) | 8 %                  | 4 % (plafond 10 %)                                   |
+| Scénarios                              | 6 sur 6              | 6 sur 6 après recalage                               |
+
+Le robot « raisonnable » ne change pas. Moins de niveaux et plus d'armes (9 à 20 portées) : les tirages se qualifient autrement
+(5 chanceux, 32 moyens, 13 pauvres), d'où des graines de scénarios recalées sans toucher `ISSUE_DE_CLASSE` : chanceux 45 (boss en
+145 s), moyens 4 (24 s) et 7 (212 s), pauvres 31 (3 revenus, manche 8), 17 (10 revenus, manche 26) et 16 (manche 30). Rejeu complet :
+6 conformes, `GARDE` à `true`. Deux essais écartés : un gain de niveau réel (la cadence plafonne au niveau 16, le gain grandit ensuite)
+fait gagner les armes déjà montées, donc les communes (92 %, D17 cassée) ; la même règle sans la porte de l'arsenal plein, voir plus haut.

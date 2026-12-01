@@ -29,15 +29,13 @@ func _jusqu_a(graine: int, manche: int) -> VueArene:
 
 func test_la_bonne_strategie_monte_des_niveaux_quand_l_arsenal_est_plein() -> void:
 	for graine: int in [2, 4, 6]:
-		var vue := _jusqu_a(graine, 14)
+		var vue := _jusqu_a(graine, 20)
 		verifier_non_nul(vue, "graine %d" % graine)
 		var niveaux := 0
 		for arme: Dictionary in vue.armes:
-			niveaux += int(arme["niveau"])
-		verifier_egal(
-			vue.armes.size(), StrategiesJoueur.ARMES_VISEES, "graine %d : arsenal" % graine
-		)
-		verifier(niveaux > 2 * vue.armes.size(), "graine %d : %d niveaux" % [graine, niveaux])
+			niveaux += int(arme["niveau"]) - 1
+		verifier(vue.armes.size() >= StrategiesJoueur.ARMES_VISEES, "graine %d : arsenal" % graine)
+		verifier(niveaux > 0, "graine %d : %d niveaux montés" % [graine, niveaux])
 
 
 func test_une_arme_portee_vaut_son_gain_de_niveau_et_pas_une_arme_nouvelle() -> void:
@@ -45,6 +43,65 @@ func test_une_arme_portee_vaut_son_gain_de_niveau_et_pas_une_arme_nouvelle() -> 
 	var niveaux: Dictionary = d.partie["niveaux"]
 	verifier_proche(gain, float(niveaux["gain_degats"]) + float(niveaux["gain_cadence"]), 0.0001)
 	verifier(gain > 0.0 and gain < 1.0, "un niveau vaut moins qu'une arme neuve")
+
+
+## Une vue qui porte une arme de la rareté donnée, à son premier niveau.
+func _vue_avec_arme_de_rarete(rarete: int) -> VueArene:
+	var vue := VueArene.new()
+	vue.manche = 12
+	for id: String in d.armes:
+		if int((d.armes[id] as Dictionary)["rarete"]) == rarete:
+			vue.armes.append({"id": id, "recharge_ratio": 0.0, "niveau": 1})
+			break
+	return vue
+
+
+func _offre_arme(id: String) -> Dictionary:
+	return {"id": id, "genre": Types.Genre.ARME, "rarete": 0, "prix": 100, "vendu": false}
+
+
+func test_la_bonne_strategie_garde_ses_niveaux_pour_ses_meilleures_armes() -> void:
+	var types := PackedInt32Array([0, 0, 0, 0, 0])
+	var vue := _vue_avec_arme_de_rarete(Types.Rarete.ANCESTRALE)
+	var communes := 0
+	for id: String in d.armes:
+		if int((d.armes[id] as Dictionary)["rarete"]) != Types.Rarete.COMMUNE:
+			continue
+		communes += 1
+		vue.armes.append({"id": id, "recharge_ratio": 0.0, "niveau": 1})
+		var offre := _offre_arme(id)
+		var bonne := StrategiesJoueur._valeur_offre(StrategiesJoueur.BONNE, vue, d, offre, types)
+		verifier_egal(
+			bonne, 0.0, "%s : un niveau de commune ne vaut rien près d'une ancestrale" % id
+		)
+		var raisonnable := StrategiesJoueur._valeur_offre(
+			StrategiesJoueur.RAISONNABLE, vue, d, offre, types
+		)
+		verifier(raisonnable > 0.0, "%s : la raisonnable ne change pas" % id)
+	verifier(communes > 0, "des communes existent")
+
+
+func test_la_bonne_strategie_monte_une_commune_tant_qu_elle_n_a_pas_mieux() -> void:
+	var types := PackedInt32Array([0, 0, 0, 0, 0])
+	var vue := _vue_avec_arme_de_rarete(Types.Rarete.COMMUNE)
+	var id := str((vue.armes[0] as Dictionary)["id"])
+	var valeur := StrategiesJoueur._valeur_offre(
+		StrategiesJoueur.BONNE, vue, d, _offre_arme(id), types
+	)
+	verifier(valeur > 0.0, "sans meilleure arme, le niveau d'une commune s'achète")
+
+
+func test_la_bonne_strategie_met_moins_de_la_moitie_de_ses_niveaux_sur_des_communes() -> void:
+	var communes := 0
+	var total := 0
+	for graine: int in [2, 4, 6]:
+		for arme: Dictionary in _jusqu_a(graine, 26).armes:
+			var niveaux := int(arme["niveau"]) - 1
+			total += niveaux
+			if int((d.armes[str(arme["id"])] as Dictionary)["rarete"]) == Types.Rarete.COMMUNE:
+				communes += niveaux
+	verifier(total > 0, "des niveaux ont été montés")
+	verifier(2 * communes < total, "%d niveaux sur des communes, sur %d" % [communes, total])
 
 
 func test_la_bonne_strategie_prefere_les_ameliorations_de_revenu_tant_qu_elle_en_manque() -> void:

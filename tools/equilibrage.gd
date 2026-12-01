@@ -48,6 +48,8 @@ func _mesurer(d: Donnees, nom: String, graines: int, depart: int) -> void:
 	var degats_cumules := {}
 	var morts := {}
 	var achats := {}
+	var niveaux_communes := 0
+	var niveaux_total := 0
 	for graine: int in range(depart, depart + graines):
 		var r := SimulationEquilibrage.jouer(d, graine, nom)
 		var manche: int = r["manche"]
@@ -61,6 +63,12 @@ func _mesurer(d: Donnees, nom: String, graines: int, depart: int) -> void:
 		var degats: Dictionary = r["degats_par_manche"]
 		for m: int in degats:
 			degats_cumules[m] = float(degats_cumules.get(m, 0.0)) + float(degats[m])
+		var portees: Dictionary = r["armes"]
+		for id: String in portees:
+			var supplementaires := int(portees[id]) - 1
+			niveaux_total += supplementaires
+			if int(d.armes[id]["rarete"]) == Types.Rarete.COMMUNE:
+				niveaux_communes += supplementaires
 		var a: Dictionary = r["achats"]
 		for id: String in a:
 			achats[id] = int(achats.get(id, 0)) + int(a[id])
@@ -87,6 +95,16 @@ func _mesurer(d: Donnees, nom: String, graines: int, depart: int) -> void:
 	for m: int in cles:
 		lignes.append("M%d:%.0f" % [m, float(degats_cumules[m]) / graines])
 	print("dégâts reçus moyens par manche : %s" % " ".join(lignes))
+	print(
+		(
+			"niveaux d'armes sur des communes : %d/%d (%.0f %%)"
+			% [
+				niveaux_communes,
+				niveaux_total,
+				100.0 * niveaux_communes / float(maxi(niveaux_total, 1))
+			]
+		)
+	)
 	print("objets les plus achetés : %s" % _classer(achats, true, OBJETS_AFFICHES))
 	print("objets les moins achetés : %s" % _moins_achetes(d, achats))
 

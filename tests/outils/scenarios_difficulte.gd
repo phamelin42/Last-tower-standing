@@ -45,48 +45,48 @@ const ISSUE_DE_CLASSE := {
 
 ## `{nom, graine, strategie, classe, attendu}`, robot « bonne » (T12.9c, relance dès la manche 14),
 ## boutique à 8 offres, courbe D25 (T12.13), choisis sur les graines 1 à 50 (docs/equilibrage.md).
-## Victoires : un tirage chanceux (boss en 294 s) et deux moyens (142 s et 134 s). Défaites : trois
-## tirages pauvres (8 à 16 revenus), tous tombés en manche 22, donc après la manche 20 (matrice
-## d'efficacité du 01/12/2026, `docs/equilibrage.md`).
+## Victoires : un tirage chanceux (boss en 145 s) et deux moyens (24 s et 212 s). Défaites : trois
+## tirages pauvres (3 à 22 revenus), tombés en manche 8, 26 et 30. Graines recalées sur le robot qui
+## monte ses meilleures armes (T10.10, `docs/equilibrage.md`).
 const TOUS: Array[Dictionary] = [
 	{
 		"nom": "chanceux_riche",
-		"graine": 34,
+		"graine": 45,
 		"strategie": "bonne",
 		"classe": QualiteTirage.CHANCEUX,
 		"attendu": VICTOIRE,
 	},
 	{
 		"nom": "moyen_rapide",
-		"graine": 45,
+		"graine": 4,
 		"strategie": "bonne",
 		"classe": QualiteTirage.MOYEN,
 		"attendu": VICTOIRE,
 	},
 	{
 		"nom": "moyen_lent",
-		"graine": 20,
+		"graine": 7,
 		"strategie": "bonne",
 		"classe": QualiteTirage.MOYEN,
 		"attendu": VICTOIRE,
 	},
 	{
 		"nom": "pauvre_extreme",
-		"graine": 43,
+		"graine": 31,
 		"strategie": "bonne",
 		"classe": QualiteTirage.PAUVRE,
 		"attendu": PERDU_AVANT_BOSS,
 	},
 	{
 		"nom": "pauvre_en_revenu",
-		"graine": 11,
+		"graine": 17,
 		"strategie": "bonne",
 		"classe": QualiteTirage.PAUVRE,
 		"attendu": PERDU_AVANT_BOSS,
 	},
 	{
 		"nom": "pauvre_tardif",
-		"graine": 47,
+		"graine": 16,
 		"strategie": "bonne",
 		"classe": QualiteTirage.PAUVRE,
 		"attendu": PERDU_AVANT_BOSS,

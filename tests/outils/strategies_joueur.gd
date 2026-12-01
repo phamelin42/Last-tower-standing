@@ -26,6 +26,9 @@ const ARMES_VISEES := 8
 const ARMES_VISEES_RAISONNABLE := 6
 ## Avant l'économie, la « bonne » stratégie s'arme : une tour sans arme ne tient pas la manche 6.
 const ARMES_MINIMUM_BONNE := 3
+## La « bonne » ne monte une arme que si son débit atteint ce rapport de celui de sa meilleure arme
+## portée (T10.10, P7) : une commune ne prend plus les niveaux d'une rare ou d'une ancestrale.
+const RAPPORT_NIVEAU_MIN := 0.4
 
 ## Valeur d'un point de `degats_pct_pv_max` (D24) pour le robot : 0,25 % vaut un peu plus qu'une
 ## ancestrale de dégâts globaux (×1,2). Les mesures de référence la mettent à 0.
@@ -124,9 +127,14 @@ static func _valeur_offre(
 		var visees := ARMES_VISEES_RAISONNABLE if nom == RAISONNABLE else ARMES_VISEES
 		var possedee := _niveau_de(v, str(offre["id"])) > 0
 		# Arsenal plein : seul un niveau de plus d'une arme déjà portée reste intéressant (D23).
-		if v.armes.size() >= visees and not possedee:
-			return 0.0
 		var a: Dictionary = d.armes[str(offre["id"])]
+		if v.armes.size() >= visees and not possedee:
+			# La « bonne » ne referme pas son arsenal sur des communes : une arme au moins aussi
+			# rentable que sa meilleure y entre encore (T10.10, P7) ; il n'y a plus de plafond.
+			if nom != BONNE or Equilibrage.rendement(a) < _meilleur_rendement(v, d):
+				return 0.0
+		if nom == BONNE and possedee and not _vaut_un_niveau(v, d, a):
+			return 0.0
 		var base := Equilibrage.rendement(a) * (_gain_niveau(d) if possedee else 1.0)
 		if nom == BONNE:
 			var t: int = int(a["type_degats"])
@@ -149,6 +157,24 @@ static func _valeur_offre(
 	if nom == BONNE and v.armes.size() < 3 and v.manche >= MANCHES_ECONOMIE:
 		poids = 0.3
 	return _valeur_amelioration(amelioration, types_possedes, nom, v.manche) / prix * poids
+
+
+## Le gain d'un niveau est proportionnel au débit de base de l'arme : à prix égal par niveau, une
+## arme à gros débit en gagne le plus en valeur absolue (`dps_estime`). La « bonne » laisse passer
+## le niveau d'une arme dont le débit est sous `RAPPORT_NIVEAU_MIN` fois celui de sa meilleure arme
+## portée, et garde son or pour un niveau mieux placé (T10.10, P7).
+static func _vaut_un_niveau(v: VueArene, d: Donnees, arme: Dictionary) -> bool:
+	var meilleur := 0.0
+	for portee: Dictionary in v.armes:
+		meilleur = maxf(meilleur, Equilibrage.dps_estime(d.armes[str(portee["id"])]))
+	return Equilibrage.dps_estime(arme) >= meilleur * RAPPORT_NIVEAU_MIN
+
+
+static func _meilleur_rendement(v: VueArene, d: Donnees) -> float:
+	var meilleur := 0.0
+	for portee: Dictionary in v.armes:
+		meilleur = maxf(meilleur, Equilibrage.rendement(d.armes[str(portee["id"])]))
+	return meilleur
 
 
 ## Part du débit de dégâts de base qu'un niveau de plus d'une arme ajoute : le gain de dégâts et le
