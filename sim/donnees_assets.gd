@@ -15,6 +15,16 @@ extends RefCounted
 ## `sim/` ne lit pas `visuels/`, et un test les garde égaux.
 const PRIORITE_MAX: int = 4
 
+## `effets.priorites` (T10.14) : ses clés sont les seules admises, une faute de frappe y ferait
+## retomber `PrioritesEffets` sur sa valeur par défaut sans rien dire.
+const PRIORITES: Dictionary = {
+	"decisif": "priorite",
+	"arme_rare": "priorite",
+	"impact": "priorite",
+	"decor": "priorite",
+	"rarete_min": "rarete",
+}
+
 const MODELE: Dictionary = {
 	"chemin": "texte",
 	"case": "taille",
@@ -163,14 +173,7 @@ const FORME: Dictionary = {
 		"?impact_siege_cible_unique": {"diametre": "positif"},
 		"?mouvement_reduit":
 		{"decor": "entier_nul", "flamme_boss": "entier_nul", "crane": "entier_nul"},
-		"?priorites":
-		{
-			"decisif": "priorite",
-			"arme_rare": "priorite",
-			"impact": "priorite",
-			"decor": "priorite",
-			"rarete_min": "rarete",
-		},
+		"?priorites": PRIORITES,
 	},
 	"sons":
 	{
@@ -246,7 +249,7 @@ static func _liens_effets(a: Dictionary, err: Array[String]) -> void:
 	var priorites: Variant = (effets as Dictionary).get("priorites")
 	if priorites is Dictionary:
 		for cle: Variant in priorites:
-			if not FORME["effets"]["?priorites"].has(cle):
+			if not PRIORITES.has(cle):
 				_err(err, "effets.priorites.%s" % str(cle), "clé inconnue")
 	var maison: Variant = (effets as Dictionary).get("maison")
 	if not maison is Dictionary:
