@@ -11,6 +11,10 @@ extends RefCounted
 ## (`"*"` : toutes les clés ont la même forme), un tableau à un élément décrit une liste. Une clé
 ## précédée de `?` est facultative.
 
+## Nombre de niveaux de priorité des effets ; `PrioritesEffets.NIVEAUX` (visuels/) le répète, car
+## `sim/` ne lit pas `visuels/`, et un test les garde égaux.
+const PRIORITE_MAX: int = 4
+
 const MODELE: Dictionary = {
 	"chemin": "texte",
 	"case": "taille",
@@ -159,6 +163,14 @@ const FORME: Dictionary = {
 		"?impact_siege_cible_unique": {"diametre": "positif"},
 		"?mouvement_reduit":
 		{"decor": "entier_nul", "flamme_boss": "entier_nul", "crane": "entier_nul"},
+		"?priorites":
+		{
+			"decisif": "priorite",
+			"arme_rare": "priorite",
+			"impact": "priorite",
+			"decor": "priorite",
+			"rarete_min": "rarete",
+		},
 	},
 	"sons":
 	{
@@ -231,6 +243,11 @@ static func _liens_effets(a: Dictionary, err: Array[String]) -> void:
 	var effets: Variant = a.get("effets")
 	if not effets is Dictionary:
 		return
+	var priorites: Variant = (effets as Dictionary).get("priorites")
+	if priorites is Dictionary:
+		for cle: Variant in priorites:
+			if not FORME["effets"]["?priorites"].has(cle):
+				_err(err, "effets.priorites.%s" % str(cle), "clé inconnue")
 	var maison: Variant = (effets as Dictionary).get("maison")
 	if not maison is Dictionary:
 		return
@@ -341,6 +358,12 @@ static func _feuille(v: Variant, type: String, chemin: String, err: Array[String
 			if _cles(v, ["ligne", "images"], chemin, err, 0.0, false):
 				_entier((v as Dictionary)["ligne"], chemin + ".ligne", err, 0)
 				_entier((v as Dictionary)["images"], chemin + ".images", err, 1)
+		"priorite":
+			if _entier(v, chemin, err, 1) and int(v) > PRIORITE_MAX:
+				_err(err, chemin, "au plus %d (%s)" % [PRIORITE_MAX, str(v)])
+		"rarete":
+			if not v is String or Types.rarete_depuis_nom(String(v)) < 0:
+				_err(err, chemin, "nom de rareté attendu (%s)" % str(v))
 		"couleur":
 			if not v is Array or not ((v as Array).size() == 3 or (v as Array).size() == 4):
 				_err(err, chemin, "3 ou 4 composantes attendues")
@@ -363,11 +386,13 @@ static func _nombre(
 	return true
 
 
-static func _entier(v: Variant, chemin: String, err: Array[String], minimum: int) -> void:
+static func _entier(v: Variant, chemin: String, err: Array[String], minimum: int) -> bool:
 	if not _nombre(v, chemin, err, float(minimum)):
-		return
+		return false
 	if float(v) != floorf(float(v)):
 		_err(err, chemin, "entier attendu")
+		return false
+	return true
 
 
 ## Les clés `noms` d'un objet, nombres finis au-dessus de `minimum` (strictement si `strict`).
