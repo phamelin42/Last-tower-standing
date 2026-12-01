@@ -101,8 +101,9 @@ func test_une_mana_qui_ne_couvre_plus_le_coup_laisse_passer_le_reste_et_plus_che
 
 
 func test_la_rampe_de_degats_apres_la_table_monte_strictement_a_chaque_manche() -> void:
-	var apres: Dictionary = d.difficulte["apres_table"]
-	verifier(float(apres["degats"]) >= 1.14, "rampe de dégâts : %s" % apres["degats"])
+	# D25 : la rampe est linéaire (`lineaire`), plus multiplicative ; elle monte toujours.
+	var lineaire: Dictionary = d.difficulte["lineaire"]
+	verifier(float(lineaire["degats_par_manche"]) > 0.0, "rampe de dégâts : %s" % lineaire)
 	var derniere_manche := int((d.difficulte["paliers"] as Array).back()["manche"])
 	var precedent := Planning.multiplicateurs(d, 1, 0.0)
 	for manche: int in range(2, derniere_manche + 40):
@@ -114,8 +115,4 @@ func test_la_rampe_de_degats_apres_la_table_monte_strictement_a_chaque_manche() 
 		verifier(
 			float(m["pv"]) > float(precedent["pv"]), "PV strictement croissants, manche %d" % manche
 		)
-		if manche > derniere_manche:
-			verifier_proche(
-				float(m["degats"]) / float(precedent["degats"]), float(apres["degats"]), 0.0001
-			)
 		precedent = m

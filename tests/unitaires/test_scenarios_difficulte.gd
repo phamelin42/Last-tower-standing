@@ -52,6 +52,48 @@ func test_la_repartition_brute_separe_les_quatre_cas() -> void:
 		verifier(ScenariosDifficulte.libelle_devenir(cas) != "", "devenir %s sans libellé" % cas)
 
 
+## Phil (01/12/2026) : « les parties où on atteint le boss sans le battre doivent être rares ». Deux
+## issues seulement : un bon tirage (chanceux ou moyen) gagne, un tirage pauvre perd avant le boss.
+func test_un_bon_tirage_gagne_et_un_tirage_pauvre_perd_avant_le_boss() -> void:
+	verifier_egal(
+		ScenariosDifficulte.ISSUE_DE_CLASSE[QualiteTirage.CHANCEUX], ScenariosDifficulte.VICTOIRE
+	)
+	verifier_egal(
+		ScenariosDifficulte.ISSUE_DE_CLASSE[QualiteTirage.MOYEN], ScenariosDifficulte.VICTOIRE
+	)
+	verifier_egal(
+		ScenariosDifficulte.ISSUE_DE_CLASSE[QualiteTirage.PAUVRE],
+		ScenariosDifficulte.PERDU_AVANT_BOSS
+	)
+
+
+func test_la_part_de_boss_atteint_sans_victoire_en_600_s_reste_sous_son_plafond() -> void:
+	verifier_proche(ScenariosDifficulte.PART_BOSS_SANS_VICTOIRE_MAX, 0.10, 1e-12)
+	var brut := {
+		ScenariosDifficulte.VICTOIRE_RAPIDE: 24,
+		ScenariosDifficulte.VICTOIRE_LENTE: 1,
+		ScenariosDifficulte.BOSS_NON_BATTU: 2,
+		ScenariosDifficulte.MORT_AVANT: 23,
+	}
+	verifier_proche(ScenariosDifficulte.part_boss_sans_victoire(brut), 3.0 / 50.0, 1e-12)
+	verifier(ScenariosDifficulte.boss_sans_victoire_assez_rare(brut), "6 % est rare")
+	brut[ScenariosDifficulte.BOSS_NON_BATTU] = 6
+	verifier_faux(ScenariosDifficulte.boss_sans_victoire_assez_rare(brut), "14 % n'est plus rare")
+	verifier_proche(ScenariosDifficulte.part_boss_sans_victoire({}), 0.0, 1e-12, "aucune partie")
+
+
+func test_trois_scenarios_gagnent_et_trois_perdent_dont_un_apres_la_manche_20() -> void:
+	var gagnent := 0
+	var perdent := 0
+	for s: Dictionary in ScenariosDifficulte.TOUS:
+		if s["attendu"] == ScenariosDifficulte.VICTOIRE:
+			gagnent += 1
+		else:
+			perdent += 1
+	verifier_egal(gagnent, 3)
+	verifier_egal(perdent, 3)
+
+
 func test_une_victoire_doit_venir_en_moins_de_600_secondes_de_boss() -> void:
 	var limite := ScenariosDifficulte.DUREE_BOSS_MAX_S
 	verifier_egal(limite, 600.0)

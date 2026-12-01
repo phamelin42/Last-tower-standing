@@ -336,3 +336,41 @@ boss. Aucune graine n'atteint le boss **sans** le vaincre ; le boss tombe en 21 
 **Répartition brute** (affichée en tête du résumé du rapport, avant les classes), « bonne », graines 1 à 50 : boss vaincu en 600 s ou moins
 33 (66 %), boss vaincu en plus de 600 s 13 (26 %), boss atteint et jamais vaincu 0, tour tombée avant le boss 4 (8 %). C'est la
 difficulté réelle, sans grille de classes (`ScenariosDifficulte.devenir`).
+
+## Courbe linéaire, rampe des dégâts ×1 → ×3, immunité de tous (D25, T12.13)
+
+Réglages de Phil (30/11) : PV = 1,754 + pente × (manche − 20), dégâts = 0,417 + 0,1 × (manche − 20), dégâts ennemis en rampe
+de ×1 (manche 14) à ×3 (manche 30), puis ×3 (`rampe_degats`), immunité de 2 s à l'étourdissement et au gel pour tout ennemi,
+plancher de défense à 15 %. Premier essai, ×3 dès la manche 1 : 23 boss tués sur 50 avec 7 morts avant la 20 (rejeté).
+
+Boss tué en moins de 600 s, 50 graines :
+
+| Robot, pente         | Boss tué | Morts avant la 20 | Morts à partir de la 20 |
+| -------------------- | -------- | ----------------- | ----------------------- |
+| « Bonne », 500       | 27       | 2                 | 21                      |
+| « Bonne », 700       | 26       | 2                 | 22                      |
+| « Bonne », 1 000     | 21       | 2                 | 26                      |
+| « Raisonnable », 700 | 17       | 8                 | 25                      |
+
+Les deux morts de la « bonne » avant la 20 (graines 31 et 43, manches 8 et 9) existent déjà sur `main` (vérifié sur une copie
+propre) : la rampe n'y est pour rien, elle ne commence qu'à la manche 14.
+
+**Vingt attaquants au contact.** Tour de la « bonne » rejouée à la manche M, sans armes, N guerriers au contact pendant 60 s
+(graines 1 à 10) : aux manches 10 et 20 la tour tombe dès 5 attaquants ; à partir de la 25, elle en encaisse encore 40 sur 2
+graines sur 5. Le test n'est pas fiable (verrouillage, aura) : il n'est pas écrit.
+
+**Morts avant la manche 20 tolérées.** Les graines 31 (manche 8) et 43 (manche 9) tombent aussi sur `main` avant D25. D17 reste
+gardée sur les graines 1 à 10 : aucune mort de « bonne » avant la 20 (les graines 3, 7 et 10 tombent aux manches 22).
+
+**Scénarios T12.11, recalés (Phil, 01/12/2026).** « Bonne », 50 graines sous D25 (pente 700, rampe ×1 → ×3) : 26 graines
+(1 « chanceuse », la 25, et 25 « moyennes ») tuent le boss en 33 à 545 s ; 24 « pauvres » tombent avant lui, aux manches 8 à 28.
+Aucune partie n'atteint le boss sans le vaincre en 600 s. Les seuils de `QualiteTirage` séparent déjà ces groupes : victoires à
+41 bonnes améliorations au moins et 30 revenus au moins, défaites à 13 bonnes améliorations au plus et 26 revenus au plus
+(graines 31 et 43 comprises). Ils ne changent pas. Ce qui change est l'issue attendue : `ISSUE_DE_CLASSE` ne compte plus que deux
+issues, victoire pour un tirage chanceux ou moyen, défaite avant le boss pour un tirage pauvre. Scénarios retenus : victoires 25,
+45 et 20 (boss en 104, 108 et 545 s) ; défaites 43 (manche 9), 10 (manche 22) et 47 (manche 28), dont deux après la manche 20.
+
+**Garde-fou statistique.** Phil, 01/12/2026 : « les parties où on atteint le boss sans le battre doivent être rares ». La
+part des parties qui atteignent le boss sans le vaincre en 600 s (victoire lente ou boss jamais battu) ne dépasse pas 10 %
+(`ScenariosDifficulte.PART_BOSS_SANS_VICTOIRE_MAX`, seuil proposé, à confirmer par Phil). `tools/scenarios_difficulte.gd` l'imprime
+à la fin du rapport des 50 graines et sort en erreur (code 1) au-delà. Mesure actuelle : 0 sur 50.

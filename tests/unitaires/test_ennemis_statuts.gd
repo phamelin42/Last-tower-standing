@@ -197,6 +197,8 @@ func test_regel_possible_apres_le_degel() -> void:
 		e.givrer(i, 1.0)
 	_pas(70)
 	verifier_egal(int(e.statuts[i]) & Types.STATUT_GELE, 0)
+	# D25 : l'immunité de 2 s qui suit le gel passe avant qu'il puisse regeler.
+	_pas(50)
 	for _k: int in 8:
 		e.givrer(i, 1.0)
 	verifier_egal(int(e.statuts[i]) & Types.STATUT_GELE, Types.STATUT_GELE)
@@ -256,8 +258,10 @@ func test_etourdissement_prolonge_sans_cumuler() -> void:
 	e.etourdir(i, 2.0, 1.0)
 	e.etourdir(i, 1.0, 1.0)
 	_p(e.etourdi[i], 2.0, 0.0001, "une durée plus courte ne raccourcit pas")
+	# D25 : un coup de plus pendant l'étourdissement ne le prolonge pas, il n'est pas additionné
+	# non plus (sinon un ennemi renouvelé resterait verrouillé, sans l'immunité qui suit).
 	e.etourdir(i, 3.0, 1.0)
-	_p(e.etourdi[i], 3.0, 0.0001, "une plus longue prolonge, sans somme")
+	_p(e.etourdi[i], 2.0, 0.0001, "une plus longue ne prolonge pas un étourdissement en cours")
 
 
 func test_gel_plafonne_meme_a_resistance_elevee() -> void:
@@ -305,6 +309,6 @@ func test_une_duree_allongee_prolonge_le_poison_la_brulure_et_l_etourdissement_s
 	_p(e.brule_duree[i], 3.0, 0.001)
 	e.etourdir(i, 1.0, 1.0)
 	e.etourdir(i, 1.5, 1.0)
-	_p(e.etourdi[i], 1.5, 0.001, "l'étourdissement le plus long")
+	_p(e.etourdi[i], 1.0, 0.001, "D25 : un coup en cours ne prolonge pas l'étourdissement")
 	e.etourdir(i, 1.0, 1.0)
-	_p(e.etourdi[i], 1.5, 0.001, "un plus court ne raccourcit pas")
+	_p(e.etourdi[i], 1.0, 0.001, "un plus court ne raccourcit pas")

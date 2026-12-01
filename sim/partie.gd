@@ -10,7 +10,8 @@ extends RefCounted
 ## quand plus personne n'est en jeu.
 ##
 ## Mode sans fin : un vainqueur peut reprendre les manches (32, 33…) seul, à son rythme, avec sa
-## propre suite de familles ; la difficulté continue de monter par `apres_table`.
+## propre suite de familles ; la difficulté continue de monter par `lineaire` (D25) et
+## `apres_table`.
 ##
 ## Ajouts à l'interface du plan : `PAS_MAX_PAR_APPEL` ; un id négatif est refusé à l'ajout (−1 dit
 ## « aucun joueur » ailleurs).
