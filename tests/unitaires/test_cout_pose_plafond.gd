@@ -2,19 +2,22 @@ extends CasDeTest
 ## Coût d'une pose d'effet quand le pool est plein (T10.14). Choisir l'effet à évincer ne doit pas
 ## être une recherche sur 200 effets à chaque pose : un effet refusé (le cas le plus fréquent dans
 ## une grosse manche) coûte presque rien, un effet qui en évince un coûte un petit multiple d'une
-## pose ordinaire. Le budget se juge au rapport avec l'étalon de `MesurePas`, mesuré dans la même
-## exécution (10e centile de 60 blocs) : une machine chargée ralentit les deux.
+## pose ordinaire. Le budget se juge au rapport avec l'étalon de `MesurePas`, intercalé avec les
+## poses (10e centile de 100 blocs de chacun) : une machine chargée ralentit les deux.
 
-const POSES_PAR_BLOC: int = 100
-## Rapports mesurés à l'étalon (T10.14, 3 séries) : refus 32 à 35, éviction 44 à 46, pose sous le
-## plafond 22 à 30. Avant T10.14 (tout ce qui arrive au plafond est refusé) : refus 30 à 31, pose
-## sous le plafond 19 à 21. Le gros du coût est celui de l'impact lui-même (étincelles, recherche
-## des objets au sol parmi les 200 effets) ; les plafonds ci-dessous laissent une vraie marge.
-const RAPPORT_REFUS_MAX: float = 60.0
-const RAPPORT_EVICTION_MAX: float = 80.0
-const RAPPORT_POSE_MAX: float = 50.0
-## Une éviction ne coûte pas plus de deux fois et demie un refus (mesuré : 1,4) : choisir la
-## victime ne parcourt pas les 200 effets (un parcours ajouterait au moins un refus de plus).
+const POSES_PAR_BLOC: int = 20
+## Blocs de 20 poses (environ 1 ms), comme l'étalon intercalé : un bloc de 100 poses (5 à 7 ms)
+## était coupé par les autres processus (rapports de 72 à 147 sous 12 boucles actives sur 4 cœurs).
+## Rapports mesurés à l'étalon intercalé, 8 passages (4 au calme, 4 sous 12 boucles actives sur
+## 4 cœurs, sans écart) : refus 6,19 à 6,38 ; éviction 8,44 à 8,89 ; pose sous le plafond 3,28 à
+## 4,66. Avant T10.14, en blocs de 100 : refus 30, pose 19 à 21 ; après : 31 et 22. Le
+## gros du coût est celui de l'impact lui-même (étincelles, recherche des objets au sol parmi les
+## 200 effets). Chaque plafond vaut environ trois fois le pire rapport lu.
+const RAPPORT_REFUS_MAX: float = 19.0
+const RAPPORT_EVICTION_MAX: float = 27.0
+const RAPPORT_POSE_MAX: float = 14.0
+## Éviction sur refus, mesuré 1,27 à 1,43 : choisir la victime ne parcourt pas les 200 effets (un
+## parcours ajouterait au moins un refus de plus). Le rapport ne dépend pas de la machine.
 const EVICTION_SUR_REFUS_MAX: float = 2.5
 
 var _effets: Effets = null
@@ -58,11 +61,14 @@ func _remplir() -> void:
 		_effets.ajouter(evenement)
 
 
-## 10e centile de 60 blocs de `POSES_PAR_BLOC` poses, en ms par bloc. `avant` remet le pool dans
-## l'état voulu avant chaque bloc, hors du chronomètre.
-func _mesurer_ms(poses: Array[Dictionary], plein: bool) -> float:
+## Les blocs de `POSES_PAR_BLOC` poses alternent sur 60 tours avec un bloc de l'étalon de
+## `MesurePas` : la charge de la machine change pendant la mesure, et un étalon pris avant ne la
+## suivrait pas. `avant` remet le pool dans l'état voulu, hors du chronomètre. Rend le 10e
+## centile des poses et celui des étalons, en ms par bloc.
+func _mesurer(poses: Array[Dictionary], plein: bool) -> Array[float]:
 	var blocs := PackedInt32Array()
-	for _b: int in 60:
+	var etalons := PackedInt32Array()
+	for _b: int in 100:
 		if plein:
 			_remplir()
 		else:
@@ -71,17 +77,17 @@ func _mesurer_ms(poses: Array[Dictionary], plein: bool) -> float:
 		for evenement: Dictionary in poses:
 			_effets.ajouter(evenement)
 		blocs.append(Time.get_ticks_usec() - debut)
-	return MesurePas.centile_bas_ms(blocs, 1)
+		etalons.append(MesurePas.bloc_etalon_us())
+	return [MesurePas.centile_bas_ms(blocs, 1), MesurePas.centile_bas_ms(etalons, 1)]
 
 
 func _juger(poses: Array[Dictionary], plein: bool, rapport_max: float, titre: String) -> float:
-	var etalon: float = MesurePas.etalon_ms()
-	var ms: float = _mesurer_ms(poses, plein)
-	var rapport: float = ms / etalon
+	var mesure: Array[float] = _mesurer(poses, plein)
+	var rapport: float = mesure[0] / mesure[1]
 	print(
 		(
 			"  [mesure] %s : %.3f ms pour %d poses, étalon %.3f ms, rapport %.2f"
-			% [titre, ms, POSES_PAR_BLOC, etalon, rapport]
+			% [titre, mesure[0], POSES_PAR_BLOC, mesure[1], rapport]
 		)
 	)
 	verifier(
@@ -106,7 +112,7 @@ func test_un_effet_decisif_qui_en_evince_un_reste_dans_un_petit_multiple_d_une_p
 	verifier_egal(_effets.nombre_vivants(), Effets.PLAFOND, "le pool est resté plein")
 	var refus: Array[Dictionary] = _evenements(1000, POSES_PAR_BLOC, false)
 	# Les deux mesures se suivent, au même 10e centile : leur rapport ne dépend pas de la machine.
-	var rapport: float = _mesurer_ms(evictions, true) / _mesurer_ms(refus, true)
+	var rapport: float = _mesurer(evictions, true)[0] / _mesurer(refus, true)[0]
 	print("  [mesure] éviction sur refus : %.2f" % rapport)
 	verifier(
 		rapport < EVICTION_SUR_REFUS_MAX,
