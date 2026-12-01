@@ -59,7 +59,9 @@ func test_chaque_unite_s_affiche_avec_la_feuille_de_son_modele() -> void:
 		var sprite: Sprite2D = _arene.sprite_allie(u)
 		verifier_non_nul(sprite, "sprite de l'allié %d" % u)
 		if sprite != null:
-			verifier_egal(sprite.texture.resource_path, String(attendu["feuille"]))
+			# Les images de la feuille du modèle sont lues dans l'atlas des ennemis, au pixel près
+			# (`test_atlas_annexes`).
+			verifier_egal(sprite.texture, _arene.atlas_unites().texture, "fiche %d" % u)
 
 
 func test_un_allie_n_a_ni_la_teinte_ni_le_marquage_d_un_ennemi() -> void:

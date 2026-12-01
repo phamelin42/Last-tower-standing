@@ -141,6 +141,12 @@ class Lutin:
 	var miroir: bool = false
 	## La teinte posée : lue ici plutôt que par `modulate`, un appel natif.
 	var teinte: Color = Color(-1.0, -1.0, -1.0, -1.0)
+	## Ce que le sprite montre déjà, hors réaction : si l'ennemi qui l'occupe ne change ni
+	## d'identifiant ni de statut (réunis dans `cle_etat`), ni de position, ni d'image d'animation,
+	## rien n'est à refaire.
+	var cle_etat: int = -1
+	var cle_position: Vector2 = Vector2.ZERO
+	var cle_image: int = 0
 
 
 ## Les sprites sont nets : plus proche voisin sur toute l'arène.
@@ -197,7 +203,7 @@ func _assurer_construite() -> void:
 		_preparer_entites()
 		_tirs_ennemis.configurer(donnees)
 		_barres.indice_boss = _pools.size() - 1
-	_cranes = CranesArene.new(_ennemis)
+	_cranes = CranesArene.new(_ennemis, _atlas)
 	_cranes.mouvement_reduit = mouvement_reduit
 
 
@@ -628,8 +634,25 @@ func _afficher_echantillon() -> void:
 		decompte[f] = rang + 1
 		var p: Vector2 = positions[i]
 		var id: int = ids[i]
-		var pixels: Vector2 = p * Apparence.PX_PAR_UNITE
+		var octet: int = statuts[i] if i < statuts.size() else 0
 		var reagit: bool = not calme and _reactions.suit(id)
+		var etat: int = id * 256 + octet
+		var lutin: Lutin = sprite as Lutin
+		if (
+			lutin.cle_image == image_courante
+			and not reagit
+			and lutin.cle_etat == etat
+			and lutin.cle_position == p
+		):
+			# Le sprite est à jour ; seuls les marqueurs et la teinte de statut, refaits à chaque image,
+			# restent à poser.
+			if octet != 0:
+				_teintes[f][rang] = teinte_statut(octet)
+				if octet & MarquesStatut.MASQUE_MARQUES != 0:
+					var pieds: Vector2 = p * Apparence.PX_PAR_UNITE
+					_marques.poser(pieds, _couvre_h[f] * Apparence.PX_PAR_UNITE, octet)
+			continue
+		var pixels: Vector2 = p * Apparence.PX_PAR_UNITE
 		sprite.position = _reactions.position_affichee(id, pixels) if reagit else pixels
 		var miroir: bool = p.x > 0.0
 		var cle: int = f * NB_ANIMATIONS + _animation(f, p)
@@ -637,14 +660,12 @@ func _afficher_echantillon() -> void:
 			id + (_reactions.image_animation(id, image_courante) if reagit else image_courante)
 		)
 		var image: int = _lignes[cle] * _colonnes[f] + phase % _images[cle]
-		var lutin: Lutin = sprite as Lutin
 		if lutin.image != image or lutin.miroir != miroir:
 			lutin.image = image
 			lutin.miroir = miroir
 			sprite.flip_h = miroir
 			_poser_image(sprite, _regions[f], _decalages[f], image, miroir)
 		var couvre: bool = p.y >= 0.0 and absf(p.x) < _couvre_x[f] and p.y < _couvre_h[f]
-		var octet: int = statuts[i] if i < statuts.size() else 0
 		var voulue: Color
 		if octet == 0 and not reagit:
 			voulue = _recouvertes[f] if couvre else _pleines[f]
@@ -665,6 +686,10 @@ func _afficher_echantillon() -> void:
 		if lutin.teinte != voulue:
 			lutin.teinte = voulue
 			sprite.modulate = voulue
+		# Un ennemi qui réagit se refait à l'image suivante, pour revenir au repos.
+		lutin.cle_etat = -1 if reagit else etat
+		lutin.cle_position = p
+		lutin.cle_image = image_courante
 	_marques.fin()
 	_tirs_ennemis.mettre_a_jour(_horloge, ids, positions, familles)
 	_allies.afficher(_interpolation.echantillon_allies(_horloge), image_courante)
@@ -728,14 +753,9 @@ func _creer_sprite(famille: int) -> Sprite2D:
 	sprite.modulate = e["couleur"]
 	if e.has("accessoire"):
 		var a: Dictionary = e["accessoire"]
-		var accessoire := Sprite2D.new()
-		accessoire.name = "Accessoire"
-		accessoire.texture = load(String(a["feuille"])) as Texture2D
-		accessoire.position = a["decalage"]
-		accessoire.scale = Vector2.ONE * float(a["echelle"])
-		sprite.add_child(accessoire)
+		sprite.add_child(ImagesAnnexes.creer_accessoire(a, _atlas))
 	if famille == _entrees.size() - 1:
-		var flamme := Effets.creer_flamme() as FlammeBoss
+		var flamme := Effets.creer_flamme(_atlas) as FlammeBoss
 		flamme.mouvement_reduit = mouvement_reduit
 		sprite.add_child(flamme)
 	_ennemis.add_child(sprite)
@@ -819,8 +839,15 @@ func _preparer_entites() -> void:
 			_lignes[f * NB_ANIMATIONS + a] = anim.x
 			_images[f * NB_ANIMATIONS + a] = anim.y
 	_atlas = AtlasUnites.regrouper(
-		_entrees, _colonnes, NOMS_ANIMATIONS, _regions, _regions_feuille, _textures
+		_entrees,
+		_colonnes,
+		NOMS_ANIMATIONS,
+		_regions,
+		_regions_feuille,
+		_textures,
+		ImagesAnnexes.demandes(_entrees)
 	)
+	_allies.atlas = _atlas
 
 
 ## Atlas des ennemis, et région d'une image dans l'atlas ou dans sa feuille d'origine.

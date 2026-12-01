@@ -152,9 +152,12 @@ func test_la_flamme_reste_sur_son_image_fixe_en_mouvement_reduit() -> void:
 	verifier_egal(vues.size(), 1, "une seule image de flamme sur %d images" % IMAGES)
 	var feu: Dictionary = PlanchesEffets.pack("feu")
 	var case_px: Vector2i = feu["case"]
-	var attendu := Rect2(
-		PlanchesEffets.image_fixe("flamme_boss") * case_px.x, 0.0, case_px.x, case_px.y
+	var case_fixe := Rect2i(
+		PlanchesEffets.image_fixe("flamme_boss") * case_px.x, 0, case_px.x, case_px.y
 	)
+	# La flamme lit ses images dans l'atlas des ennemis : la case fixée par les données y a sa copie.
+	var attendu: Rect2 = _arene.atlas_unites().region(PlanchesEffets.chemin_pack("feu"), case_fixe)
+	verifier(attendu.size != Vector2.ZERO, "la case fixe est dans l'atlas")
 	verifier_egal(vues[0], attendu, "l'image fixe des données")
 
 
@@ -180,13 +183,27 @@ func test_le_crane_reste_sur_son_image_fixe_en_mouvement_reduit() -> void:
 	_poser_boss_et_crane()
 	var vues: Array = _regions(40, _region_crane)
 	verifier_egal(vues.size(), 1, "une seule image de crâne sur 40 images")
-	var cible := Rect2(
-		(PlanchesEffets.image_fixe("crane") % 7) * 128.0,
-		(PlanchesEffets.image_fixe("crane") / 7) * 128.0,
-		128.0,
-		128.0
+	# L'image fixe est celle des données : le crâne la lit dans l'atlas des ennemis, au pixel près.
+	var mort: Dictionary = Apparence.mort
+	var fixe: Dictionary = Apparence.placement(
+		String(mort["cle_boites"]),
+		PlanchesEffets.image_fixe("crane"),
+		mort["case"],
+		int(mort["colonnes"]),
+		float(mort["pieds"]),
+		true
 	)
-	verifier(vues[0] is Rect2 and cible.encloses(vues[0] as Rect2), "dans l'image fixe des données")
+	var feuille: Image = (load(String(mort["feuille"])) as Texture2D).get_image()
+	var atlas: Image = _arene.atlas_unites().texture.get_image()
+	feuille.convert(Image.FORMAT_RGBA8)
+	atlas.convert(Image.FORMAT_RGBA8)
+	verifier(
+		(
+			atlas.get_region(Rect2i(vues[0] as Rect2)).get_data()
+			== feuille.get_region(Rect2i(fixe["region"])).get_data()
+		),
+		"dans l'image fixe des données"
+	)
 
 
 func test_le_crane_fige_reste_affiche_aussi_longtemps_puis_disparait() -> void:

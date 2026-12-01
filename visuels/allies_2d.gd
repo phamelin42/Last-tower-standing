@@ -21,6 +21,8 @@ const SEUIL_SENS: float = 0.5
 ## Où poser les alliés (le nœud trié par Y des ennemis).
 var parent: Node2D = null
 var donnees: Donnees = null
+## Atlas des ennemis, où les images des alliés sont lues quand il existe (sinon leur feuille).
+var atlas: AtlasUnites = null
 
 var _pool: Array[Allie] = []
 var _visibles: int = 0
@@ -186,28 +188,29 @@ func _info(unite: int) -> Dictionary:
 
 
 func _preparer(modele: String, entree: Dictionary) -> Dictionary:
-	var regions := PackedFloat32Array()
-	var decalages := PackedFloat32Array()
-	var case_px: Vector2i = entree["case"]
-	var colonnes: int = entree["colonnes"]
-	var cle: String = entree["cle_boites"]
-	for image: int in colonnes * int(entree["lignes"]):
-		var p: Dictionary = Apparence.placement(
-			cle, image, case_px, colonnes, float(entree["pieds"]), true
+	var geometrie: Dictionary = ImagesAnnexes.geometrie_allie(entree)
+	var regions: PackedFloat32Array = geometrie["regions"]
+	var texture: Texture2D = null
+	if atlas != null:
+		var dans_atlas: PackedFloat32Array = ImagesAnnexes.regions_allie_dans(
+			atlas, entree, regions
 		)
-		var r: Rect2 = p["region"]
-		var d: Vector2 = p["offset"]
-		regions.append_array([r.position.x, r.position.y, r.size.x, r.size.y])
-		decalages.append_array([d.x, d.y])
+		if not dans_atlas.is_empty():
+			regions = dans_atlas
+			texture = atlas.texture
+	if texture == null:
+		texture = load(String(entree["feuille"])) as Texture2D
+	var cle: String = entree["cle_boites"]
+	var colonnes: int = entree["colonnes"]
 	var repos: Vector2i = entree["repos"]
 	var boite: Rect2i = Recadrages.boite(cle, repos.x * colonnes)
 	var echelle: float = float(entree["echelle"]) * Apparence.echelle_unites
 	return {
 		"modele": modele,
 		"entree": entree,
-		"texture": load(String(entree["feuille"])) as Texture2D,
+		"texture": texture,
 		"colonnes": colonnes,
 		"regions": regions,
-		"decalages": decalages,
+		"decalages": geometrie["decalages"],
 		"largeur_pixels": float(boite.size.x) * echelle,
 	}

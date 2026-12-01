@@ -186,8 +186,8 @@ static func age_pic_explosion() -> float:
 
 
 ## Une flamme en boucle, posée derrière l'unité qui la porte (le boss).
-static func creer_flamme() -> Sprite2D:
-	return FlammeBoss.creer()
+static func creer_flamme(atlas: AtlasUnites = null) -> Sprite2D:
+	return FlammeBoss.creer(atlas)
 
 
 ## Chemins des images du pack citées par les effets.
