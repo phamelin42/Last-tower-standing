@@ -94,6 +94,7 @@ const CLES_RESULTAT: Dictionary = {
 }
 
 var _donnees: Donnees = null
+var _fiches: FichesOffres = FichesOffres.new()
 var _source: SourceVue = null
 var _offres: Array[Dictionary] = []
 var _armes_ids: Array[String] = []
@@ -347,6 +348,7 @@ func configurer(donnees: Donnees, source: SourceVue) -> void:
 	if _source != null and _source.resultat_intention.is_connected(_sur_resultat):
 		_source.resultat_intention.disconnect(_sur_resultat)
 	_donnees = donnees
+	_fiches = FichesOffres.new(donnees)
 	_source = source
 	if _source != null:
 		_source.resultat_intention.connect(_sur_resultat)
@@ -621,13 +623,13 @@ func _construire_marche_noir() -> void:
 		var choix := VBoxContainer.new()
 		choix.name = "Choix_%s" % id
 		choix.add_theme_constant_override("separation", 0)
-		var categorie := _categorie(id, Types.Genre.AMELIORATION)
+		var categorie := _fiches.categorie(id, Types.Genre.AMELIORATION)
 		var repere := HBoxContainer.new()
 		repere.add_child(CategorieOffre.creer_ruban(categorie, "Ruban"))
 		choix.add_child(repere)
 		var bouton := _bouton(Callable(self, "_choisir_noir").bind(id))
 		bouton.text = tr("BOUTIQUE_CHOISIR") % NomsOffres.nom(id)
-		bouton.tooltip_text = _infobulle(amelio, Types.Genre.AMELIORATION)
+		bouton.tooltip_text = _fiches.infobulle(amelio, Types.Genre.AMELIORATION)
 		bouton.icon = ImageOffre.texture(id)
 		bouton.expand_icon = true
 		bouton.add_theme_constant_override("icon_max_width", int(IMAGE_NOIR))
@@ -663,8 +665,8 @@ func _afficher_carte(i: int, offre: Dictionary, vue: VueArene) -> void:
 	var rarete: int = offre["rarete"]
 	var prix: int = offre["prix"]
 	var vendu: bool = offre["vendu"]
-	var entree := _entree(str(offre["id"]), genre)
-	_poser_ruban(i, _categorie(str(offre["id"]), genre))
+	var entree := _fiches.entree(str(offre["id"]), genre)
+	_poser_ruban(i, _fiches.categorie(str(offre["id"]), genre))
 	_poser_reperes(i, entree, genre)
 	ImageOffre.poser(_images[i], str(offre["id"]))
 	_raretes[i].text = (
@@ -672,7 +674,7 @@ func _afficher_carte(i: int, offre: Dictionary, vue: VueArene) -> void:
 	)
 	_raretes[i].add_theme_color_override("font_color", Apparence.couleur_rarete(rarete))
 	_noms[i].text = NomsOffres.nom(str(offre["id"]))
-	var infobulle := _infobulle(entree, genre)
+	var infobulle := _fiches.infobulle(entree, genre)
 	# La ligne du prix dit l'état de l'offre : vendue, ou l'or qui manque (jamais la couleur seule).
 	_prix[i].text = tr("BOUTIQUE_PRIX") % Nombres.groupe(prix)
 	if vendu:
@@ -687,11 +689,13 @@ func _afficher_carte(i: int, offre: Dictionary, vue: VueArene) -> void:
 		if genre == Types.Genre.ARME and vue.armes.size() >= Inventaire.ARMES_MAX:
 			infobulle = tr("BOUTIQUE_ARMES_AU_MAXIMUM") + "\n" + infobulle
 		# Une arme déjà portée n'est pas un doublon : l'achat la monte d'un niveau (D23).
-		var niveau := _niveau_dans(vue, str(offre["id"])) if genre == Types.Genre.ARME else 0
+		var niveau := (
+			FichesOffres.niveau_dans(vue, str(offre["id"])) if genre == Types.Genre.ARME else 0
+		)
 		if niveau > 0:
 			var gain := (
-				_degats_au_niveau(str(offre["id"]), niveau + 1)
-				- _degats_au_niveau(str(offre["id"]), niveau)
+				_fiches.degats_au_niveau(str(offre["id"]), niveau + 1)
+				- _fiches.degats_au_niveau(str(offre["id"]), niveau)
 			)
 			infobulle = (
 				tr("BOUTIQUE_NIVEAU_SUIVANT") % [niveau, niveau + 1, Nombres.groupe(roundi(gain))]
@@ -770,7 +774,7 @@ func _afficher_armes(vue: VueArene) -> void:
 	_armes_niveaux = niveaux
 	_vider(_grille_armes)
 	for i: int in ids.size():
-		var entree := _entree(ids[i], Types.Genre.ARME)
+		var entree := _fiches.entree(ids[i], Types.Genre.ARME)
 		var case := Button.new()
 		case.name = "Arme%d" % i
 		case.theme_type_variation = ThemeJeu.TYPE_CELLULE
@@ -778,16 +782,16 @@ func _afficher_armes(vue: VueArene) -> void:
 		case.icon = ImageOffre.texture(ids[i])
 		case.expand_icon = true
 		case.tooltip_text = (
-			_infobulle(entree, Types.Genre.ARME)
+			_fiches.infobulle(entree, Types.Genre.ARME)
 			+ "\n"
 			+ (
 				tr("BOUTIQUE_NIVEAU_INFOBULLE")
-				% [niveaux[i], Nombres.groupe(roundi(_degats_au_niveau(ids[i], niveaux[i])))]
+				% [niveaux[i], Nombres.groupe(roundi(_fiches.degats_au_niveau(ids[i], niveaux[i])))]
 			)
 		)
 		if niveaux[i] > 1:
 			case.add_child(_insigne_niveau(i, niveaux[i]))
-		case.add_child(_coin(_categorie(ids[i], Types.Genre.ARME)))
+		case.add_child(_coin(_fiches.categorie(ids[i], Types.Genre.ARME)))
 		var type_degats := ReperesArme.creer_icone_type(entree, ICONE_COIN)
 		if type_degats != null:
 			case.add_child(type_degats)
@@ -808,18 +812,18 @@ func _afficher_ameliorations(vue: VueArene) -> void:
 		ids.append(str(id))
 	ids.sort()
 	for id: String in ids:
-		var entree := _entree(id, Types.Genre.AMELIORATION)
+		var entree := _fiches.entree(id, Types.Genre.AMELIORATION)
 		var case := PanelContainer.new()
 		case.name = "Amelioration_%s" % id
 		case.theme_type_variation = ThemeJeu.TYPE_CELLULE_FIXE
 		case.custom_minimum_size = Vector2(CELLULE, CELLULE)
 		case.mouse_filter = Control.MOUSE_FILTER_STOP
-		case.tooltip_text = _infobulle(entree, Types.Genre.AMELIORATION)
+		case.tooltip_text = _fiches.infobulle(entree, Types.Genre.AMELIORATION)
 		var image := ImageOffre.creer("Image", IMAGE_CELLULE)
 		ImageOffre.poser(image, id)
 		image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		case.add_child(image)
-		case.add_child(_coin(_categorie(id, Types.Genre.AMELIORATION)))
+		case.add_child(_coin(_fiches.categorie(id, Types.Genre.AMELIORATION)))
 		var nombre := int(_amelios_vues[id]) if _amelios_vues[id] is int else 1
 		if nombre > 1:
 			var quantite := _etiquette("Quantite", "")
@@ -835,25 +839,6 @@ func _afficher_ameliorations(vue: VueArene) -> void:
 	_section_amelios.visible = not _replie and not ids.is_empty()
 
 
-## Repère de catégorie dans le coin bas droit d'une case : l'icône, le mot est dans l'infobulle.
-## Niveau de l'arme `id` dans la vue (0 si elle n'est pas portée).
-func _niveau_dans(vue: VueArene, id: String) -> int:
-	for arme: Dictionary in vue.armes:
-		if str(arme["id"]) == id:
-			return int(arme.get("niveau", 1))
-	return 0
-
-
-## Dégâts de l'arme au niveau `niveau` : sa base plus `niveaux.gain_degats` par niveau au-dessus
-## du premier (la même formule que la simulation, lue dans les mêmes données).
-func _degats_au_niveau(id: String, niveau: int) -> float:
-	if _donnees == null or not _donnees.armes.has(id):
-		return 0.0
-	var base := float((_donnees.armes[id] as Dictionary)["degats"])
-	var gain := float((_donnees.partie["niveaux"] as Dictionary)["gain_degats"])
-	return base * (1.0 + gain * float(maxi(niveau - 1, 0)))
-
-
 ## Le niveau d'une arme, en haut à droite de sa case ; le détail est dans l'infobulle.
 func _insigne_niveau(index: int, niveau: int) -> Label:
 	var insigne := Label.new()
@@ -867,6 +852,7 @@ func _insigne_niveau(index: int, niveau: int) -> Label:
 	return insigne
 
 
+## Repère de catégorie dans le coin bas droit d'une case : l'icône, le mot est dans l'infobulle.
 func _coin(categorie: int) -> TextureRect:
 	var icone := CategorieOffre.creer_icone(categorie, CategorieOffre.NOM_REPERE, ICONE_COIN)
 	icone.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -901,51 +887,6 @@ func _vider(conteneur: Node) -> void:
 
 func _sur_resultat(_genre: String, code: int) -> void:
 	_message.text = tr(CLES_RESULTAT.get(code, "BOUTIQUE_RESULTAT_INCONNU"))
-
-
-# --- Données ---------------------------------------------------------------------------------
-
-
-func _entree(id: String, genre: int) -> Dictionary:
-	if _donnees == null:
-		return {}
-	var table: Dictionary = _donnees.armes if genre == Types.Genre.ARME else _donnees.ameliorations
-	return table.get(id, {})
-
-
-## Nom, ligne d'effet complète (type compris) puis phrase d'ambiance : tout ce qu'on lit sur la
-## carte, pour les endroits où l'offre n'a pas de carte.
-func _infobulle(entree: Dictionary, genre: int) -> String:
-	var morceaux := PackedStringArray()
-	morceaux.append(NomsOffres.nom(str(entree.get("id", ""))))
-	var mot := CategorieOffre.mot(_categorie(str(entree.get("id", "")), genre))
-	if not mot.is_empty():
-		morceaux.append(mot)
-	if genre == Types.Genre.ARME:
-		var reperes := ReperesArme.texte_court(entree)
-		if not reperes.is_empty():
-			morceaux.append(reperes)
-	var effet := DescriptionOffre.ligne_effet(entree, genre, _donnees)
-	if not effet.is_empty():
-		morceaux.append(effet)
-	var efficacite := DescriptionOffre.efficacite(entree, _donnees)
-	if not efficacite.is_empty():
-		morceaux.append(efficacite)
-	morceaux.append(NomsOffres.description(str(entree.get("id", ""))))
-	return "\n".join(morceaux)
-
-
-## Catégorie d'une offre d'après les données ; à défaut (identifiant inconnu), celle de son genre.
-## -1 si rien ne la dit : le repère disparaît, jamais d'exception.
-func _categorie(id: String, genre: int) -> int:
-	var categorie := _donnees.categorie_de(id) if _donnees != null else -1
-	if categorie >= 0:
-		return categorie
-	if genre == Types.Genre.ARME:
-		return Types.Categorie.ARME
-	if genre == Types.Genre.AMELIORATION:
-		return Types.Categorie.AMELIORATION
-	return -1
 
 
 # --- Contrôles -------------------------------------------------------------------------------
