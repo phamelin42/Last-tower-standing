@@ -111,10 +111,12 @@ func test_aucun_son_avant_l_arrivee_du_projectile() -> void:
 func test_un_impact_que_le_plafond_n_a_pas_dessine_ne_sonne_pas() -> void:
 	var i: int = 0
 	while _effets.nombre_vivants() < Effets.PLAFOND and i < 4 * Effets.PLAFOND:
-		var mine: Dictionary = _evenement("tir", Types.TypeDegats.MAGIQUE, "mine", 150.0)
-		mine["de"] = Vector2(5000 + i, 0)
-		mine["vers"] = Vector2(5000 + i, 100)
-		_effets.ajouter(mine)
+		# Des tirs : ils ont la priorité d'un impact ordinaire, donc au plafond le coup de siège est
+		# refusé (du décor, des mines par exemple, lui céderait sa place : T10.14).
+		var tir: Dictionary = _evenement("tir", Types.TypeDegats.PERCANT, "", 0.0)
+		tir["de"] = Vector2(5000 + i, 0)
+		tir["vers"] = Vector2(5000 + i, 100)
+		_effets.ajouter(tir)
 		i += 1
 	_sons.clear()
 	_visibles.clear()

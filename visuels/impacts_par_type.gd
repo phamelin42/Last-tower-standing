@@ -2,8 +2,8 @@ class_name ImpactsParType
 extends RefCounted
 ## Les effets du rendu par type de dégâts qui naissent d'un impact d'arme et vivent dans le pool
 ## d'`Effets` (ils comptent donc dans son plafond) : l'éclat d'impact et l'explosion du pack, le
-## trait d'un saut de rebond et la marque d'un statut. Sorti d'`Effets` pour le garder sous la
-## limite de lignes de gdlint.
+## trait d'un saut de rebond, la traînée d'une signature et la marque d'un statut. Sorti
+## d'`Effets` pour le garder sous la limite de lignes de gdlint.
 
 var _effets: Effets = null
 
@@ -65,6 +65,16 @@ func trait_saut(
 	effet["arrivee"] = arrivee
 	PoseEffets.poser(effet)
 	return true
+
+
+## La traînée de la signature : un bandeau tendu du départ à l'arrivée, qui s'efface.
+func trainee(forme: String, depart: Vector2, arrivee: Vector2, couleur: Color) -> void:
+	var effet: Dictionary = _effets.creer(forme, "trait", Effets.DUREE_TIR, couleur)
+	if effet.is_empty():
+		return
+	effet["depart"] = depart
+	effet["arrivee"] = arrivee
+	PoseEffets.poser(effet)
 
 
 ## La marque du statut `nom` sur l'ennemi touché en `ou` (pixels).

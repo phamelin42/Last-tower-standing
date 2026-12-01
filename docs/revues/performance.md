@@ -128,6 +128,6 @@ Effet des correctifs sur le scénario de rendu (700 ennemis, 90 armes, deux rép
 - **P2** (C5, M) : regrouper les marqueurs d'état : **fait** (un seul `_draw` et un atlas, apparence identique au pixel, -510 draw calls).
 - **P3** (C3 et C6, L) : ne remettre à jour que les sprites dont la position ou l'état changent entre deux vues : **fait** (T10.9 ; prototype d'abord, 56 à 83 % des sprites sautés, affichage des sprites -19 à -38 % au 10e centile, apparence identique au pixel). `MultiMesh` non nécessaire.
 - **P4** (C4, L) : atlas des familles d'ennemis : **fait** (-672 draw calls sur la scène de comparaison, -109 Mo de textures, identique au pixel), puis alliés, crânes, accessoire du troupeau et flamme du boss (T10.9 : 70 → 49 draw calls sur la scène dynamique, -15,5 Mo de textures, identique au pixel).
-- **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel.
+- **P5** : relever le coût du rendu sur le GPU et le téléphone cibles ; cette revue n'a pu mesurer que le CPU et un rendu logiciel. **Testé par Phil sur sa machine (30/11), conforme** (A14 de `docs/revue_finale.md`).
 
 Hors périmètre ou à ne pas toucher : `sim/boutique.gd`, `ui/boutique*` et `reseau/protocole.gd` (T12.12 les modifie), plafond de 200 effets (borne dure), `Engine.time_scale`. Aucun constat ne les concerne.
