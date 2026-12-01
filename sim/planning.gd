@@ -5,6 +5,10 @@ extends RefCounted
 
 ## Tolérance sur la comparaison d'un temps à un palier : le temps vient d'un compte de pas.
 const EPSILON_TEMPS := 1e-9
+## Grandeurs de la table de difficulté, lues à chaque manche.
+const CLES_MULT: Array[String] = [
+	"pv", "degats", "vitesse", "resistance_controle", "degats_subis", "par_coup", "par_seconde"
+]
 
 var _donnees: Donnees
 var _rng: RandomNumberGenerator
@@ -21,15 +25,16 @@ func _init(donnees: Donnees, graine: int) -> void:
 ## dont une majoritaire (`part_majoritaire` des apparitions, le reste partagé), tirées parmi celles
 ## que leur palier et leur modèle autorisent ; ou le convoi (composition unique d'index
 ## `familles.size()`). À appeler une fois par manche, dans l'ordre. La majoritaire n'est jamais
-## celle de la dernière manche normale, convoi intercalé compris ; le convoi vient aux manches
-## multiples de `convoi.tous_les` (10, 20, 30…), sans tirage au sort (retour de Phil, 27/11).
+## celle de la dernière manche normale, convoi intercalé compris ; le convoi vient aux manches de
+## `convoi.manches` (13 et 25, comme le chariot d'or de la map), sans tirage au sort.
 func tirer(manche: int) -> Composition:
 	var n := _donnees.familles.size()
 	if n == 0:
 		return Composition.unique(-1)
 	var convoi: Dictionary = _donnees.partie["convoi"]
-	if manche >= 1 and manche % int(convoi["tous_les"]) == 0:
-		return Composition.unique(n)
+	for m: Variant in convoi["manches"]:
+		if manche == int(m):
+			return Composition.unique(n)
 	var candidates := _familles_disponibles(manche)
 	var pool: Array[int] = []
 	for i: int in candidates:
@@ -78,18 +83,11 @@ func _familles_disponibles(manche: int) -> Array[int]:
 	return disponibles
 
 
-static func _facteur_rampe_degats(rampe: Dictionary, manche: int) -> float:
-	var debut := float(rampe["manche_debut"])
-	var part := clampf((float(manche) - debut) / (float(rampe["manche_fin"]) - debut), 0.0, 1.0)
-	return 1.0 + (float(rampe["facteur_final"]) - 1.0) * part
-
-
-## {pv, degats, vitesse, resistance_controle} d'une manche commencée au temps `temps` (s de jeu).
-## Au-delà du dernier palier de la table, `lineaire` ajoute une quantité fixe de PV et de dégâts
-## par manche de plus (D25 : une courbe sans palier) et `apres_table` multiplie vitesse et
-## résistance une fois par manche de plus. Les dégâts suivent aussi `rampe_degats` (×1 jusqu'à
-## `manche_debut`, `facteur_final` à `manche_fin`, en ligne droite entre les deux). Chaque
-## accélération dont le temps est atteint multiplie pv, dégâts et vitesse.
+## {pv, degats, vitesse, resistance_controle, degats_subis, par_coup, par_seconde} d'une manche
+## commencée au temps `temps` (s de jeu). La table de `difficulte.json` suit la montée de la map
+## (exponentielle, calage du 01/12/2026) ; au-delà de sa dernière ligne, `apres_table` multiplie
+## chaque grandeur une fois par manche de plus. Chaque accélération dont le temps est atteint
+## multiplie pv, dégâts et vitesse (la table livrée n'en a pas : la map n'en a pas).
 static func multiplicateurs(donnees: Donnees, manche: int, temps: float) -> Dictionary:
 	var diff: Dictionary = donnees.difficulte
 	var paliers: Array = diff["paliers"]
@@ -97,15 +95,9 @@ static func multiplicateurs(donnees: Donnees, manche: int, temps: float) -> Dict
 	var en_plus := maxi(manche - int(dernier["manche"]), 0)
 	var apres: Dictionary = diff["apres_table"]
 	var m := {}
-	for cle: String in ["pv", "degats", "vitesse", "resistance_controle"]:
+	for cle: String in CLES_MULT:
 		var base := donnees.palier(paliers, manche, cle)
 		m[cle] = base * pow(float(apres.get(cle, 1.0)), en_plus)
-	var lineaire: Dictionary = diff["lineaire"]
-	m["pv"] = float(m["pv"]) + float(lineaire["pv_par_manche"]) * float(en_plus)
-	m["degats"] = (
-		(float(m["degats"]) + float(lineaire["degats_par_manche"]) * float(en_plus))
-		* _facteur_rampe_degats(diff["rampe_degats"], manche)
-	)
 	var accelerations: Array = diff["accelerations"]
 	for entree: Variant in accelerations:
 		var a: Dictionary = entree

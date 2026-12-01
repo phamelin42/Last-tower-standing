@@ -2,7 +2,7 @@
  {
   "id": "affutage_fin",
   "rarete": "commune",
-  "prix": 70,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
@@ -17,7 +17,7 @@
  {
   "id": "pointes_trempees",
   "rarete": "commune",
-  "prix": 70,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
@@ -32,7 +32,7 @@
  {
   "id": "encre_d_arcane",
   "rarete": "commune",
-  "prix": 75,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
@@ -47,7 +47,7 @@
  {
   "id": "poudre_noire",
   "rarete": "commune",
-  "prix": 75,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
@@ -62,7 +62,7 @@
  {
   "id": "poussiere_d_entropie",
   "rarete": "commune",
-  "prix": 70,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
@@ -76,150 +76,147 @@
  },
  {
   "id": "forge_du_maitre",
-  "rarete": "rare",
-  "prix": 450,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "tranchant",
-    "valeur": 0.25,
-    "categorie": "B"
+    "valeur": 0.2,
+    "categorie": "B",
+    "croissance": 0.03,
+    "croissance_max": 1.0
    }
   ]
  },
  {
   "id": "carquois_sans_fond",
-  "rarete": "rare",
-  "prix": 450,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "perçant",
-    "valeur": 0.25,
-    "categorie": "B"
+    "valeur": 0.2,
+    "categorie": "B",
+    "croissance": 0.03,
+    "croissance_max": 1.0
    }
   ]
  },
  {
   "id": "grimoire_des_cimes",
-  "rarete": "rare",
-  "prix": 460,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "magique",
-    "valeur": 0.25,
-    "categorie": "B"
+    "valeur": 0.2,
+    "categorie": "B",
+    "croissance": 0.03,
+    "croissance_max": 1.0
    }
   ]
  },
  {
   "id": "poudriere_renforcee",
-  "rarete": "rare",
-  "prix": 460,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "siège",
-    "valeur": 0.25,
-    "categorie": "B"
+    "valeur": 0.2,
+    "categorie": "B",
+    "croissance": 0.03,
+    "croissance_max": 1.0
    }
   ]
  },
  {
   "id": "coeur_du_desordre",
-  "rarete": "rare",
-  "prix": 450,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "chaos",
-    "valeur": 0.25,
-    "categorie": "B"
+    "valeur": 0.2,
+    "categorie": "B",
+    "croissance": 0.03,
+    "croissance_max": 1.0
    }
   ]
  },
  {
   "id": "etincelle_d_ame",
-  "rarete": "peu_commune",
-  "prix": 260,
+  "rarete": "commune",
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "degats_global",
   "effets": [
    {
     "stat": "degats_global",
-    "valeur": 0.08,
-    "categorie": "C"
+    "categorie": "C",
+    "valeur": 0.05
    }
   ]
  },
  {
   "id": "couronne_de_rouages",
   "rarete": "epique",
-  "prix": 900,
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "degats_global",
   "effets": [
    {
     "stat": "degats_global",
-    "valeur": 0.2,
-    "categorie": "C"
+    "categorie": "C",
+    "valeur": 0.3
    }
   ]
  },
  {
   "id": "renfort_de_poutres",
   "rarete": "commune",
-  "prix": 80,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "pv_max",
   "effets": [
    {
     "stat": "pv_max",
-    "valeur": 150
+    "valeur": 100.0
    }
   ]
  },
  {
   "id": "fondations_de_pierre",
   "rarete": "peu_commune",
-  "prix": 240,
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "pv_max",
   "effets": [
    {
     "stat": "pv_max",
-    "valeur": 300
+    "valeur": 200.0
    }
   ]
  },
  {
   "id": "mousse_de_guerison",
   "rarete": "commune",
-  "prix": 90,
-  "categorie": "amelioration",
-  "famille": "regeneration",
-  "effets": [
-   {
-    "stat": "regen",
-    "valeur": 1.5
-   }
-  ]
- },
- {
-  "id": "seve_d_ambre",
-  "rarete": "rare",
-  "prix": 480,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "regeneration",
   "effets": [
@@ -230,9 +227,22 @@
   ]
  },
  {
+  "id": "seve_d_ambre",
+  "rarete": "rare",
+  "prix": 1000,
+  "categorie": "amelioration",
+  "famille": "regeneration",
+  "effets": [
+   {
+    "stat": "regen",
+    "valeur": 16.0
+   }
+  ]
+ },
+ {
   "id": "plaques_de_laiton",
   "rarete": "commune",
-  "prix": 90,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "armure",
   "effets": [
@@ -245,26 +255,26 @@
  {
   "id": "cuirasse_de_bronze",
   "rarete": "peu_commune",
-  "prix": 280,
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "armure",
   "effets": [
    {
     "stat": "armure",
-    "valeur": 8
+    "valeur": 5
    }
   ]
  },
  {
   "id": "meurtrieres_biaisees",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "esquive",
   "effets": [
    {
     "stat": "esquive",
-    "valeur": 0.08
+    "valeur": 0.1
    }
   ]
  },
@@ -284,7 +294,7 @@
  {
   "id": "couronne_d_epines",
   "rarete": "rare",
-  "prix": 440,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -297,7 +307,7 @@
  {
   "id": "oeil_de_lynx",
   "rarete": "peu_commune",
-  "prix": 240,
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "critique",
   "effets": [
@@ -310,20 +320,20 @@
  {
   "id": "de_de_fortune",
   "rarete": "rare",
-  "prix": 500,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "critique",
   "effets": [
    {
     "stat": "critique_chance",
-    "valeur": 0.15
+    "valeur": 0.1
    }
   ]
  },
  {
   "id": "balancier_rapide",
   "rarete": "peu_commune",
-  "prix": 250,
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "cadence",
   "effets": [
@@ -336,7 +346,7 @@
  {
   "id": "engrenage_affole",
   "rarete": "epique",
-  "prix": 850,
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "cadence",
   "effets": [
@@ -349,7 +359,7 @@
  {
   "id": "double_encoche",
   "rarete": "rare",
-  "prix": 520,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "degats_classe",
   "effets": [
@@ -361,8 +371,8 @@
  },
  {
   "id": "eclats_multiples",
-  "rarete": "peu_commune",
-  "prix": 270,
+  "rarete": "rare",
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "degats_classe",
   "effets": [
@@ -374,8 +384,8 @@
  },
  {
   "id": "lentille_fixe",
-  "rarete": "peu_commune",
-  "prix": 250,
+  "rarete": "rare",
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "degats_classe",
   "effets": [
@@ -388,7 +398,7 @@
  {
   "id": "gorgee_de_sang",
   "rarete": "peu_commune",
-  "prix": 280,
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "regeneration",
   "effets": [
@@ -400,60 +410,68 @@
  },
  {
   "id": "calice_des_vaincus",
-  "rarete": "rare",
+  "rarete": "peu_commune",
   "prix": 400,
   "categorie": "amelioration",
   "famille": "regeneration",
   "effets": [
    {
     "stat": "vol_de_vie_mort",
-    "valeur": 8
+    "valeur": 3.0
    }
   ]
  },
  {
   "id": "cagnotte_du_guet",
   "rarete": "commune",
-  "prix": 90,
+  "prix": 100,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
    {
     "stat": "revenu_fixe",
-    "valeur": 4
+    "valeur": 10.0
    }
   ]
  },
  {
   "id": "atelier_de_tisserands",
-  "rarete": "rare",
-  "prix": 450,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
    {
     "stat": "revenu_fixe",
-    "valeur": 10
+    "valeur": 20.0
+   },
+   {
+    "stat": "revenu_mult",
+    "valeur": 0.1
    }
   ]
  },
  {
   "id": "placement_de_rente",
   "rarete": "peu_commune",
-  "prix": 280,
+  "prix": 400,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
    {
+    "stat": "revenu_fixe",
+    "valeur": 20.0
+   },
+   {
     "stat": "revenu_croissant",
-    "valeur": 1
+    "valeur": 4.0
    }
   ]
  },
  {
   "id": "livre_de_comptes",
   "rarete": "rare",
-  "prix": 480,
+  "prix": 1000,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
@@ -466,7 +484,7 @@
  {
   "id": "fonderie_de_pieces",
   "rarete": "epique",
-  "prix": 900,
+  "prix": 2000,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
@@ -479,33 +497,33 @@
  {
   "id": "prime_du_guet",
   "rarete": "peu_commune",
-  "prix": 270,
+  "prix": 400,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
    {
     "stat": "prime_mult",
-    "valeur": 0.15
+    "valeur": 0.5
    }
   ]
  },
  {
   "id": "chasse_aux_trophees",
   "rarete": "rare",
-  "prix": 500,
+  "prix": 1000,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
    {
     "stat": "prime_mult",
-    "valeur": 0.4
+    "valeur": 1.0
    }
   ]
  },
  {
   "id": "tirelire_d_honneur",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
@@ -519,7 +537,7 @@
  {
   "id": "bourse_de_rebut",
   "rarete": "commune",
-  "prix": 110,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "boutique",
   "effets": [
@@ -531,8 +549,8 @@
  },
  {
   "id": "jeton_de_l_arriere_boutique",
-  "rarete": "peu_commune",
-  "prix": 300,
+  "rarete": "commune",
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "boutique",
   "effets": [
@@ -545,33 +563,33 @@
  {
   "id": "fiole_d_azur",
   "rarete": "commune",
-  "prix": 80,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
    {
     "stat": "mana_max",
-    "valeur": 60
+    "valeur": 200.0
    }
   ]
  },
  {
   "id": "cristal_de_reserve",
   "rarete": "peu_commune",
-  "prix": 240,
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
    {
     "stat": "mana_max",
-    "valeur": 150
+    "valeur": 400.0
    }
   ]
  },
  {
   "id": "source_vive",
   "rarete": "commune",
-  "prix": 90,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
@@ -584,14 +602,14 @@
  {
   "id": "meule_des_lames",
   "rarete": "epique",
-  "prix": 920,
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "tranchant",
-    "valeur": 0.35,
+    "valeur": 1.0,
     "categorie": "C",
     "par_arme_commune": 0.05
    }
@@ -600,14 +618,14 @@
  {
   "id": "carquois_des_siecles",
   "rarete": "epique",
-  "prix": 940,
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "perçant",
-    "valeur": 0.35,
+    "valeur": 1.0,
     "categorie": "C",
     "par_arme_commune": 0.05
    }
@@ -616,14 +634,14 @@
  {
   "id": "chaire_des_arcanes",
   "rarete": "epique",
-  "prix": 960,
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "magique",
-    "valeur": 0.35,
+    "valeur": 1.0,
     "categorie": "C",
     "par_arme_commune": 0.05
    }
@@ -632,14 +650,14 @@
  {
   "id": "arsenal_des_remparts",
   "rarete": "epique",
-  "prix": 960,
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "siège",
-    "valeur": 0.35,
+    "valeur": 1.0,
     "categorie": "C",
     "par_arme_commune": 0.05
    }
@@ -648,14 +666,14 @@
  {
   "id": "fracas_du_desordre",
   "rarete": "epique",
-  "prix": 930,
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "degats_type",
   "effets": [
    {
     "stat": "degats_type",
     "type_degats": "chaos",
-    "valeur": 0.35,
+    "valeur": 1.0,
     "categorie": "C",
     "par_arme_commune": 0.05
    }
@@ -663,24 +681,24 @@
  },
  {
   "id": "metronome_patient",
-  "rarete": "rare",
-  "prix": 480,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "degats_global",
   "effets": [
    {
     "stat": "degats_global",
-    "valeur": 0.05,
     "categorie": "B",
-    "croissance": 0.02,
-    "croissance_max": 0.3
+    "croissance": 0.01,
+    "croissance_max": 0.3,
+    "valeur": 0.02
    }
   ]
  },
  {
   "id": "caisse_d_echo",
   "rarete": "rare",
-  "prix": 470,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "degats_classe",
   "effets": [
@@ -694,7 +712,7 @@
  {
   "id": "garde_rapprochee",
   "rarete": "rare",
-  "prix": 460,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "degats_classe",
   "effets": [
@@ -708,7 +726,7 @@
  {
   "id": "longue_vue",
   "rarete": "rare",
-  "prix": 460,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "degats_classe",
   "effets": [
@@ -722,7 +740,7 @@
  {
   "id": "fierte_du_rang",
   "rarete": "commune",
-  "prix": 110,
+  "prix": 100,
   "categorie": "amelioration",
   "famille": "degats_classe",
   "effets": [
@@ -735,36 +753,36 @@
  },
  {
   "id": "venin_concentre",
-  "rarete": "rare",
-  "prix": 440,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "etats",
   "effets": [
    {
     "stat": "etat_degats",
     "etat": "poison",
-    "valeur": 0.4
+    "valeur": 0.1
    }
   ]
  },
  {
   "id": "charbon_ardent",
-  "rarete": "rare",
-  "prix": 440,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "etats",
   "effets": [
    {
     "stat": "etat_degats",
     "etat": "brulure",
-    "valeur": 0.4
+    "valeur": 0.1
    }
   ]
  },
  {
   "id": "ampoule_tenace",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "etats",
   "effets": [
@@ -778,7 +796,7 @@
  {
   "id": "braises_couvees",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "etats",
   "effets": [
@@ -792,35 +810,35 @@
  {
   "id": "maillet_de_plomb",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "etats",
   "effets": [
    {
     "stat": "etat_duree",
     "etat": "etourdissement",
-    "valeur": 0.3
+    "valeur": 0.2
    }
   ]
  },
  {
   "id": "frappe_du_vertige",
-  "rarete": "rare",
-  "prix": 460,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "etats",
   "effets": [
    {
     "stat": "degats_contre_etat",
     "etat": "etourdi",
-    "valeur": 0.3
+    "valeur": 0.1
    }
   ]
  },
  {
   "id": "dard_du_fievreux",
   "rarete": "rare",
-  "prix": 440,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "etats",
   "effets": [
@@ -834,7 +852,7 @@
  {
   "id": "proie_a_la_traine",
   "rarete": "rare",
-  "prix": 440,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "etats",
   "effets": [
@@ -848,7 +866,7 @@
  {
   "id": "piquants_affutes",
   "rarete": "rare",
-  "prix": 440,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -861,7 +879,7 @@
  {
   "id": "ronce_vorace",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -875,7 +893,7 @@
  {
   "id": "piege_d_accueil",
   "rarete": "rare",
-  "prix": 440,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -888,7 +906,7 @@
  {
   "id": "rosee_des_ronces",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -901,7 +919,7 @@
  {
   "id": "gambison_hirsute",
   "rarete": "rare",
-  "prix": 460,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -914,7 +932,7 @@
  {
   "id": "epines_venimeuses",
   "rarete": "rare",
-  "prix": 440,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -928,7 +946,7 @@
  {
   "id": "piquants_incandescents",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -942,7 +960,7 @@
  {
   "id": "givre_des_ronces",
   "rarete": "rare",
-  "prix": 440,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -956,7 +974,7 @@
  {
   "id": "pointes_assommantes",
   "rarete": "rare",
-  "prix": 470,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "epines",
   "effets": [
@@ -970,20 +988,24 @@
  {
   "id": "armature_massive",
   "rarete": "rare",
-  "prix": 460,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "pv_max",
   "effets": [
    {
+    "stat": "pv_max",
+    "valeur": 400.0
+   },
+   {
     "stat": "pv_max_mult",
-    "valeur": 0.3
+    "valeur": 0.25
    }
   ]
  },
  {
   "id": "rempart_colossal",
   "rarete": "epique",
-  "prix": 920,
+  "prix": 2000,
   "categorie": "amelioration",
   "famille": "pv_max",
   "effets": [
@@ -996,7 +1018,7 @@
  {
   "id": "onguent_de_manche",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "pv_max",
   "effets": [
@@ -1009,7 +1031,7 @@
  {
   "id": "puissance_de_la_pierre",
   "rarete": "rare",
-  "prix": 480,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "pv_max",
   "effets": [
@@ -1021,21 +1043,25 @@
  },
  {
   "id": "braise_de_phenix",
-  "rarete": "epique",
-  "prix": 950,
+  "rarete": "rare",
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "pv_max",
   "effets": [
    {
+    "stat": "pv_max",
+    "valeur": 400.0
+   },
+   {
     "stat": "resurrection",
-    "valeur": 50
+    "valeur": 100
    }
   ]
  },
  {
   "id": "racines_patientes",
   "rarete": "rare",
-  "prix": 470,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "regeneration",
   "effets": [
@@ -1049,7 +1075,7 @@
  {
   "id": "pouls_du_rempart",
   "rarete": "rare",
-  "prix": 460,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "regeneration",
   "effets": [
@@ -1063,24 +1089,32 @@
  {
   "id": "patine_du_temps",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "armure",
   "effets": [
    {
+    "stat": "armure",
+    "valeur": 10
+   },
+   {
     "stat": "armure_croissante",
-    "valeur": 1.0,
-    "max": 12.0
+    "max": 45.0,
+    "valeur": 1.5
    }
   ]
  },
  {
   "id": "cuirasse_de_givre",
   "rarete": "rare",
-  "prix": 460,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "armure",
   "effets": [
+   {
+    "stat": "armure",
+    "valeur": 10
+   },
    {
     "stat": "riposte_statut",
     "statut": "givre",
@@ -1091,10 +1125,14 @@
  {
   "id": "cotte_de_venin",
   "rarete": "rare",
-  "prix": 460,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "armure",
   "effets": [
+   {
+    "stat": "armure",
+    "valeur": 10
+   },
    {
     "stat": "riposte_statut",
     "statut": "poison",
@@ -1105,7 +1143,7 @@
  {
   "id": "citerne_d_arcanes",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
@@ -1117,22 +1155,26 @@
  },
  {
   "id": "bouclier_en_eclats",
-  "rarete": "rare",
-  "prix": 470,
+  "rarete": "peu_commune",
+  "prix": 400,
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
    {
+    "stat": "mana_max",
+    "valeur": 400.0
+   },
+   {
     "stat": "mana_rupture_etourdit",
     "rayon": 300.0,
-    "duree": 2.0
+    "duree": 1.0
    }
   ]
  },
  {
   "id": "grimoire_de_surcharge",
   "rarete": "rare",
-  "prix": 460,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
@@ -1145,20 +1187,24 @@
  {
   "id": "voile_de_brume",
   "rarete": "rare",
-  "prix": 450,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "mana",
   "effets": [
    {
+    "stat": "mana_max",
+    "valeur": 800.0
+   },
+   {
     "stat": "reduction_tant_que_mana",
-    "valeur": 0.15
+    "valeur": 0.25
    }
   ]
  },
  {
   "id": "commerce_a_credit",
   "rarete": "rare",
-  "prix": 480,
+  "prix": 1000,
   "categorie": "revenu",
   "famille": "revenu",
   "effets": [
@@ -1172,7 +1218,7 @@
  {
   "id": "echo_de_l_aubaine",
   "rarete": "rare",
-  "prix": 430,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "boutique",
   "effets": [
@@ -1185,7 +1231,7 @@
  {
   "id": "brume_de_vie",
   "rarete": "rare",
-  "prix": 470,
+  "prix": 1000,
   "categorie": "amelioration",
   "famille": "aura_mixte",
   "effets": [
@@ -1206,7 +1252,7 @@
   "effets": [
    {
     "stat": "degats_global",
-    "valeur": 0.24,
+    "valeur": 0.36,
     "categorie": "C"
    }
   ]
@@ -1220,7 +1266,7 @@
   "effets": [
    {
     "stat": "degats_global",
-    "valeur": 0.3,
+    "valeur": 0.45,
     "categorie": "C"
    }
   ]
@@ -1287,7 +1333,7 @@
    {
     "stat": "degats_type",
     "type_degats": "tranchant",
-    "valeur": 0.42,
+    "valeur": 1.2,
     "categorie": "C",
     "par_arme_commune": 0.06
    }
@@ -1303,7 +1349,7 @@
    {
     "stat": "degats_type",
     "type_degats": "tranchant",
-    "valeur": 0.525,
+    "valeur": 1.5,
     "categorie": "C",
     "par_arme_commune": 0.075
    }
@@ -1319,7 +1365,7 @@
    {
     "stat": "degats_type",
     "type_degats": "perçant",
-    "valeur": 0.42,
+    "valeur": 1.2,
     "categorie": "C",
     "par_arme_commune": 0.06
    }
@@ -1335,7 +1381,7 @@
    {
     "stat": "degats_type",
     "type_degats": "perçant",
-    "valeur": 0.525,
+    "valeur": 1.5,
     "categorie": "C",
     "par_arme_commune": 0.075
    }
@@ -1351,7 +1397,7 @@
    {
     "stat": "degats_type",
     "type_degats": "magique",
-    "valeur": 0.42,
+    "valeur": 1.2,
     "categorie": "C",
     "par_arme_commune": 0.06
    }
@@ -1367,7 +1413,7 @@
    {
     "stat": "degats_type",
     "type_degats": "magique",
-    "valeur": 0.525,
+    "valeur": 1.5,
     "categorie": "C",
     "par_arme_commune": 0.075
    }
@@ -1383,7 +1429,7 @@
    {
     "stat": "degats_type",
     "type_degats": "siège",
-    "valeur": 0.42,
+    "valeur": 1.2,
     "categorie": "C",
     "par_arme_commune": 0.06
    }
@@ -1399,7 +1445,7 @@
    {
     "stat": "degats_type",
     "type_degats": "siège",
-    "valeur": 0.525,
+    "valeur": 1.5,
     "categorie": "C",
     "par_arme_commune": 0.075
    }
@@ -1415,7 +1461,7 @@
    {
     "stat": "degats_type",
     "type_degats": "chaos",
-    "valeur": 0.42,
+    "valeur": 1.2,
     "categorie": "C",
     "par_arme_commune": 0.06
    }
@@ -1431,7 +1477,7 @@
    {
     "stat": "degats_type",
     "type_degats": "chaos",
-    "valeur": 0.525,
+    "valeur": 1.5,
     "categorie": "C",
     "par_arme_commune": 0.075
    }

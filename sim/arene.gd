@@ -70,6 +70,8 @@ var _rng_familles := RandomNumberGenerator.new()
 var _mult_pv: float = 1.0
 var _mult_degats: float = 1.0
 var _mult_vitesse: float = 1.0
+## Croissance par coup des ennemis de la manche (`difficulte.json` `par_coup`).
+var _par_coup: float = 1.0
 var _resistance: float = 1.0
 var _boss_en_cours: bool = false
 var _boss_id: int = -1
@@ -103,6 +105,10 @@ var _esquive_k: float
 var _intervalle_depart: float
 var _baisse_par_manche: float
 var _plancher: float
+## Tailles d'apparition (`partie.json` `apparition_groupes`) et leurs poids.
+var _tailles_groupe: PackedInt32Array = PackedInt32Array()
+var _poids_groupe: PackedFloat32Array = PackedFloat32Array()
+var _poids_groupe_total: float = 0.0
 
 
 func _init(donnees: Donnees, graine: int) -> void:
@@ -123,6 +129,10 @@ func _init(donnees: Donnees, graine: int) -> void:
 	_intervalle_depart = float(partie["spawn_intervalle_depart"])
 	_baisse_par_manche = float(partie["spawn_baisse_par_manche"])
 	_plancher = float(partie["spawn_plancher"])
+	for groupe: Dictionary in partie["apparition_groupes"]:
+		_tailles_groupe.append(int(groupe["taille"]))
+		_poids_groupe.append(float(groupe["poids"]))
+		_poids_groupe_total += float(groupe["poids"])
 	ennemis = Ennemis.new(donnees)
 	poses = Poses.new(donnees)
 	allies = Allies.new(donnees)
@@ -183,16 +193,21 @@ func demarrer_boss(mult: Dictionary) -> void:
 	_composition = null
 	_cumul_apparition = 0.0
 	var b: Dictionary = _donnees.boss
+	# `sans_montee` : le boss de la map garde ses chiffres, la montée de manche ne le touche pas.
+	var sans_montee := bool(b.get("sans_montee", false))
 	_boss_id = ennemis.ajouter(
 		_donnees.familles.size() + 1,
 		_point_d_apparition(),
-		float(b["pv"]) * _mult_pv,
-		float(b["vitesse"]) * _mult_vitesse,
-		float(b["degats"]) * _mult_degats,
+		float(b["pv"]) * (1.0 if sans_montee else _mult_pv),
+		float(b["vitesse"]) * (1.0 if sans_montee else _mult_vitesse),
+		float(b["degats"]) * (1.0 if sans_montee else _mult_degats),
 		float(b["portee_attaque"]),
 		float(b["cadence_attaque"]),
 		int(b.get("prime", 0)),
 		Types.Armure.BOSS
+	)
+	ennemis.definir_croissance_par_coup(
+		_boss_id, float(b["degats_par_coup"]), float(b["cadence_par_coup"])
 	)
 	var classe_boss: String = b["classe_portee"]
 	ennemis.definir_contact(
@@ -205,6 +220,9 @@ func _lire_mult(mult: Dictionary) -> void:
 	_mult_degats = _facteur(mult, "degats")
 	_mult_vitesse = _facteur(mult, "vitesse")
 	_resistance = _facteur(mult, "resistance_controle")
+	_par_coup = _facteur(mult, "par_coup")
+	ennemis.degats_subis = _facteur(mult, "degats_subis")
+	ennemis.par_seconde = _facteur(mult, "par_seconde")
 
 
 ## Un multiplicateur absent, négatif ou non fini vaut 1 : il ne casse pas la manche.
@@ -316,16 +334,27 @@ func _faire_apparaitre(dt: float) -> void:
 			break
 
 
+## Taille du groupe de la prochaine apparition, tirée par poids (`apparition_groupes`).
+func _taille_groupe() -> int:
+	var tirage := _rng_familles.randf() * _poids_groupe_total
+	for k: int in _tailles_groupe.size():
+		tirage -= _poids_groupe[k]
+		if tirage < 0.0:
+			return _tailles_groupe[k]
+	return _tailles_groupe[_tailles_groupe.size() - 1]
+
+
 func _apparaitre() -> void:
 	var position := _point_d_apparition()
 	var famille := _composition.tirer(_rng_familles)
 	if famille >= _donnees.familles.size():
-		# Convoi : il marche vers la tour sans jamais attaquer, et sa prime est élevée.
+		# Convoi : il marche vers la tour sans jamais attaquer, sa prime est élevée et les PV de
+		# manche ne le touchent pas (le chariot d'or de la map). Toujours seul.
 		var c: Dictionary = _donnees.convoi
 		ennemis.ajouter(
 			_donnees.familles.size(),
 			position,
-			float(c["pv"]) * _mult_pv,
+			float(c["pv"]),
 			float(c["vitesse"]) * _mult_vitesse,
 			0.0,
 			0.0,
@@ -335,19 +364,22 @@ func _apparaitre() -> void:
 		)
 		return
 	var f: Dictionary = _donnees.familles[famille]
-	var id := ennemis.ajouter(
-		famille,
-		position,
-		float(f["pv"]) * _mult_pv,
-		float(f["vitesse"]) * _mult_vitesse,
-		float(f["degats"]) * _mult_degats,
-		float(f["portee_attaque"]),
-		float(f["cadence_attaque"]),
-		int(f["prime"]),
-		int(f["armure"]),
-		bool(f["explose"])
-	)
-	ennemis.definir_contact(id, int(f["classe_portee"]) == Types.ClassePortee.CORPS_A_CORPS)
+	# Un groupe sort d'un seul point, de la même famille (la map : 1 à 4 ennemis par apparition).
+	for _k: int in _taille_groupe():
+		var id := ennemis.ajouter(
+			famille,
+			position,
+			float(f["pv"]) * _mult_pv,
+			float(f["vitesse"]) * _mult_vitesse,
+			float(f["degats"]) * _mult_degats,
+			float(f["portee_attaque"]),
+			float(f["cadence_attaque"]),
+			int(f["prime"]),
+			int(f["armure"]),
+			bool(f["explose"])
+		)
+		ennemis.definir_contact(id, int(f["classe_portee"]) == Types.ClassePortee.CORPS_A_CORPS)
+		ennemis.definir_croissance_par_coup(id, _par_coup, 1.0)
 
 
 func _point_d_apparition() -> Vector2:

@@ -350,6 +350,7 @@ static func _valider_partie(p: Dictionary, err: Array[String]) -> void:
 		_spec("reduction_degats_max", 0.0, true, 0.99),
 	]:
 		_nombre(p, spec, f, "", err)
+	_groupes_apparition(p, err)
 	var tour_ok := _objet(p, "tour", f, "", err)
 	if tour_ok:
 		var tour: Dictionary = p["tour"]
@@ -403,7 +404,7 @@ static func _valider_partie(p: Dictionary, err: Array[String]) -> void:
 	var convoi_p_ok := _objet(p, "convoi", f, "", err)
 	if convoi_p_ok:
 		var convoi_p: Dictionary = p["convoi"]
-		_nombre(convoi_p, _ent("tous_les", 2.0), f, "convoi", err)
+		_manches_convoi(convoi_p, err)
 	if _objet(p, "vagues", f, "", err):
 		var vagues: Dictionary = p["vagues"]
 		var part := _spec("part_majoritaire", 0.0, true, 1.0)
@@ -441,7 +442,10 @@ static func _valider_economie(e: Dictionary, err: Array[String]) -> void:
 static func _valider_difficulte(d: Dictionary, err: Array[String]) -> void:
 	var f := "difficulte.json"
 	var multiplicateurs: Array = [_pos("pv"), _pos("degats"), _pos("vitesse")]
-	var paliers: Array = multiplicateurs + [_pos("resistance_controle")]
+	# Calage sur la map (Phil, 01/12/2026) : la table va jusqu'au-delà du boss, et porte trois
+	# facteurs de plus (dégâts subis par les ennemis, croissance des dégâts par coup et par seconde).
+	var supplement: Array = [_pos("degats_subis"), _pos("par_coup"), _pos("par_seconde")]
+	var paliers: Array = multiplicateurs + [_pos("resistance_controle")] + supplement
 	_table(d, "paliers", f, "", err, "manche", paliers)
 	_table(d, "accelerations", f, "", err, "temps_s", multiplicateurs, true)
 	var apres_ok := _objet(d, "apres_table", f, "", err)
@@ -450,19 +454,45 @@ static func _valider_difficulte(d: Dictionary, err: Array[String]) -> void:
 		for spec: Dictionary in paliers:
 			_nombre(apres, spec, f, "apres_table", err)
 	_nombre(d, _ratio("resistance_plancher"), f, "", err)
-	var rampe_ok := _objet(d, "rampe_degats", f, "", err)
-	if rampe_ok:
-		var rampe: Dictionary = d["rampe_degats"]
-		var debut_ok := _nombre(rampe, _ent("manche_debut", 1.0), f, "rampe_degats", err)
-		var fin_ok := _nombre(rampe, _ent("manche_fin", 1.0), f, "rampe_degats", err)
-		_nombre(rampe, _pos("facteur_final"), f, "rampe_degats", err)
-		if debut_ok and fin_ok and int(rampe["manche_fin"]) <= int(rampe["manche_debut"]):
-			_err(err, f, "rampe_degats.manche_fin", "doit suivre manche_debut")
-	var lineaire_ok := _objet(d, "lineaire", f, "", err)
-	if lineaire_ok:
-		var lineaire: Dictionary = d["lineaire"]
-		for spec: Dictionary in [_nn("pv_par_manche"), _nn("degats_par_manche")]:
-			_nombre(lineaire, spec, f, "lineaire", err)
+
+## `convoi.manches` : liste non vide de manches (entiers ≥ 1) strictement croissantes, sans
+## tirage au sort (le chariot d'or de la map vient aux manches 13 et 25).
+static func _manches_convoi(convoi_p: Dictionary, err: Array[String]) -> void:
+	var f := "partie.json"
+	if not _tableau(convoi_p, "manches", f, "convoi", err):
+		return
+	var manches: Array = convoi_p["manches"]
+	if manches.is_empty():
+		_err(err, f, "convoi.manches", "au moins une manche attendue")
+	var precedente := 0.0
+	for i in manches.size():
+		var m: Variant = manches[i]
+		var ch := "convoi.manches[%d]" % i
+		if not (m is float or m is int) or float(m) != floorf(float(m)) or float(m) < 1.0:
+			_err(err, f, ch, "entier ≥ 1 attendu, reçu %s" % _decrire(m))
+		elif float(m) <= precedente:
+			_err(err, f, ch, "doit croître strictement (précédente : %d)" % int(precedente))
+		else:
+			precedente = float(m)
+
+
+## `apparition_groupes` : combien d'ennemis sortent à chaque apparition, tirés par poids
+## (`taille` entier ≥ 1, `poids` > 0). La map en fait sortir 1 à 4, 22/15 en moyenne.
+static func _groupes_apparition(p: Dictionary, err: Array[String]) -> void:
+	var f := "partie.json"
+	if not _tableau(p, "apparition_groupes", f, "", err):
+		return
+	var groupes: Array = p["apparition_groupes"]
+	if groupes.is_empty():
+		_err(err, f, "apparition_groupes", "au moins un groupe attendu")
+	for i in groupes.size():
+		var ch := "apparition_groupes[%d]" % i
+		var entree: Variant = groupes[i]
+		if not entree is Dictionary:
+			_err(err, f, ch, "attendu un objet, reçu %s" % _decrire(entree))
+			continue
+		_nombre(entree, _ent("taille", 1.0), f, ch, err)
+		_nombre(entree, _pos("poids"), f, ch, err)
 
 
 static func _valider_boutique(b: Dictionary, err: Array[String]) -> void:
