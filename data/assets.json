@@ -2781,6 +2781,13 @@
     },
     "impact_siege_cible_unique": {
       "diametre": 96.0
+    },
+    "priorites": {
+      "decisif": 1,
+      "arme_rare": 2,
+      "impact": 3,
+      "decor": 4,
+      "rarete_min": "rare"
     }
   }
 }

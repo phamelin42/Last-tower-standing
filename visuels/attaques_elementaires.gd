@@ -88,6 +88,11 @@ static var _version_planches: int = -1
 var mouvement_reduit: bool = false
 ## Nombre d'effets que ce pool peut encore créer (posé par `Effets` avant chaque appel).
 var place: int = 200
+## Priorité des effets créés ensuite, comptes d'effets vivants par priorité (partagés avec `Effets`)
+## et ce qu'on appelle au plafond pour évincer un effet moins important : `faire_place(priorite)`.
+var priorite: int = PrioritesEffets.impact()
+var compte: Array[int] = PrioritesEffets.compte_vide()
+var faire_place: Callable = Callable()
 
 var _vivants: Array[Dictionary] = []
 var _libres: Array[Sprite2D] = []
@@ -203,6 +208,22 @@ static func visible_de(planche: String) -> float:
 
 func nombre_vivants() -> int:
 	return _vivants.size()
+
+
+## Naissance du plus ancien effet de priorité `p`, -1 s'il n'y en a pas.
+func ordre_de(p: int) -> int:
+	var rang: int = PrioritesEffets.rang_de(_vivants, p)
+	return int(_vivants[rang]["ordre"]) if rang >= 0 else -1
+
+
+## Éteint le plus ancien effet de priorité `p` pour qu'un plus important prenne sa place.
+func evincer(p: int) -> void:
+	_liberer(PrioritesEffets.rang_de(_vivants, p))
+
+
+## Vrai s'il reste de la place une fois un effet moins important évincé.
+func _place_liberee() -> bool:
+	return faire_place.is_valid() and bool(faire_place.call(priorite)) and _vivants.size() < place
 
 
 ## Les émetteurs dont la salve ou la traînée est en cours.
@@ -448,7 +469,7 @@ func avancer(delta: float) -> void:
 ## Un éclair brisé de `de` à `ou`, visible 6 images puis effacé en 3 ; vrai s'il a été créé.
 func eclair(de: Vector2, ou: Vector2, age: float, couleur: Color) -> bool:
 	var duree: float = (IMAGES_ECLAIR_VISIBLE + IMAGES_ECLAIR_EFFACEMENT) * IMAGE
-	if _vivants.size() >= place or age >= duree:
+	if (_vivants.size() >= place and not _place_liberee()) or age >= duree:
 		return false
 	var n: Node2D = _prendre_eclair(couleur)
 	var effet: Dictionary = _fiche(n, "eclair", "eclair", duree)
@@ -492,7 +513,7 @@ func eclairs() -> Array[PackedVector2Array]:
 
 ## Un effet du pool ; `{}` si `place` est atteint.
 func nouveau(kind: String, planche: String, duree: float) -> Dictionary:
-	if _vivants.size() >= place:
+	if _vivants.size() >= place and not _place_liberee():
 		return {}
 	var n: Sprite2D = _prendre()
 	var taille: Vector2i = cellule(planche)
@@ -512,10 +533,13 @@ func nouveau(kind: String, planche: String, duree: float) -> Dictionary:
 ## L'état d'un effet qui naît sur le nœud `n`.
 func _fiche(n: Node2D, kind: String, planche: String, duree: float) -> Dictionary:
 	_nb_effets += 1
+	compte[priorite] += 1
 	if kind == "piege":
 		_nb_pieges += 1
 	return {
 		"id": _nb_effets,
+		"priorite": priorite,
+		"ordre": PrioritesEffets.prochain_ordre(),
 		"n": n,
 		"kind": kind,
 		"planche": planche,
@@ -865,6 +889,7 @@ func _prendre() -> Sprite2D:
 
 func _liberer(i: int) -> void:
 	var effet: Dictionary = _vivants[i]
+	compte[int(effet["priorite"])] -= 1
 	var n: Node2D = effet["n"]
 	n.visible = false
 	if String(effet["kind"]) == "piege":

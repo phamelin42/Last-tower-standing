@@ -3,9 +3,12 @@ extends Node2D
 ## Tirs, impacts, anneaux, traits et objets au sol de l'arène 2D, pris dans un pool plafonné.
 ## Chaque type de dégâts a sa forme (le trait, la flèche du pack, le disque, la dynamite du
 ## pack, le losange) : on le reconnaît sans la couleur, qui ne fait que la souligner. Au-delà de
-## `PLAFOND` effets vivants, les nouveaux sont ignorés et aucun nœud n'est créé de plus.
-## L'événement d'arène (`VueArene.evenements`) peut porter deux clés facultatives : `genre` (le
-## `kind` de l'effet d'arme) et `statut` ; sans elles, le genre se déduit de l'événement.
+## `PLAFOND` effets vivants, un effet plus important (`PrioritesEffets`) prend la place du moins
+## important, le plus ancien à égalité ; un effet de priorité égale ou moindre est refusé. Aucun
+## nœud n'est créé de plus : le nœud de l'effet évincé est repris.
+## L'événement d'arène (`VueArene.evenements`) peut porter trois clés facultatives : `genre` (le
+## `kind` de l'effet d'arme), `statut` et `decisif` (le coup tue ou touche le boss, voir
+## `CoupsDecisifs`) ; sans genre, il se déduit de l'événement.
 
 ## Un impact vient de devenir visible (à l'arrivée de son projectile, s'il en a un) : point en
 ## unités de jeu, rayon en unités de jeu (0 pour un coup simple). L'arène en fait réagir les
@@ -139,6 +142,9 @@ var parent_sol: Node2D = null
 ## `Donnees.ids_catalogue` (posé par `Arene2D`) : traduit l'index `arme` d'un événement en arme,
 ## donc en signature. Vide ou index inconnu : le rendu par type de dégâts.
 var catalogue: PackedStringArray = PackedStringArray()
+## Rareté (`Types.Rarete`) de chaque arme du catalogue, posée par `Arene2D` comme `catalogue` : une
+## arme de `PrioritesEffets.rarete_min()` ou plus donne à ses effets la priorité des armes rares.
+var raretes: PackedInt32Array = PackedInt32Array()
 ## Mouvement réduit (D21) : ni gel, ni rebond d'échelle, ni étincelles ; un éclat bref reste.
 var mouvement_reduit: bool = false
 ## Faux : les armes à élément sont rendues par leur signature, comme avant D22 (le repli que les
@@ -148,6 +154,10 @@ var rendu_par_element: bool = true
 var coup_fort: bool = false
 
 var _libres: Array = [[], []]
+## Priorité des effets que la pose en cours crée, et nombre d'effets vivants par priorité (partagé
+## avec le pool des attaques élémentaires, qui compte aussi dans `PLAFOND`).
+var _priorite: int = PrioritesEffets.impact()
+var _compte: Array[int] = PrioritesEffets.compte_vide()
 var _vivants: Array[Dictionary] = []
 var _nb_noeuds: int = 0
 var _tous: Array[Sprite2D] = []
@@ -236,6 +246,8 @@ static func rendu(type_degats: int, genre: String) -> Dictionary:
 
 func _init() -> void:
 	_elementaires.name = "Elementaires"
+	_elementaires.compte = _compte
+	_elementaires.faire_place = func(p: int) -> bool: return PrioritesEffets.faire_place(self, p)
 	add_child(_elementaires)
 
 
@@ -254,6 +266,19 @@ func gel_restant() -> float:
 	for e: Dictionary in _vivants:
 		reste = maxf(reste, float(e["gel"]))
 	return maxf(reste, _elementaires.gel_restant())
+
+
+## Nombre d'effets vivants de priorité `priorite` (1 : la plus importante).
+func vivants_de_priorite(priorite: int) -> int:
+	return _compte[priorite] if priorite >= 1 and priorite <= PrioritesEffets.NIVEAUX else 0
+
+
+## Où sont posés les effets de ce pool (pixels), du plus ancien au plus récent.
+func departs() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for effet: Dictionary in _vivants:
+		points.append(effet["depart"])
+	return points
 
 
 func taille_pool() -> int:
@@ -400,11 +425,18 @@ func ajouter(evenement: Dictionary) -> bool:
 		return false
 	var signature: Dictionary = _signature(evenement)
 	var arme: int = evenement.get("arme", -1) if typeof(evenement.get("arme")) == TYPE_INT else -1
-	if k == "tir":
-		if genre == "tournant":
-			return _tournant.rayon(type_degats, de, vers, rayon, signature, arme)
-		return tirer_arme(type_degats, genre, de, vers, signature, arme)
-	return impacter_arme(type_degats, genre, de, vers, rayon, statut, signature, arme)
+	_priorite = PrioritesEffets.de_evenement(
+		evenement, raretes[arme] if arme >= 0 and arme < raretes.size() else -1
+	)
+	var cree: bool = false
+	if k == "impact":
+		cree = impacter_arme(type_degats, genre, de, vers, rayon, statut, signature, arme)
+	elif genre == "tournant":
+		cree = _tournant.rayon(type_degats, de, vers, rayon, signature, arme)
+	else:
+		cree = tirer_arme(type_degats, genre, de, vers, signature, arme)
+	_priorite = PrioritesEffets.impact()
+	return cree
 
 
 ## Le genre et le statut arrivent en index (simulation, réseau) ; un nom est accepté tel quel. Une
@@ -427,7 +459,10 @@ static func famille_explosive(id: String) -> bool:
 
 ## Une explosion du pack à `ou` (unités de jeu) : la mort d'un tonneau ou d'un artificier.
 func exploser(ou: Vector2) -> bool:
-	return not _impacts.explosion(Apparence.vers_pixels(ou), RAYON_MORT).is_empty()
+	_priorite = PrioritesEffets.decisif()
+	var cree: bool = not _impacts.explosion(Apparence.vers_pixels(ou), RAYON_MORT).is_empty()
+	_priorite = PrioritesEffets.impact()
+	return cree
 
 
 func avancer(delta: float) -> void:
@@ -481,6 +516,7 @@ func _avancer_attentes(delta: float) -> void:
 			echus.push_front(attente)
 			_en_attente.remove_at(i)
 	for attente: Dictionary in echus:
+		_priorite = int(attente["priorite"])
 		_age_initial = maxf(-float(attente["reste"]), 0.0)
 		_impact_maintenant(
 			int(attente["type"]),
@@ -494,6 +530,7 @@ func _avancer_attentes(delta: float) -> void:
 			attente["groupe"]
 		)
 		_age_initial = 0.0
+	_priorite = PrioritesEffets.impact()
 
 
 # --- Création ----------------------------------------------------------------------------------
@@ -519,7 +556,9 @@ func tirer_arme(
 	var arrivee: Vector2 = Apparence.vers_pixels(vers)
 	var sol: String = rendu_arme["sol"]
 	if sol != "":
+		var avant: int = _decor()
 		var objet: Dictionary = _creer(sol, "sol", DUREE_SOL_MAX, couleur, COUCHE_SOL)
+		_priorite = avant
 		if objet.is_empty():
 			return false
 		objet["depart"] = arrivee
@@ -540,21 +579,13 @@ func tirer_arme(
 	effet["arrivee"] = arrivee
 	effet["taille"] = taille
 	PoseEffets.poser(effet)
-	if _tirs_en_vol.size() < PLAFOND:
-		(
-			_tirs_en_vol
-			. append(
-				{
-					"type": type_degats,
-					"genre": genre,
-					"arme": arme,
-					"arrivee": arrivee,
-					"reste": DUREE_TIR,
-				}
-			)
-		)
+	var tir := {"type": type_degats, "genre": genre, "arme": arme, "arrivee": arrivee}
+	tir["reste"] = DUREE_TIR
+	PrioritesEffets.suivre_tir(_tirs_en_vol, tir, _priorite)
 	if not signature.is_empty():
-		_trainee(String(signature["trainee"]), depart, arrivee, couleur)
+		var avant: int = _decor()
+		_impacts.trainee(String(signature["trainee"]), depart, arrivee, couleur)
+		_priorite = avant
 	return true
 
 
@@ -566,19 +597,29 @@ func _tir_element(
 	if genre == "barrage":
 		return false
 	if genre == "piege" or genre == "mine":
-		return _el().piege(element, Apparence.vers_pixels(de), Apparence.vers_pixels(vers))
+		var avant: int = _decor()
+		var pose: bool = _el().piege(
+			element, Apparence.vers_pixels(de), Apparence.vers_pixels(vers)
+		)
+		_priorite = avant
+		return pose
 	if genre == "onde":
 		return _el().onde(element, Apparence.vers_pixels(de))
 	var arrivee: Vector2 = Apparence.vers_pixels(vers)
 	var duree: float = _el().tirer(element, Apparence.vers_pixels(de), arrivee)
 	if duree < 0.0:
 		return false
-	if _tirs_en_vol.size() < PLAFOND:
-		var tir := {"type": type_degats, "genre": genre, "arme": arme}
-		tir["arrivee"] = arrivee
-		tir["reste"] = duree
-		_tirs_en_vol.append(tir)
+	var tir := {"type": type_degats, "genre": genre, "arme": arme, "arrivee": arrivee}
+	tir["reste"] = duree
+	PrioritesEffets.suivre_tir(_tirs_en_vol, tir, _priorite)
 	return true
+
+
+## Passe en priorité de décor ; rend la priorité d'avant, que l'appelant rétablit.
+func _decor() -> int:
+	var avant: int = _priorite
+	_priorite = PrioritesEffets.decor()
+	return avant
 
 
 ## L'élément de l'arme d'index `arme` du catalogue, `""` si elle garde son rendu.
@@ -591,18 +632,9 @@ func element_de(arme: int) -> String:
 ## Le pool des attaques élémentaires, à jour de ce que le pool d'`Effets` laisse de place.
 func _el() -> AttaquesElementaires:
 	_elementaires.place = PLAFOND - _vivants.size()
+	_elementaires.priorite = _priorite
 	_elementaires.mouvement_reduit = mouvement_reduit
 	return _elementaires
-
-
-## La traînée de la signature : un bandeau tendu du départ à l'arrivée, qui s'efface.
-func _trainee(forme: String, depart: Vector2, arrivee: Vector2, couleur: Color) -> void:
-	var effet: Dictionary = _creer(forme, "trait", DUREE_TIR, couleur, COUCHE_DESSUS)
-	if effet.is_empty():
-		return
-	effet["depart"] = depart
-	effet["arrivee"] = arrivee
-	PoseEffets.poser(effet)
 
 
 ## Un impact d'arme (publique pour `TirTournant`). Celui qui répond à un tir du même lot attend
@@ -650,7 +682,7 @@ func impacter_arme(
 		return _impact_maintenant(
 			type_degats, genre, de, vers, rayon, statut, signature, arme, groupe
 		)
-	if _en_attente.size() >= PLAFOND:
+	if _en_attente.size() >= PLAFOND and not PrioritesEffets.evincer_liste(_en_attente, _priorite):
 		return false
 	(
 		_en_attente
@@ -666,6 +698,7 @@ func impacter_arme(
 				"signature": signature,
 				"arme": arme,
 				"groupe": groupe,
+				"priorite": _priorite,
 			}
 		)
 	)
@@ -761,10 +794,12 @@ func _impact_maintenant(
 	else:
 		cree = _impacts.burst(type_degats, genre, arrivee, rayon, couleur, signature)
 	if statut != "" and FORMES_STATUT.has(statut):
+		var avant: int = _decor()
 		if statut == "repoussement":
 			cree = _mecaniques.recul(arrivee, COULEURS_STATUT[statut]) or cree
 		else:
 			cree = _impacts.statut(statut, arrivee) or cree
+		_priorite = avant
 	var zone: bool = (
 		anneau
 		or rayon > 0.0
@@ -819,9 +854,11 @@ func _impact_element(
 func _absorption(ou: Vector2) -> bool:
 	if _pause_absorption > 0.0:
 		return false
+	var avant: int = _decor()
 	var effet: Dictionary = _creer(
 		"halo", "absorption", DUREE_IMPACT, COULEUR_ABSORPTION, COUCHE_DESSUS
 	)
+	_priorite = avant
 	if effet.is_empty():
 		return false
 	_pause_absorption = INTERVALLE_ABSORPTION
@@ -848,7 +885,10 @@ func creer(forme: String, anim: String, duree: float, couleur: Color) -> Diction
 
 ## Prend un nœud du pool et le prépare pour `forme`. Vide si le plafond est atteint.
 func _creer(forme: String, anim: String, duree: float, couleur: Color, couche: int) -> Dictionary:
-	if nombre_vivants() >= PLAFOND or _age_initial >= duree:
+	if (
+		_age_initial >= duree
+		or (nombre_vivants() >= PLAFOND and not PrioritesEffets.faire_place(self, _priorite))
+	):
 		return {}
 	var noeud: Sprite2D = _prendre(couche)
 	_tex.habiller(noeud, forme)
@@ -868,7 +908,10 @@ func _creer(forme: String, anim: String, duree: float, couleur: Color, couche: i
 		"image": -1,
 		"gel": 0.0,
 		"reduit": mouvement_reduit,
+		"priorite": _priorite,
+		"ordre": PrioritesEffets.prochain_ordre(),
 	}
+	_compte[_priorite] += 1
 	_vivants.append(effet)
 	return effet
 
@@ -891,6 +934,7 @@ func _prendre(couche: int) -> Sprite2D:
 
 func _liberer(i: int) -> void:
 	var effet: Dictionary = _vivants[i]
+	_compte[int(effet["priorite"])] -= 1
 	var noeud: Sprite2D = effet["n"]
 	noeud.visible = false
 	(_libres[int(effet["couche"])] as Array).append(noeud)

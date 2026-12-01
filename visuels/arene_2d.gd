@@ -187,6 +187,7 @@ func _assurer_construite() -> void:
 	_effets.mouvement_reduit = mouvement_reduit
 	if donnees != null:
 		_effets.catalogue = donnees.ids_catalogue
+		_effets.raretes = PrioritesEffets.raretes_du_catalogue(donnees)
 	_effets.impact_visible.connect(_sur_impact_visible)
 	_effets.impact_visible_de_type.connect(_sur_impact_de_type)
 	add_child(_effets)
@@ -516,6 +517,7 @@ func _recevoir(vue: VueArene, temps: float) -> void:
 	var explosifs: Array[Vector2] = []
 	var tues: Array[Vector2] = []
 	var cherche: bool = false
+	var decisifs: CoupsDecisifs = CoupsDecisifs.de(vue, _barres.indice_boss)
 	for evenement: Dictionary in vue.evenements:
 		match String(evenement.get("k", "")):
 			"mort":
@@ -531,7 +533,7 @@ func _recevoir(vue: VueArene, temps: float) -> void:
 				else:
 					tues.append(ou)
 			"tir", "impact", "absorption":
-				_effets.ajouter(evenement)
+				_effets.ajouter(decisifs.marquer(evenement))
 	# Après la boucle : l'impact qui tue peut suivre l'événement de mort dans la même vue.
 	for ou: Vector2 in tues:
 		_morts.annoncer(ou, vue)
