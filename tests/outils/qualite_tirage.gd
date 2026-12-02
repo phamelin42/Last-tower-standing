@@ -24,16 +24,17 @@ const RARETES_BONNES: Array[int] = [
 
 ## Seuils des classes. Chanceux : au moins `chanceux_armes` bonnes armes, `chanceux_ameliorations`
 ## bonnes améliorations et `chanceux_revenus` améliorations de revenu. Pauvre : moins de
-## `pauvre_armes` bonnes armes ou moins de `pauvre_revenus` revenus. Calibrés sur le robot
-## « bonne » (T12.9c) et la boutique à 8 offres, graines 1 à 50 : tous les tirages chanceux battent
-## le boss en 70 s ou moins, tous les pauvres perdent avant lui. Ils valent pour ce robot : le
-## « raisonnable » n'achète pas les mêmes objets (6 armes), sa classe ne dit rien de son issue.
+## `pauvre_armes` bonnes armes ou moins de `pauvre_revenus` revenus. Recalés le 02/12/2026 sur le
+## robot « bonne » renforcé et la courbe de la map, graines 1 à 50 (docs/equilibrage.md) : les
+## 7 tirages chanceux atteignent tous le boss (3 le battent), les 3 moyens tombent tous après la
+## manche 20, les 40 pauvres tombent (30 avant la 20, 10 après). Ils valent pour ce robot : le
+## « raisonnable » n'achète pas les mêmes objets, sa classe ne dit rien de son issue.
 const SEUILS := {
-	"chanceux_armes": 3,
-	"chanceux_ameliorations": 68,
-	"chanceux_revenus": 80,
+	"chanceux_armes": 25,
+	"chanceux_ameliorations": 8,
+	"chanceux_revenus": 40,
 	"pauvre_armes": 1,
-	"pauvre_revenus": 30,
+	"pauvre_revenus": 26,
 }
 
 

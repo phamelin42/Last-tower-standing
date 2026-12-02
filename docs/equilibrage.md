@@ -571,6 +571,53 @@ mécaniques ajoutées** : c'est la courbe de PV et de dégâts elle-même contre
 d'essai (non appliqué), comprimer PV, dégâts et vitesse de la courbe à la puissance 0,5 donne 31, 31, 20, 31, 21, 31 (le boss est atteint 4
 fois sur 6), à la puissance 0,7 : 15, 31, 25, 17, 12, 16.
 
-Conséquences à décider par Phil : D17 et le garde-fou « boss atteint sans victoire » ne peuvent pas être tenus avec la courbe exacte de la
-map ; les scénarios de `ScenariosDifficulte` (trois victoires, trois défaites) n'ont plus de victoire à garder et ne sont pas recalés. Les
-tests concernés restent rouges tant que Phil n'a pas tranché (courbe adoucie, robot plus fort, ou D17 levée).
+### Décision de Phil du 02/12/2026 : « B et C » (D26)
+
+> « B et C » : B, on garde la courbe exacte de la map et D17 (« aucune mort de bonne avant la manche 20 ») est levée, le jeu devient une
+> survie à la manière de la map ; C, on renforce le robot de mesure « bonne » pour qu'il joue comme un bon humain.
+
+D26 est écrite dans `docs/superpowers/specs/2026-11-25-retours-partie-design.md`. Ce qui est levé est la cible de mesure attachée à D17 ; la montée
+continue de D17 (PV et dégâts strictement croissants à chaque manche) reste vraie et testée.
+
+**Le robot « bonne » renforcé** (`tests/outils/strategies_joueur.gd`, rien ne change dans `data/`), mesuré sur les graines 1 à 10 à chaque essai
+(médiane des manches atteintes) :
+
+| Essai                                                                                              | Médiane, graines 1 à 10       |
+| -------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Robot d'avant (après le calage)                                                                    | 12,5 (9 à 21)                 |
+| Épargne pour la meilleure offre (attendre un achat à 1 000 ou 2 000 or), bonus de rareté           | 9 : **écarté**                |
+| Survie valorisée plus tôt, bouclier de mana valorisé                                               | 11,5 à 12 : **écarté**        |
+| Survie sans poids (la tour tombe sous le nombre, pas par l'usure)                                  | 16                            |
+| + arsenal sans plafond (huit armes avant)                                                          | 20                            |
+| + revenu valorisé toute la partie, relance de tout le surplus dès la manche 1                      | 20,5, 3 boss atteints         |
+| + survie, mana et PV valorisés dès la manche 28 (le boss frappe à 5 000 et monte de 10 % par coup) | **20,5, 3 boss, 2 victoires** |
+
+Les niveaux d'arme ne changent presque rien (médiane 19 sans niveaux, 20 avec) ; le robot en monte beaucoup sur des communes, dont le niveau est un des
+meilleurs rendements de la map (les deux tests T10.10 sont réécrits en conséquence). Réserve en or plus haute ou nulle : pire.
+
+**Avant et après, robot « bonne »**
+
+| Mesure                             | Avant le calage (`main`, 64035fa) | Calage, robot d'avant (graines 1 à 10) | Calage, robot renforcé (graines 1 à 10) | Robot renforcé, 50 graines |
+| ---------------------------------- | --------------------------------- | -------------------------------------- | --------------------------------------- | -------------------------- |
+| Manche médiane atteinte            | 31 (7 victoires sur 10)           | 12,5                                   | **20,5**                                | **17**                     |
+| Boss atteint                       | 7 sur 10                          | 0                                      | 3                                       | 7 (14 %)                   |
+| Boss vaincu en 600 s ou moins      | 7 sur 10                          | 0                                      | 2                                       | 3 (6 %)                    |
+| Boss atteint, jamais vaincu        | 0                                 | 0                                      | 1                                       | 4 (8 %)                    |
+| Mort entre la manche 20 et le boss | 3 sur 10                          | 2                                      | 2                                       | 13 (26 %)                  |
+| Mort avant la manche 20            | 0                                 | 8                                      | 5                                       | 30 (60 %)                  |
+| D16 « passive »                    | manche 3                          | manche 2                               | manche 2                                | manche 2 (10 graines)      |
+
+Distribution des manches atteintes sur 50 graines (manche, nombre de graines) : 8 (2), 11 (3), 12 (5), 14 (3), 15 (4), 16 (6), 17 (4), 18 (2), 19 (1), 20 (2), 21 (1), 22 (5), 23 (1), 24 (2), 29 (2), 31 (7). Médiane 17.
+
+**Scénarios** (`ScenariosDifficulte`) : quatre issues, victoire sur le boss, boss atteint, mort après la manche 20 (manche 20 comprise) et mort avant. Les
+classes de tirage sont recalées (`QualiteTirage.SEUILS` : chanceux 25 bonnes armes, 8 bonnes améliorations, 40 revenus ; pauvre sous 26 revenus), et
+chacune admet les issues mesurées sur 50 graines : **chanceux** (7) : le boss est atteint, battu 3 fois sur 7 (victoire ou boss atteint) ; **moyen** (3) :
+mort après la 20 ; **pauvre** (40) : mort avant la 20 pour 30, après pour 10. Six scénarios, `GARDE` à `true` : 4 (chanceux, victoire, boss en 8 s),
+9 (chanceux, boss atteint), 21 et 37 (moyens, morts en manche 29), 10 (pauvre, manche 16) et 31 (pauvre, manche 21).
+
+**Garde-fou « boss atteint sans victoire »** (plafond 10 % des parties, Phil 01/12) : 8 % (4 sur 50), tenu. Il est presque vide de sens, parce que
+seules 7 parties sur 50 atteignent le boss ; proposition de remplaçant : « au moins la moitié des parties qui atteignent le boss le battent en
+600 s », aujourd'hui 3 sur 7 (43 %). Non appliqué, en attente de Phil.
+
+**Reste à l'équilibre actuel** : la victoire exige un tirage riche (au moins 27 bonnes armes, 41 revenus, 100 000 or gagnés) ; aucune graine sous
+100 000 or ne dépasse la manche 29.
