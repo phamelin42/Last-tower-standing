@@ -10,6 +10,13 @@ const MANCHE_PASSIVE_MAX := 3
 ## Une graine isolée peut tomber tôt sur un tirage de boutique pauvre : on garde la médiane.
 const MANCHE_ACHAT_MEDIANE := 8
 const GRAINES_SEUIL_BAS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+## D17 (cible de mesure « aucune mort de la bonne avant la manche 20 ») est levée par D26 (Phil,
+## 02/12/2026 : « B et C », calage exact sur la map, le jeu est une survie). Le test constate ce
+## que le robot de référence renforcé obtient : manche médiane 20,5 sur les graines 1 à 10
+## (12 à 31), 17 sur 50 graines. Il garde la médiane avec une marge, jamais un plancher par graine.
+const MANCHE_MEDIANE_REFERENCE_MIN := 16
+## Les parties s'arrêtent là : la médiane se juge en dessous, le reste coûterait des minutes.
+const MANCHE_ARRET_REFERENCE := 24
 
 
 func _manches(strategie: String) -> Array[int]:
@@ -127,15 +134,6 @@ func test_emplacements_armes_n_est_plus_lu_nulle_part() -> void:
 			not FileAccess.get_file_as_string(chemin).contains(cle),
 			"%s mentionne encore %s" % [chemin, cle]
 		)
-
-
-## D17 (cible de mesure « aucune mort de la bonne avant la manche 20 ») est levée par D26 (Phil,
-## 02/12/2026 : « B et C », calage exact sur la map, le jeu est une survie). Le test constate ce
-## que le robot de référence renforcé obtient : manche médiane 20,5 sur les graines 1 à 10 (12 à 31),
-## 17 sur 50 graines. Il garde la médiane avec une marge, jamais un plancher par graine.
-const MANCHE_MEDIANE_REFERENCE_MIN := 16
-## Les parties s'arrêtent là : la médiane se juge en dessous, le reste coûterait des minutes.
-const MANCHE_ARRET_REFERENCE := 24
 
 
 func test_le_robot_de_reference_atteint_une_manche_mediane_dans_la_marge() -> void:
