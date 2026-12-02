@@ -123,10 +123,10 @@ un choix de la session de pilotage, à relire par Phil.
 
 ### 6.1 Ennemis (D7, D8)
 
-- **Familles** *(Phil)* : 24 = 6 modèles × 4 couleurs. La guêpe (`guepe_de_laiton`,
+- **Familles** _(Phil)_ : 24 = 6 modèles × 4 couleurs. La guêpe (`guepe_de_laiton`,
   `assets/maison/`, `tools/dessiner_guepe.gd`) est retirée, avec son test de génération et sa
   ligne de `CREDITS.md`.
-- **Modèle → rôle** *(proposition)* : l'armure, la classe de portée et le comportement suivent le
+- **Modèle → rôle** _(proposition)_ : l'armure, la classe de portée et le comportement suivent le
   modèle ; la couleur ne change que la force.
 
 | Modèle   | Armure    | Classe de portée | Particularité                                                                                            |
@@ -138,22 +138,22 @@ un choix de la session de pilotage, à relire par Phil.
 | Dynamite | aucune    | moyenne (350)    | lance des projectiles                                                                                    |
 | Archer   | moyenne   | longue (650)     | tire de loin                                                                                             |
 
-- **Paliers de couleur** *(proposition)* : jaune (palier 1), rouge (2), violet (3), bleu (4),
+- **Paliers de couleur** _(proposition)_ : jaune (palier 1), rouge (2), violet (3), bleu (4),
   dans `data/ennemis.json` par multiplicateurs de PV, de dégâts et de prime sur la famille de
   base. Un palier entre dans le tirage à partir d'une manche donnée (par exemple 1, 8, 16, 24) ;
   les chiffres vivent dans `data/` et sont réglés par la passe d'équilibrage.
 - **Boss** : inchangé (Guerrier bleu ×3) ; il garde son armure de boss. **Convoi** : inchangé
   (moutons).
-- **Vagues mêlées** *(Phil)* : `Planning` tire pour chaque manche 2 ou 3 familles parmi celles
+- **Vagues mêlées** _(Phil)_ : `Planning` tire pour chaque manche 2 ou 3 familles parmi celles
   autorisées par les paliers, dont une majoritaire _(proposition : 60 % des apparitions)_. Le
   tirage est le même pour tous les joueurs d'une partie (graine de partie) ; jamais la même
   famille majoritaire deux manches de suite.
-- **Budget d'une manche** *(proposition)* : le nombre d'apparitions et leur cadence ne changent pas (spec §5.5) ; seule la composition change. Chaque apparition tire sa famille selon les poids de la manche (60 % pour la majoritaire, le reste partagé), en mélange dans le temps et non par blocs. Boss et convoi gardent leurs règles. En mode sans fin, tous les paliers restent dans le tirage et les multiplicateurs de difficulté continuent (`apres_table`).
+- **Budget d'une manche** _(proposition)_ : le nombre d'apparitions et leur cadence ne changent pas (spec §5.5) ; seule la composition change. Chaque apparition tire sa famille selon les poids de la manche (60 % pour la majoritaire, le reste partagé), en mélange dans le temps et non par blocs. Boss et convoi gardent leurs règles. En mode sans fin, tous les paliers restent dans le tirage et les multiplicateurs de difficulté continuent (`apres_table`).
 - **Annonce** : la vue globale porte les familles de la manche suivante ; la barre du haut
   montre leurs armures en icônes (texte en infobulle).
-- **Vol retiré** *(Phil)* : `volante` disparaît des données et de `sim/` ; mines et pièges
+- **Vol retiré** _(Phil)_ : `volante` disparaît des données et de `sim/` ; mines et pièges
   touchent tous les ennemis.
-- **Portées** *(Phil)* : corps à corps (portée d'attaque ≤ 60), moyenne 350, longue 650. Avec les
+- **Portées** _(Phil)_ : corps à corps (portée d'attaque ≤ 60), moyenne 350, longue 650. Avec les
   nouvelles portées d'armes, toutes les armes atteignent la moyenne portée ; seules les armes
   de 750 et plus atteignent l'Archer (à vérifier par la passe d'équilibrage, comme un choix de
   jeu et non un défaut).
@@ -176,7 +176,7 @@ un choix de la session de pilotage, à relire par Phil.
 - **Protocole** : `MAX_ARMES` passe de 16 à 255 (le nombre tient sur un octet). Au-delà, la
   boutique refuse l'achat proprement _(proposition)_ plutôt que de produire un état que le
   réseau ne sait pas encoder.
-- **Performance** *(proposition)* : le test de performance des tirs passe de 8 à 40 armes face
+- **Performance** _(proposition)_ : le test de performance des tirs passe de 8 à 40 armes face
   à 1 000 ennemis ; le pas de simulation doit rester sous 5 ms.
 - **Interface** : la liste des armes équipées devient une grille compacte d'icônes (images de
   T5.8b) qui défile ; le détail d'une arme est en infobulle.
@@ -234,24 +234,24 @@ un choix de la session de pilotage, à relire par Phil.
 
 ### 6.7 ATH, boutique et taille de l'interface (D1, D11, D13)
 
-- **Barre du haut** *(Phil)* : une icône par information (or, revenu, manche, temps, armures de
+- **Barre du haut** _(Phil)_ : une icône par information (or, revenu, manche, temps, armures de
   la prochaine manche, nombre d'armes), plus de PV. _(proposition)_ Hauteur ramenée d'environ
   60 px à 40 px.
   - Icônes : Ravenmore (CC BY 3.0) et Tiny Swords (CC0) déjà versionnés. Il manque un sablier :
     le réalisateur en cherche un sous licence libre (CC0 ou CC BY) ; à défaut, il le demande à
     Phil.
-- **Boutique** *(Phil : c'est elle qui prend trop de place)* :
+- **Boutique** _(Phil : c'est elle qui prend trop de place)_ :
   - _(proposition)_ cartes compactes : image, nom, prix et rareté visibles ; la description en
     infobulle ;
   - le panneau se replie et se déplie (touche B et bouton) ;
   - les raccourcis 1 à 4 et R restent.
-- **Catégories des offres** *(Phil, D14)* : une arme, une amélioration et une offre de revenu se reconnaissent d'un coup d'œil.
+- **Catégories des offres** _(Phil, D14)_ : une arme, une amélioration et une offre de revenu se reconnaissent d'un coup d'œil.
   - _(proposition)_ Chaque carte porte en tête un ruban du pack Tiny Swords, d'une couleur propre à sa catégorie (rouge pour une arme, bleu pour une amélioration, jaune pour le revenu, selon les couleurs que le pack fournit), avec une icône (épée, flèche montante, pièce) et le mot écrit « Arme », « Amélioration » ou « Revenu ». La couleur ne porte jamais seule l'information.
   - Le revenu regroupe les améliorations économiques : revenu fixe, revenu croissant, multiplicateurs de revenu et de prime, bonus d'éliminations. La catégorie devient un champ de `data/`, validé au chargement, plutôt qu'une déduction du code.
   - Les mêmes repères servent dans la grille des armes équipées, dans la liste des améliorations achetées et au marché noir.
 - **Taille de l'interface** : réglage de 75 à 125 % (défaut 100 %), persistant, appliqué à
   tout l'ATH.
-- **Barres au-dessus de la tour** *(Phil)* : PV (vert vers rouge sous 30 %), chiffres « x / y »,
+- **Barres au-dessus de la tour** _(Phil)_ : PV (vert vers rouge sous 30 %), chiffres « x / y »,
   et barre de mana dessous (6.4). Une barre de PV au-dessus du boss.
 
 ### 6.8 Tableau des scores (D10)
@@ -280,7 +280,7 @@ un choix de la session de pilotage, à relire par Phil.
   avec son nom et une barre de PV). _(proposition)_ Un clic sur une vignette **affiche cette
   arène** dans la vue principale, comme l'observation après la mort ; **Espace** revient à la
   sienne. Le HUD et la boutique restent ceux du joueur.
-- **Réseau** *(proposition, à mesurer)* :
+- **Réseau** _(proposition, à mesurer)_ :
   - pour chaque autre arène, la vue globale porte une **carte de densité des ennemis** de
     16 × 16 cases (un octet par case), envoyée à 1 Hz : environ 2 Ko/s par client à 8 joueurs ;
   - regarder une autre arène de son vivant demande au serveur de l'envoyer en plus de la sienne,
@@ -306,9 +306,9 @@ qu'une partie reste gagnable et que la difficulté monte sans mur, puis consigne
 `docs/equilibrage.md`. Les suivis déjà ouverts (rampe de dégâts, mur de PV après la manche 20)
 sont revus avec ces nouvelles valeurs.
 
-- **Critère** *(proposition)* : les cibles du robot consignées dans `docs/equilibrage.md` restent atteintes, et le robot de référence n'est pas éliminé avant la manche 20.
-- **Seuil bas** *(Phil, D16)* : un robot qui n'achète rien perd sa tour au plus tard à la fin de la manche 3, pour toute graine testée. Aujourd'hui, les ennemis ne font que 3 % de leurs dégâts des manches 1 à 4 et 100 % à la manche 10 (`data/difficulte.json`) : cette rampe est relevée. Le test vit avec la simulation (vague 1), pas seulement dans la passe finale.
-- **Montée continue** *(Phil, D17)* : les multiplicateurs de PV et de dégâts de `data/difficulte.json` croissent strictement d'une manche à la suivante, de la manche 1 à la 30, puis en mode sans fin. Aujourd'hui, les PV restent à ×1 des manches 1 à 10. Les paliers de couleur (6.1) s'y ajoutent sans la remplacer. Test en boucle sur toutes les manches : `pv(n + 1) > pv(n)` et `degats(n + 1) > degats(n)`. La pente est réglée par la passe, entre le seuil bas (D16) et le critère du robot qui achète.
+- **Critère** _(proposition)_ : les cibles du robot consignées dans `docs/equilibrage.md` restent atteintes, et le robot de référence n'est pas éliminé avant la manche 20.
+- **Seuil bas** _(Phil, D16)_ : un robot qui n'achète rien perd sa tour au plus tard à la fin de la manche 3, pour toute graine testée. Aujourd'hui, les ennemis ne font que 3 % de leurs dégâts des manches 1 à 4 et 100 % à la manche 10 (`data/difficulte.json`) : cette rampe est relevée. Le test vit avec la simulation (vague 1), pas seulement dans la passe finale.
+- **Montée continue** _(Phil, D17)_ : les multiplicateurs de PV et de dégâts de `data/difficulte.json` croissent strictement d'une manche à la suivante, de la manche 1 à la 30, puis en mode sans fin. Aujourd'hui, les PV restent à ×1 des manches 1 à 10. Les paliers de couleur (6.1) s'y ajoutent sans la remplacer. Test en boucle sur toutes les manches : `pv(n + 1) > pv(n)` et `degats(n + 1) > degats(n)`. La pente est réglée par la passe, entre le seuil bas (D16) et le critère du robot qui achète.
 - **Leviers autorisés sans revenir à Phil** : manches d'entrée des paliers et de l'Archer, PV, dégâts et primes par palier, poids des familles, chiffres de la mana et des armes de mana, poids de rareté de la boutique, rampe de dégâts et de PV de `data/difficulte.json`.
 - **Non modifiables sans Phil** : les paliers de portée des armes (500 / 750 / 1 000 / 1 250), la vitesse ×1,5, les portées d'ennemis 350 et 650.
 
@@ -317,16 +317,16 @@ sont revus avec ces nouvelles valeurs.
 Décidé par Phil le 25/11/2026 au vu du comparatif `docs/tower_survivors.md` (map v1.58, dernière
 version publique ; le « type » est le type de dégâts, comme dans la boutique de la map).
 
-- **Armes** *(Phil)* : **15 par type de dégâts**, 75 au total, soit 45 de plus. Répartition de
+- **Armes** _(Phil)_ : **15 par type de dégâts**, 75 au total, soit 45 de plus. Répartition de
   la map dans chaque type : **1 commune, 6 peu communes, 6 rares, 2 épiques**. Dans chaque
   type, une de nos deux communes passe peu commune et l'on ajoute 3 peu communes, 5 rares et
   1 épique. La commune qui change de palier est celle dont les dégâts par seconde par pièce d'or
   sont les plus hauts (critère du test d'équilibrage de la spec §5.6) ; son prix suit son palier.
-- **Améliorations** *(Phil)* : autant que la map, **84**, famille par famille (tableau du §6.2
+- **Améliorations** _(Phil)_ : autant que la map, **84**, famille par famille (tableau du §6.2
   de `docs/tower_survivors.md`) : états (poison, givre, feu, étourdissement), épines, bouclier
   de mana, classes d'armes, points de vie, régénération, armure, revenu, boutique, aura mixte.
-  Nos 3 améliorations sans homologue dans la map (2 coups critiques, 1 cadence de plus) **restent** *(Phil, 26/11/2026)* : **87 améliorations en tout**, 47 à ajouter, aucune retirée.
-- **Mécaniques d'armes** *(Phil : « toutes »)* : vulnérabilité cumulable par type de dégâts,
+  Nos 3 améliorations sans homologue dans la map (2 coups critiques, 1 cadence de plus) **restent** _(Phil, 26/11/2026)_ : **87 améliorations en tout**, 47 à ajouter, aucune retirée.
+- **Mécaniques d'armes** _(Phil : « toutes »)_ : vulnérabilité cumulable par type de dégâts,
   malédiction (dégâts ennemis réduits, chances de toucher réduites), repoussement, siphon de
   mana et mana au coup, dégâts selon les PV maximum, le nombre d'exemplaires ou les améliorations
   possédées, invocation d'alliés temporaires, tir tournant, zone posée qui inflige ses dégâts
