@@ -1,7 +1,9 @@
 # ADR 002 : rendu 3D optionnel de l'arène
 
-**Statut : Proposé** (lot 13, étape 1), en attente du feu vert de Phil par la pilote. Rien n'est
-codé dans le jeu tant qu'il n'est pas accepté : seul le prototype jetable de l'étape 2 suivra.
+**Statut : Accepté** (Phil, 04/12/2026), lot 13, étape 1. Les modèles viennent de la piste IA
+(images sources générées puis converties en 3D, règle du `CLAUDE.md` du 01/12/2026) ; le
+recensement reste la référence pour le sol, le décor et les replis. Prochaine étape : le
+prototype jetable de l'étape 2.
 
 ## Contexte
 
