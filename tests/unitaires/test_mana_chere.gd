@@ -13,7 +13,7 @@ var d: Donnees
 
 
 func avant_chaque() -> void:
-	d = AidesPartie.donnees()
+	d = AidesPartie.donnees_de_banc()
 
 
 func _arene(donnees: Donnees, mana_max_bonus: float) -> Arene:
@@ -70,7 +70,9 @@ func test_un_petit_siphon_sous_le_plafond_n_est_pas_rogne() -> void:
 
 ## Mana perdue par la tour sur un pas où un ennemi au corps à corps l'attaque, et PV perdus.
 func _un_coup(cout: float, mana_depart: float) -> Vector2:
-	var donnees := AidesPartie.donnees({"partie.json": [[["tour", "mana_cout_par_pv"], cout]]})
+	var donnees := AidesPartie.donnees_de_banc(
+		{"partie.json": [[["tour", "mana_cout_par_pv"], cout]]}
+	)
 	var a := _arene(donnees, 1000.0)
 	a.mana = mana_depart
 	a.ennemis.ajouter(0, Vector2(100, 0), 1.0e6, 0.0, 10.0, 40.0, 1.0, 1, 0)
@@ -101,9 +103,10 @@ func test_une_mana_qui_ne_couvre_plus_le_coup_laisse_passer_le_reste_et_plus_che
 
 
 func test_la_rampe_de_degats_apres_la_table_monte_strictement_a_chaque_manche() -> void:
-	# D25 : la rampe est linéaire (`lineaire`), plus multiplicative ; elle monte toujours.
-	var lineaire: Dictionary = d.difficulte["lineaire"]
-	verifier(float(lineaire["degats_par_manche"]) > 0.0, "rampe de dégâts : %s" % lineaire)
+	# Courbe de la map (01/12/2026, remplace la rampe linéaire de D25) : après la table, chaque
+	# manche multiplie les dégâts (`apres_table`) ; ils montent toujours.
+	var apres: Dictionary = d.difficulte["apres_table"]
+	verifier(float(apres["degats"]) > 1.0, "montée des dégâts après la table : %s" % apres)
 	var derniere_manche := int((d.difficulte["paliers"] as Array).back()["manche"])
 	var precedent := Planning.multiplicateurs(d, 1, 0.0)
 	for manche: int in range(2, derniere_manche + 40):

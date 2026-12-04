@@ -53,7 +53,7 @@ func _stats() -> StatsTour:
 func test_or_de_depart_vient_du_fichier_reel_economie_json() -> void:
 	var reel: Dictionary = _lire_reel("economie.json")
 	var eco := _eco(reel)
-	verifier_egal(eco.argent, 500)
+	verifier_egal(eco.argent, 1000)
 
 
 func test_or_de_depart_suit_la_donnee_quand_elle_change() -> void:
@@ -165,10 +165,11 @@ func test_revenu_de_base_suit_les_paliers_de_manche_sur_toutes_les_manches() -> 
 
 func test_revenu_de_base_du_jeu_reel_aux_manches_1_5_6_40() -> void:
 	var eco := _eco(_lire_reel("economie.json"))
-	verifier_egal(eco.revenu_par_periode(1, _stats(), 0.0), 20)
-	verifier_egal(eco.revenu_par_periode(5, _stats(), 0.0), 20)
-	verifier_egal(eco.revenu_par_periode(6, _stats(), 0.0), 30)
-	verifier_egal(eco.revenu_par_periode(40, _stats(), 0.0), 30)
+	# Calage sur la map : 100 par versement de 10 s (10 or/s) à la manche 1, +10 par manche.
+	verifier_egal(eco.revenu_par_periode(1, _stats(), 0.0), 100)
+	verifier_egal(eco.revenu_par_periode(5, _stats(), 0.0), 140)
+	verifier_egal(eco.revenu_par_periode(6, _stats(), 0.0), 150)
+	verifier_egal(eco.revenu_par_periode(40, _stats(), 0.0), 490)
 
 
 func test_revenu_fixe_et_croissant_s_ajoutent_au_revenu_de_base() -> void:

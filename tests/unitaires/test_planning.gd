@@ -17,6 +17,12 @@ const ACC_VITESSE := 1.05
 const TABLE_UNIFORME: Array = [
 	{"manche": 1, "pv": 1.0, "degats": 1.0, "vitesse": 1.0, "resistance_controle": 1.0}
 ]
+## La table livrée n'a plus d'accélération (la map n'en a pas) : la mécanique reste testée ici.
+const ACCELERATIONS: Array = [
+	{"temps_s": 300, "pv": ACC_PV, "degats": ACC_DEGATS, "vitesse": ACC_VITESSE},
+	{"temps_s": 600, "pv": ACC_PV, "degats": ACC_DEGATS, "vitesse": ACC_VITESSE},
+	{"temps_s": 900, "pv": ACC_PV, "degats": ACC_DEGATS, "vitesse": ACC_VITESSE},
+]
 const APRES_TABLE: Dictionary = {
 	"pv": PV_PAR_MANCHE,
 	"degats": DEGATS_PAR_MANCHE,
@@ -36,11 +42,7 @@ func avant_chaque() -> void:
 				[
 					[["paliers"], TABLE_UNIFORME.duplicate(true)],
 					[["apres_table"], APRES_TABLE.duplicate()],
-					[["lineaire"], {"pv_par_manche": 0.0, "degats_par_manche": 0.0}],
-					[
-						["rampe_degats"],
-						{"manche_debut": 14, "manche_fin": 30, "facteur_final": 1.0}
-					],
+					[["accelerations"], ACCELERATIONS.duplicate(true)],
 				]
 			}
 		)
@@ -69,12 +71,12 @@ func test_famille_majoritaire_jamais_deux_fois_de_suite_sur_20_graines() -> void
 			derniere = t[i]
 
 
-func test_le_convoi_ne_vient_qu_aux_manches_multiples_de_tous_les_des_donnees() -> void:
-	# Retour de partie de Phil (27/11) : « le round gold bonus devrait être à manche fixe (toutes
-	# les 10 manches) » : le convoi n'est plus un tirage au sort.
+func test_le_convoi_ne_vient_qu_aux_manches_des_donnees() -> void:
+	# Calage sur la map (01/12/2026, remplace « toutes les 10 manches ») : le chariot d'or vient
+	# aux manches 13 et 25, sans tirage au sort.
 	var n := d.familles.size()
-	var tous_les: int = int((d.partie["convoi"] as Dictionary)["tous_les"])
-	verifier_egal(tous_les, 10, "décision de Phil : toutes les 10 manches")
+	var manches: Array = (d.partie["convoi"] as Dictionary)["manches"]
+	verifier_egal(manches, [13.0, 25.0], "décision du calage : manches 13 et 25")
 	for g: int in GRAINES:
 		var t := _tirages(g, 100)
 		verifier_egal(t.size(), 100)
@@ -82,12 +84,12 @@ func test_le_convoi_ne_vient_qu_aux_manches_multiples_de_tous_les_des_donnees() 
 			var manche := i + 1
 			verifier_egal(
 				t[i] == n,
-				manche % tous_les == 0,
+				manches.has(float(manche)),
 				"graine %d, manche %d : convoi %s" % [g, manche, t[i] == n]
 			)
 
 
-func test_le_convoi_vient_a_la_manche_10_20_30_et_jamais_deux_manches_de_suite() -> void:
+func test_le_convoi_vient_a_la_manche_13_et_25_et_jamais_deux_manches_de_suite() -> void:
 	var n := d.familles.size()
 	for g: int in GRAINES:
 		var t := _tirages(g, MANCHES)
@@ -95,9 +97,7 @@ func test_le_convoi_vient_a_la_manche_10_20_30_et_jamais_deux_manches_de_suite()
 		for i: int in t.size():
 			if t[i] == n:
 				manches.append(i + 1)
-		verifier_egal(manches.size(), MANCHES / 10, "graine %d : un convoi par dizaine" % g)
-		for k: int in manches.size():
-			verifier_egal(manches[k], 10 * (k + 1), "graine %d : convoi n° %d" % [g, k + 1])
+		verifier_egal(manches, [13, 25], "graine %d : convois" % g)
 
 
 func test_chaque_famille_et_le_convoi_sortent() -> void:

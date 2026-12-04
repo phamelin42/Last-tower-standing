@@ -31,7 +31,8 @@ const PCT_SOUVERAINES: Array[String] = [
 	"faucheur_souverain", "couperet_souverain", "sillon_souverain", "glaive_du_trone"
 ]
 ## Phil, 30/11/2026 (choix C) : prix baissés, valeur et plafond de chaque rareté.
-const PCT_PRIX_ANCESTRALE := 2000
+## Calage du 01/12/2026 : l'épique coûte 2000, la fin de partie reste au-dessus (3000).
+const PCT_PRIX_ANCESTRALE := 3000
 const PCT_PRIX_SOUVERAINE := 4500
 const PCT_VALEUR_ANCESTRALE := 0.005
 const PCT_VALEUR_SOUVERAINE := 0.012

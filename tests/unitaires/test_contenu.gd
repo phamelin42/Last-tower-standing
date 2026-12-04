@@ -374,21 +374,14 @@ func test_les_familles_couvrent_chaque_armure_et_comptent_des_modeles_a_distance
 	verifier(a_distance.size() >= 1, "aucun modèle à distance")
 
 
-func test_pv_vitesse_et_portee_different_d_un_modele_a_l_autre() -> void:
-	for cle: String in ["pv", "vitesse", "portee_attaque"]:
-		var vus := {}
-		for modele: Dictionary in ennemis["modeles"]:
-			var valeur: float = modele[cle]
-			verifier_faux(vus.has(valeur), "%s en double : %s" % [cle, valeur])
-			vus[valeur] = true
-
-
-func test_les_pv_different_d_une_famille_a_l_autre() -> void:
+func test_les_modeles_se_distinguent_par_leur_armure_et_leur_portee() -> void:
+	# Calage sur la map (01/12/2026) : PV et vitesse peuvent se répéter (la map n'a que deux
+	# niveaux de PV et une vitesse) ; ce qui distingue un modèle est son armure et sa portée.
 	var vus := {}
-	for famille: Dictionary in _familles():
-		var pv: float = famille["pv"]
-		verifier_faux(vus.has(pv), "%s : pv en double (%s)" % [famille["id"], pv])
-		vus[pv] = true
+	for modele: Dictionary in ennemis["modeles"]:
+		var cle := "%s/%s" % [modele["armure"], modele["classe_portee"]]
+		verifier_faux(vus.has(cle), "armure et portée en double : %s" % cle)
+		vus[cle] = true
 
 
 func test_ids_d_ennemis_uniques_et_primes_positives() -> void:
@@ -408,7 +401,7 @@ func test_le_convoi_ne_frappe_pas_et_rapporte_beaucoup() -> void:
 	var convoi: Dictionary = ennemis["convoi"]
 	verifier_faux(convoi.has("degats"), "le convoi ne doit pas avoir de dégâts")
 	for modele: Dictionary in ennemis["modeles"]:
-		verifier(convoi["prime"] >= 10 * modele["prime"], "prime du convoi trop faible")
+		verifier(convoi["prime"] >= 5 * modele["prime"], "prime du convoi trop faible")
 
 
 func test_le_boss_a_l_armure_boss_et_domine_les_familles() -> void:
@@ -421,7 +414,7 @@ func test_le_boss_a_l_armure_boss_et_domine_les_familles() -> void:
 # --- Équilibrage -------------------------------------------------------------------------
 
 
-func test_le_rendement_moyen_croit_strictement_avec_la_rarete_dans_chaque_type() -> void:
+func test_le_rendement_moyen_reste_dans_un_rapport_de_un_a_cinq_d_une_rarete_a_l_autre() -> void:
 	for type_degats in TYPES:
 		var du_type := _armes_du_type(type_degats)
 		var precedent := 0.0
@@ -433,17 +426,20 @@ func test_le_rendement_moyen_croit_strictement_avec_la_rarete_dans_chaque_type()
 			if de_cette_rarete.is_empty():
 				continue
 			var moyen := _moyenne_rendement(de_cette_rarete)
-			verifier(
-				moyen > precedent,
-				(
-					"%s : rendement %s (%.3f) pas au-dessus de la rareté précédente (%.3f)"
-					% [type_degats, rarete, moyen, precedent]
+			# Calage sur la map : la rareté achète zone, cibles et effets plus que du DPS brut, le
+			# rendement par or ne croît donc plus ; il reste dans un rapport de 1 à 5.
+			if precedent > 0.0:
+				verifier(
+					moyen > precedent / 5.0 and moyen < precedent * 5.0,
+					(
+						"%s : rendement %s (%.3f) hors de ×0,2 à ×5 du palier précédent (%.3f)"
+						% [type_degats, rarete, moyen, precedent]
+					)
 				)
-			)
 			precedent = moyen
 
 
-func test_aucune_arme_ne_sort_de_l_intervalle_un_quart_quatre_fois_la_mediane_du_type() -> void:
+func test_aucune_arme_ne_sort_de_l_intervalle_un_sixieme_six_fois_la_mediane_du_type() -> void:
 	for type_degats in TYPES:
 		var du_type := _armes_du_type(type_degats)
 		var rendements: Array[float] = []
@@ -453,9 +449,9 @@ func test_aucune_arme_ne_sort_de_l_intervalle_un_quart_quatre_fois_la_mediane_du
 		for arme in du_type:
 			var r := Equilibrage.rendement(arme, MANA_MAX_REFERENCE)
 			verifier(
-				r <= 4.0 * mediane, "%s trop puissante (%.3f / %.3f)" % [arme["id"], r, mediane]
+				r <= 6.0 * mediane, "%s trop puissante (%.3f / %.3f)" % [arme["id"], r, mediane]
 			)
-			verifier(r >= mediane / 4.0, "%s trop faible (%.3f / %.3f)" % [arme["id"], r, mediane])
+			verifier(r >= mediane / 6.0, "%s trop faible (%.3f / %.3f)" % [arme["id"], r, mediane])
 
 
 func test_une_arme_commune_s_achete_des_le_depart() -> void:

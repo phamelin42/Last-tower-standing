@@ -11,7 +11,7 @@ var d: Donnees
 
 
 func avant_chaque() -> void:
-	d = Donnees.charger()
+	d = AidesPartie.donnees_de_banc()
 
 
 func _avancer(a: Arene, pas: int) -> void:
@@ -106,7 +106,8 @@ func test_un_ennemi_tue_par_un_coup_soigne_la_tour() -> void:
 	_ennemi(a, Vector2(300, 0), 1.0, 30.0, 0.0)
 	_avancer(a, 4)
 	verifier_egal(a.nombre_ennemis(), 0, "contrôle : l'ennemi est mort du coup")
-	verifier_proche(_vue(a).tour_pv, 508.0, 0.0001, "la mort au coup rend 8 PV")
+	var soin := float(d.ameliorations["calice_des_vaincus"]["effets"][0]["valeur"])
+	verifier_proche(_vue(a).tour_pv, 500.0 + soin, 0.0001, "la mort au coup rend le soin du calice")
 
 
 # --- 5. Aura : son rayon et sa période, pas la portée ni la recharge de l'arme ---------------

@@ -7,14 +7,15 @@ const MANCHE_ANCESTRALE := 14
 const MANCHE_SOUVERAINE := 22
 const MANCHE_MAX := 40
 const NB_GRAINES := 200
-## Poids de départ des quatre raretés d'avant : la partie jusqu'à la manche 20 ne bouge pas.
-const POIDS_ANCIENS: Dictionary = {
-	1: [30.0, 55.0, 15.0, 0.0],
-	6: [55.0, 30.0, 12.0, 3.0],
-	12: [40.0, 32.0, 20.0, 8.0],
-	20: [28.0, 32.0, 26.0, 14.0],
-	28: [20.0, 30.0, 30.0, 20.0],
-}
+## Chances de la boutique de la map (calage du 01/12/2026) : par emplacement, épique avec E %,
+## puis rare avec R %, puis peu commune avec U %, sinon commune ; E monte de 1 par manche de la 6 à
+## la 20, R et U de 1 par manche jusqu'à la 21 (R plafonne à 50, U à 90). Le premier des quatre
+## emplacements est toujours une commune.
+const E_DEPART := 0
+const R_DEPART := 30
+const U_DEPART := 70
+const PLAFOND_R := 50
+const PLAFOND_U := 90
 
 var _reel: Donnees
 var _fin: Donnees
@@ -106,14 +107,28 @@ func test_les_poids_des_raretes_tardives_suivent_la_conception() -> void:
 		verifier_egal(sou, sou_attendu, "manche %d : poids souveraine" % manche)
 
 
-func test_les_raretes_actuelles_gardent_leurs_poids() -> void:
+func _poids_de_la_map(manche: int) -> Array[float]:
+	var e := float(clampi(manche - 5, 0, 15)) / 100.0
+	var r := float(mini(R_DEPART + manche - 1, PLAFOND_R)) / 100.0
+	var u := float(mini(U_DEPART + manche - 1, PLAFOND_U)) / 100.0
+	var epique := 0.75 * e
+	var rare := 0.75 * (1.0 - e) * r
+	var peu_commune := 0.75 * (1.0 - e) * (1.0 - r) * u
+	var commune := 0.25 + 0.75 * (1.0 - e) * (1.0 - r) * (1.0 - u)
+	return [commune, peu_commune, rare, epique]
+
+
+func test_les_quatre_raretes_de_la_map_suivent_ses_chances_de_tirage() -> void:
 	var table: Array = _reel.boutique["poids"]
-	for manche: int in POIDS_ANCIENS:
-		var attendus: Array = POIDS_ANCIENS[manche]
+	for manche: int in range(1, 31):
+		var anc := _reel.palier(table, manche, "ancestrale")
+		var reste := 100.0 - anc - _reel.palier(table, manche, "souveraine")
+		var attendus := _poids_de_la_map(manche)
 		for i: int in 4:
-			verifier_egal(
+			verifier_proche(
 				_reel.palier(table, manche, NOMS[i]),
-				attendus[i],
+				100.0 * attendus[i] * reste / 100.0,
+				0.02,
 				"manche %d : %s" % [manche, NOMS[i]]
 			)
 

@@ -15,7 +15,7 @@ var d: Donnees
 
 
 func avant_chaque() -> void:
-	d = Donnees.charger()
+	d = AidesPartie.donnees_de_banc()
 
 
 func _jouer(p: Partie, ids: Array[int], jusqu_a_la_manche: int) -> int:
@@ -69,7 +69,7 @@ func test_cout_d_un_pas_a_8_joueurs_en_fin_de_partie() -> void:
 	# d'apparition dépend du numéro de manche, donc la densité de la manche 30 reste la vraie.
 	var rapides := (
 		AidesPartie
-		. donnees(
+		. donnees_de_banc(
 			{
 				"partie.json":
 				[[["preparation_s"], 3.0], [["manche_s"], 6.0], [["tour", "pv"], 1000000.0]],
@@ -114,7 +114,7 @@ func test_cout_d_un_pas_a_8_joueurs_en_fin_de_partie() -> void:
 
 
 func test_une_partie_entiere_aux_vraies_durees_va_au_dela_du_boss() -> void:
-	d = AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1000000.0]]})
+	d = AidesPartie.donnees_de_banc({"partie.json": [[["tour", "pv"], 1000000.0]]})
 	var manche_boss: int = d.partie["manche_boss"]
 	var p := AidesPartie.partie(d, GRAINE, 1)
 	_jouer(p, [1], manche_boss + 5)

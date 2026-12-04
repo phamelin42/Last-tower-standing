@@ -2,11 +2,11 @@
  {
   "id": "lame_de_fil",
   "rarete": "peu_commune",
-  "prix": 110,
+  "prix": 400,
   "type_degats": "tranchant",
-  "degats": 30.6,
+  "degats": 56.0,
   "recharge": 0.8,
-  "portee": 500,
+  "portee": 1250,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -18,9 +18,9 @@
  {
   "id": "disque_scie",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "type_degats": "tranchant",
-  "degats": 90.0,
+  "degats": 36.0,
   "recharge": 1.2,
   "portee": 750,
   "ciblage": "plus_proche",
@@ -43,7 +43,7 @@
  {
   "id": "moulinet_de_cuivre",
   "rarete": "peu_commune",
-  "prix": 290,
+  "prix": 400,
   "type_degats": "tranchant",
   "degats": 28.8,
   "recharge": 0.5,
@@ -61,11 +61,11 @@
  {
   "id": "guillotine_a_vapeur",
   "rarete": "rare",
-  "prix": 520,
+  "prix": 1000,
   "type_degats": "tranchant",
-  "degats": 183.4,
+  "degats": 160.0,
   "recharge": 2.0,
-  "portee": 750,
+  "portee": 500,
   "ciblage": "plus_fort",
   "effets": [
    {
@@ -79,7 +79,7 @@
  {
   "id": "tourbillon_d_acier",
   "rarete": "epique",
-  "prix": 1000,
+  "prix": 2000,
   "type_degats": "tranchant",
   "degats": 291.5,
   "recharge": 1.5,
@@ -104,9 +104,9 @@
  {
   "id": "arbalete_de_bureau",
   "rarete": "peu_commune",
-  "prix": 125,
+  "prix": 400,
   "type_degats": "perçant",
-  "degats": 43.2,
+  "degats": 60.0,
   "recharge": 1.0,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -120,11 +120,11 @@
  {
   "id": "chausse_trape",
   "rarete": "commune",
-  "prix": 110,
+  "prix": 100,
   "type_degats": "perçant",
-  "degats": 71.4,
+  "degats": 60.0,
   "recharge": 3.0,
-  "portee": 500,
+  "portee": 1000,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -138,11 +138,11 @@
  {
   "id": "carreau_ricochet",
   "rarete": "peu_commune",
-  "prix": 250,
+  "prix": 400,
   "type_degats": "perçant",
-  "degats": 77.1,
+  "degats": 96.0,
   "recharge": 1.6,
-  "portee": 1000,
+  "portee": 500,
   "ciblage": "plus_faible",
   "effets": [
    {
@@ -157,9 +157,9 @@
  {
   "id": "herse_de_ressorts",
   "rarete": "peu_commune",
-  "prix": 270,
+  "prix": 400,
   "type_degats": "perçant",
-  "degats": 116.4,
+  "degats": 54.0,
   "recharge": 1.8,
   "portee": 750,
   "ciblage": "plus_proche",
@@ -181,7 +181,7 @@
  {
   "id": "baliste_de_guet",
   "rarete": "rare",
-  "prix": 540,
+  "prix": 1000,
   "type_degats": "perçant",
   "degats": 838.3,
   "recharge": 2.2,
@@ -203,9 +203,9 @@
  {
   "id": "pluie_d_aiguilles",
   "rarete": "epique",
-  "prix": 1100,
+  "prix": 2000,
   "type_degats": "perçant",
-  "degats": 410.3,
+  "degats": 192.0,
   "recharge": 2.4,
   "portee": 1250,
   "ciblage": "plus_proche",
@@ -222,7 +222,7 @@
  {
   "id": "etincelle_runique",
   "rarete": "peu_commune",
-  "prix": 120,
+  "prix": 400,
   "type_degats": "magique",
   "degats": 30.3,
   "recharge": 0.9,
@@ -239,11 +239,11 @@
  {
   "id": "orbe_de_brume",
   "rarete": "commune",
-  "prix": 130,
+  "prix": 100,
   "type_degats": "magique",
-  "degats": 33.6,
+  "degats": 36.0,
   "recharge": 1.8,
-  "portee": 750,
+  "portee": 1000,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -260,7 +260,7 @@
  {
   "id": "chaine_d_arcanes",
   "rarete": "peu_commune",
-  "prix": 240,
+  "prix": 400,
   "type_degats": "magique",
   "degats": 77.7,
   "recharge": 1.4,
@@ -280,7 +280,7 @@
  {
   "id": "cercle_de_givre",
   "rarete": "peu_commune",
-  "prix": 300,
+  "prix": 400,
   "type_degats": "magique",
   "degats": 59.7,
   "recharge": 1.0,
@@ -302,7 +302,7 @@
  {
   "id": "nova_d_ambre",
   "rarete": "rare",
-  "prix": 560,
+  "prix": 1000,
   "type_degats": "magique",
   "degats": 247.0,
   "recharge": 2.5,
@@ -327,7 +327,7 @@
  {
   "id": "tempete_astrale",
   "rarete": "epique",
-  "prix": 1150,
+  "prix": 2000,
   "type_degats": "magique",
   "degats": 372.3,
   "recharge": 2.0,
@@ -352,9 +352,9 @@
  {
   "id": "bombarde_de_poche",
   "rarete": "peu_commune",
-  "prix": 165,
+  "prix": 400,
   "type_degats": "siège",
-  "degats": 48.0,
+  "degats": 200.0,
   "recharge": 2.5,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -371,9 +371,9 @@
   "rarete": "commune",
   "prix": 100,
   "type_degats": "siège",
-  "degats": 64.8,
+  "degats": 60.0,
   "recharge": 3.0,
-  "portee": 500,
+  "portee": 1000,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -387,9 +387,9 @@
  {
   "id": "trebuchet_de_chambre",
   "rarete": "peu_commune",
-  "prix": 280,
+  "prix": 400,
   "type_degats": "siège",
-  "degats": 207.0,
+  "degats": 224.0,
   "recharge": 3.2,
   "portee": 1250,
   "ciblage": "plus_fort",
@@ -404,7 +404,7 @@
  {
   "id": "mine_de_forge",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "type_degats": "siège",
   "degats": 194.4,
   "recharge": 2.5,
@@ -422,7 +422,7 @@
  {
   "id": "canon_de_cloche",
   "rarete": "rare",
-  "prix": 500,
+  "prix": 1000,
   "type_degats": "siège",
   "degats": 529.2,
   "recharge": 3.0,
@@ -447,11 +447,11 @@
  {
   "id": "grande_bombarde",
   "rarete": "epique",
-  "prix": 1050,
+  "prix": 2000,
   "type_degats": "siège",
-  "degats": 1087.8,
+  "degats": 1200.0,
   "recharge": 4.0,
-  "portee": 1250,
+  "portee": 750,
   "ciblage": "plus_fort",
   "effets": [
    {
@@ -469,9 +469,9 @@
  {
   "id": "de_pipe",
   "rarete": "peu_commune",
-  "prix": 100,
+  "prix": 400,
   "type_degats": "chaos",
-  "degats": 23.4,
+  "degats": 63.0,
   "recharge": 0.7,
   "portee": 750,
   "ciblage": "plus_proche",
@@ -491,11 +491,11 @@
  {
   "id": "sablier_fele",
   "rarete": "commune",
-  "prix": 110,
+  "prix": 100,
   "type_degats": "chaos",
-  "degats": 59.4,
+  "degats": 50.0,
   "recharge": 2.5,
-  "portee": 500,
+  "portee": 1000,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -509,11 +509,11 @@
  {
   "id": "cornue_instable",
   "rarete": "peu_commune",
-  "prix": 250,
+  "prix": 400,
   "type_degats": "chaos",
-  "degats": 103.8,
+  "degats": 25.2,
   "recharge": 1.8,
-  "portee": 1000,
+  "portee": 1250,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -532,9 +532,9 @@
  {
   "id": "miroir_brise",
   "rarete": "peu_commune",
-  "prix": 270,
+  "prix": 400,
   "type_degats": "chaos",
-  "degats": 87.6,
+  "degats": 39.0,
   "recharge": 1.3,
   "portee": 750,
   "ciblage": "plus_proche",
@@ -551,11 +551,11 @@
  {
   "id": "vortex_de_verre",
   "rarete": "rare",
-  "prix": 530,
+  "prix": 1000,
   "type_degats": "chaos",
-  "degats": 205.7,
+  "degats": 198.0,
   "recharge": 2.2,
-  "portee": 1000,
+  "portee": 500,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -575,7 +575,7 @@
  {
   "id": "horloge_folle",
   "rarete": "epique",
-  "prix": 950,
+  "prix": 2000,
   "type_degats": "chaos",
   "degats": 379.7,
   "recharge": 1.8,
@@ -600,11 +600,11 @@
  {
   "id": "serpe_de_vigne",
   "rarete": "peu_commune",
-  "prix": 270,
+  "prix": 400,
   "type_degats": "tranchant",
-  "degats": 86.4,
+  "degats": 64.0,
   "recharge": 1.6,
-  "portee": 750,
+  "portee": 1000,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -623,7 +623,7 @@
  {
   "id": "rasoir_tournoyant",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "type_degats": "tranchant",
   "degats": 72.5,
   "recharge": 0.9,
@@ -643,11 +643,11 @@
  {
   "id": "couperet_a_epines",
   "rarete": "peu_commune",
-  "prix": 250,
+  "prix": 400,
   "type_degats": "tranchant",
-  "degats": 247.5,
+  "degats": 135.0,
   "recharge": 1.5,
-  "portee": 750,
+  "portee": 1000,
   "ciblage": "plus_fort",
   "effets": [
    {
@@ -660,11 +660,11 @@
  {
   "id": "lame_de_brume",
   "rarete": "rare",
-  "prix": 500,
+  "prix": 1000,
   "type_degats": "tranchant",
-  "degats": 420.0,
+  "degats": 240.0,
   "recharge": 1.2,
-  "portee": 1000,
+  "portee": 750,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -682,7 +682,7 @@
  {
   "id": "faucheuse_double",
   "rarete": "rare",
-  "prix": 540,
+  "prix": 1000,
   "type_degats": "tranchant",
   "degats": 170.0,
   "recharge": 1.8,
@@ -708,9 +708,9 @@
  {
   "id": "fleau_de_rasoirs",
   "rarete": "rare",
-  "prix": 550,
+  "prix": 1000,
   "type_degats": "tranchant",
-  "degats": 211.2,
+  "degats": 80.0,
   "recharge": 1.6,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -733,7 +733,7 @@
  {
   "id": "hache_de_garde",
   "rarete": "rare",
-  "prix": 510,
+  "prix": 1000,
   "type_degats": "tranchant",
   "degats": 99.3,
   "recharge": 0.8,
@@ -758,9 +758,9 @@
  {
   "id": "scie_a_ruban",
   "rarete": "rare",
-  "prix": 530,
+  "prix": 1000,
   "type_degats": "tranchant",
-  "degats": 183.0,
+  "degats": 84.0,
   "recharge": 1.4,
   "portee": 750,
   "ciblage": "plus_proche",
@@ -783,7 +783,7 @@
  {
   "id": "moissonneuse_d_acier",
   "rarete": "epique",
-  "prix": 1100,
+  "prix": 2000,
   "type_degats": "tranchant",
   "degats": 176.0,
   "recharge": 1.2,
@@ -814,9 +814,9 @@
  {
   "id": "javeline_de_jet",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "type_degats": "perçant",
-  "degats": 233.0,
+  "degats": 126.0,
   "recharge": 1.4,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -835,7 +835,7 @@
  {
   "id": "trait_en_gerbe",
   "rarete": "peu_commune",
-  "prix": 250,
+  "prix": 400,
   "type_degats": "perçant",
   "degats": 124.0,
   "recharge": 1.2,
@@ -855,9 +855,9 @@
  {
   "id": "fleche_marquante",
   "rarete": "peu_commune",
-  "prix": 270,
+  "prix": 400,
   "type_degats": "perçant",
-  "degats": 170.1,
+  "degats": 100.0,
   "recharge": 1.0,
   "portee": 750,
   "ciblage": "plus_fort",
@@ -877,11 +877,11 @@
  {
   "id": "arc_de_remparts",
   "rarete": "rare",
-  "prix": 540,
+  "prix": 1000,
   "type_degats": "perçant",
-  "degats": 243.0,
+  "degats": 75.0,
   "recharge": 1.5,
-  "portee": 1250,
+  "portee": 1000,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -902,7 +902,7 @@
  {
   "id": "herse_de_pieux",
   "rarete": "rare",
-  "prix": 520,
+  "prix": 1000,
   "type_degats": "perçant",
   "degats": 224.6,
   "recharge": 2.4,
@@ -925,11 +925,11 @@
  {
   "id": "lance_epineuse",
   "rarete": "rare",
-  "prix": 530,
+  "prix": 1000,
   "type_degats": "perçant",
-  "degats": 667.8,
+  "degats": 360.0,
   "recharge": 1.8,
-  "portee": 1000,
+  "portee": 1250,
   "ciblage": "plus_fort",
   "effets": [
    {
@@ -948,11 +948,11 @@
  {
   "id": "carquois_en_rafale",
   "rarete": "rare",
-  "prix": 550,
+  "prix": 1000,
   "type_degats": "perçant",
-  "degats": 190.7,
+  "degats": 133.0,
   "recharge": 1.9,
-  "portee": 1000,
+  "portee": 750,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -973,9 +973,9 @@
  {
   "id": "mur_de_pointes",
   "rarete": "rare",
-  "prix": 510,
+  "prix": 1000,
   "type_degats": "perçant",
-  "degats": 269.3,
+  "degats": 66.0,
   "recharge": 2.2,
   "portee": 750,
   "ciblage": "plus_proche",
@@ -995,7 +995,7 @@
  {
   "id": "couronne_de_pointes",
   "rarete": "epique",
-  "prix": 1100,
+  "prix": 2000,
   "type_degats": "perçant",
   "degats": 176.0,
   "recharge": 0.6,
@@ -1023,11 +1023,11 @@
  {
   "id": "faucille_a_ressort",
   "rarete": "commune",
-  "prix": 120,
+  "prix": 100,
   "type_degats": "tranchant",
-  "degats": 24.3,
+  "degats": 28.0,
   "recharge": 1.4,
-  "portee": 500,
+  "portee": 1000,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -1040,11 +1040,11 @@
  {
   "id": "rune_de_veille",
   "rarete": "peu_commune",
-  "prix": 270,
+  "prix": 400,
   "type_degats": "magique",
-  "degats": 56.3,
+  "degats": 175.0,
   "recharge": 2.5,
-  "portee": 750,
+  "portee": 1250,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -1061,9 +1061,9 @@
  {
   "id": "eclat_siphonneur",
   "rarete": "peu_commune",
-  "prix": 250,
+  "prix": 400,
   "type_degats": "magique",
-  "degats": 227.5,
+  "degats": 78.0,
   "recharge": 1.3,
   "portee": 1000,
   "ciblage": "plus_fort",
@@ -1088,7 +1088,7 @@
  {
   "id": "lueur_vagabonde",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "type_degats": "magique",
   "degats": 66.7,
   "recharge": 1.1,
@@ -1108,9 +1108,9 @@
  {
   "id": "prisme_de_faille",
   "rarete": "rare",
-  "prix": 530,
+  "prix": 1000,
   "type_degats": "magique",
-  "degats": 678.4,
+  "degats": 336.0,
   "recharge": 1.6,
   "portee": 1250,
   "ciblage": "plus_fort",
@@ -1130,11 +1130,11 @@
  {
   "id": "orage_en_cage",
   "rarete": "rare",
-  "prix": 550,
+  "prix": 1000,
   "type_degats": "magique",
-  "degats": 146.7,
+  "degats": 450.0,
   "recharge": 3.0,
-  "portee": 1000,
+  "portee": 1250,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -1157,7 +1157,7 @@
  {
   "id": "couronne_d_etoiles",
   "rarete": "rare",
-  "prix": 540,
+  "prix": 1000,
   "type_degats": "magique",
   "degats": 146.9,
   "recharge": 1.7,
@@ -1182,7 +1182,7 @@
  {
   "id": "vasque_d_arcanes",
   "rarete": "rare",
-  "prix": 520,
+  "prix": 1000,
   "type_degats": "magique",
   "degats": 110.9,
   "recharge": 0.8,
@@ -1207,7 +1207,7 @@
  {
   "id": "nuee_d_etincelles",
   "rarete": "rare",
-  "prix": 550,
+  "prix": 1000,
   "type_degats": "magique",
   "degats": 264.0,
   "recharge": 1.8,
@@ -1231,7 +1231,7 @@
  {
   "id": "nova_celeste",
   "rarete": "epique",
-  "prix": 1150,
+  "prix": 2000,
   "type_degats": "magique",
   "degats": 776.3,
   "recharge": 3.0,
@@ -1261,9 +1261,9 @@
  {
   "id": "baril_a_retardement",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "type_degats": "siège",
-  "degats": 57.2,
+  "degats": 180.0,
   "recharge": 2.0,
   "portee": 750,
   "ciblage": "plus_proche",
@@ -1281,7 +1281,7 @@
  {
   "id": "maillet_de_rempart",
   "rarete": "peu_commune",
-  "prix": 270,
+  "prix": 400,
   "type_degats": "siège",
   "degats": 60.0,
   "recharge": 2.2,
@@ -1299,7 +1299,7 @@
  {
   "id": "catapulte_a_contrepoids",
   "rarete": "peu_commune",
-  "prix": 280,
+  "prix": 400,
   "type_degats": "siège",
   "degats": 291.8,
   "recharge": 3.0,
@@ -1319,9 +1319,9 @@
  {
   "id": "obusier_de_breche",
   "rarete": "rare",
-  "prix": 540,
+  "prix": 1000,
   "type_degats": "siège",
-  "degats": 164.2,
+  "degats": 240.0,
   "recharge": 3.0,
   "portee": 1250,
   "ciblage": "plus_fort",
@@ -1345,9 +1345,9 @@
  {
   "id": "braise_de_siege",
   "rarete": "rare",
-  "prix": 550,
+  "prix": 1000,
   "type_degats": "siège",
-  "degats": 154.8,
+  "degats": 780.0,
   "recharge": 4.0,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -1372,7 +1372,7 @@
  {
   "id": "ecrasement_de_tour",
   "rarete": "rare",
-  "prix": 520,
+  "prix": 1000,
   "type_degats": "siège",
   "degats": 150.0,
   "recharge": 1.8,
@@ -1394,9 +1394,9 @@
  {
   "id": "champ_de_ruines",
   "rarete": "rare",
-  "prix": 530,
+  "prix": 1000,
   "type_degats": "siège",
-  "degats": 209.8,
+  "degats": 1125.0,
   "recharge": 5.0,
   "portee": 750,
   "ciblage": "plus_proche",
@@ -1421,9 +1421,9 @@
  {
   "id": "salve_du_rempart",
   "rarete": "rare",
-  "prix": 550,
+  "prix": 1000,
   "type_degats": "siège",
-  "degats": 162.6,
+  "degats": 595.0,
   "recharge": 3.5,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -1447,7 +1447,7 @@
  {
   "id": "colosse_de_pierre",
   "rarete": "epique",
-  "prix": 1100,
+  "prix": 2000,
   "type_degats": "siège",
   "degats": 1640.0,
   "recharge": 4.0,
@@ -1477,7 +1477,7 @@
  {
   "id": "urne_des_ombres",
   "rarete": "peu_commune",
-  "prix": 270,
+  "prix": 400,
   "type_degats": "chaos",
   "degats": 178.2,
   "recharge": 4.0,
@@ -1497,11 +1497,11 @@
  {
   "id": "pacte_de_sang",
   "rarete": "peu_commune",
-  "prix": 250,
+  "prix": 400,
   "type_degats": "chaos",
-  "degats": 214.5,
+  "degats": 117.0,
   "recharge": 1.3,
-  "portee": 750,
+  "portee": 1000,
   "ciblage": "plus_fort",
   "effets": [
    {
@@ -1520,7 +1520,7 @@
  {
   "id": "engrenage_jumeau",
   "rarete": "peu_commune",
-  "prix": 260,
+  "prix": 400,
   "type_degats": "chaos",
   "degats": 143.0,
   "recharge": 1.5,
@@ -1537,11 +1537,11 @@
  {
   "id": "serment_brise",
   "rarete": "rare",
-  "prix": 520,
+  "prix": 1000,
   "type_degats": "chaos",
-  "degats": 553.3,
+  "degats": 280.0,
   "recharge": 1.4,
-  "portee": 1000,
+  "portee": 750,
   "ciblage": "plus_proche",
   "effets": [
    {
@@ -1559,7 +1559,7 @@
  {
   "id": "archere_fantome",
   "rarete": "rare",
-  "prix": 540,
+  "prix": 1000,
   "type_degats": "chaos",
   "degats": 342.0,
   "recharge": 5.0,
@@ -1579,7 +1579,7 @@
  {
   "id": "miroir_de_discorde",
   "rarete": "rare",
-  "prix": 550,
+  "prix": 1000,
   "type_degats": "chaos",
   "degats": 222.9,
   "recharge": 1.6,
@@ -1604,9 +1604,9 @@
  {
   "id": "coupe_d_oubli",
   "rarete": "rare",
-  "prix": 510,
+  "prix": 1000,
   "type_degats": "chaos",
-  "degats": 129.2,
+  "degats": 100.0,
   "recharge": 1.0,
   "portee": 500,
   "ciblage": "plus_proche",
@@ -1629,7 +1629,7 @@
  {
   "id": "legion_de_cendre",
   "rarete": "rare",
-  "prix": 530,
+  "prix": 1000,
   "type_degats": "chaos",
   "degats": 134.3,
   "recharge": 2.0,
@@ -1647,7 +1647,7 @@
  {
   "id": "tempete_de_malefices",
   "rarete": "epique",
-  "prix": 1150,
+  "prix": 2000,
   "type_degats": "chaos",
   "degats": 523.9,
   "recharge": 2.5,
@@ -1685,7 +1685,7 @@
   "rarete": "ancestrale",
   "prix": 3200,
   "type_degats": "tranchant",
-  "degats": 3072.0,
+  "degats": 1689.6,
   "recharge": 1.0,
   "portee": 1250,
   "ciblage": "plus_proche",
@@ -1707,7 +1707,7 @@
   "rarete": "ancestrale",
   "prix": 4400,
   "type_degats": "tranchant",
-  "degats": 704.0,
+  "degats": 387.2,
   "recharge": 1.0,
   "portee": 1250,
   "ciblage": "plus_proche",
@@ -1733,7 +1733,7 @@
   "rarete": "souveraine",
   "prix": 9000,
   "type_degats": "tranchant",
-  "degats": 5400.0,
+  "degats": 2970.0,
   "recharge": 2.0,
   "portee": 1250,
   "ciblage": "plus_fort",
@@ -1762,7 +1762,7 @@
   "rarete": "ancestrale",
   "prix": 3600,
   "type_degats": "perçant",
-  "degats": 1152.0,
+  "degats": 633.6,
   "recharge": 2.0,
   "portee": 1250,
   "ciblage": "plus_proche",
@@ -1786,7 +1786,7 @@
   "rarete": "ancestrale",
   "prix": 4800,
   "type_degats": "perçant",
-  "degats": 3072.0,
+  "degats": 1689.6,
   "recharge": 2.0,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -1809,7 +1809,7 @@
   "rarete": "souveraine",
   "prix": 8500,
   "type_degats": "perçant",
-  "degats": 2040.0,
+  "degats": 1122.0,
   "recharge": 0.6,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -1837,7 +1837,7 @@
   "rarete": "ancestrale",
   "prix": 3800,
   "type_degats": "magique",
-  "degats": 1710.1,
+  "degats": 983.3,
   "recharge": 2.0,
   "portee": 1250,
   "ciblage": "plus_fort",
@@ -1860,7 +1860,7 @@
   "rarete": "ancestrale",
   "prix": 4500,
   "type_degats": "magique",
-  "degats": 1157.2,
+  "degats": 665.4,
   "recharge": 2.5,
   "portee": 1250,
   "ciblage": "plus_proche",
@@ -1888,7 +1888,7 @@
   "rarete": "souveraine",
   "prix": 9500,
   "type_degats": "magique",
-  "degats": 9619.4,
+  "degats": 5531.1,
   "recharge": 3.0,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -1918,7 +1918,7 @@
   "rarete": "ancestrale",
   "prix": 3400,
   "type_degats": "siège",
-  "degats": 4460.8,
+  "degats": 2453.4,
   "recharge": 4.0,
   "portee": 1000,
   "ciblage": "plus_fort",
@@ -1940,7 +1940,7 @@
   "rarete": "ancestrale",
   "prix": 4200,
   "type_degats": "siège",
-  "degats": 1377.6,
+  "degats": 757.7,
   "recharge": 2.0,
   "portee": 1250,
   "ciblage": "plus_proche",
@@ -1960,7 +1960,7 @@
   "rarete": "souveraine",
   "prix": 10000,
   "type_degats": "siège",
-  "degats": 49200.0,
+  "degats": 27060.0,
   "recharge": 4.0,
   "portee": 1000,
   "ciblage": "plus_fort",
@@ -1986,7 +1986,7 @@
   "rarete": "ancestrale",
   "prix": 3000,
   "type_degats": "chaos",
-  "degats": 787.2,
+  "degats": 452.6,
   "recharge": 0.8,
   "portee": 500,
   "ciblage": "plus_proche",
@@ -2004,7 +2004,7 @@
   "rarete": "ancestrale",
   "prix": 4000,
   "type_degats": "chaos",
-  "degats": 1574.4,
+  "degats": 905.3,
   "recharge": 2.0,
   "portee": 1000,
   "ciblage": "plus_proche",
@@ -2029,7 +2029,7 @@
   "rarete": "souveraine",
   "prix": 8800,
   "type_degats": "chaos",
-  "degats": 3092.6,
+  "degats": 1778.3,
   "recharge": 3.0,
   "portee": 1250,
   "ciblage": "plus_proche",

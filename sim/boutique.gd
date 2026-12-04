@@ -17,6 +17,7 @@ var _nb_armes: int
 var _nb_amelios: int
 var _cout_depart: int
 var _increment: int
+var _remise_a_zero: bool = true
 ## Rareté → ids du catalogue (armes puis améliorations, dans l'ordre des fichiers).
 var _candidats: Array[PackedStringArray] = []
 
@@ -30,6 +31,9 @@ func _init(donnees: Donnees, rng: RandomNumberGenerator) -> void:
 	var relance: Dictionary = donnees.boutique["relance"]
 	_cout_depart = int(relance["cout_depart"])
 	_increment = int(relance["increment"])
+	# La map ne remet jamais le coût à zéro (calage du 01/12/2026) ; sans la clé, il revient à son
+	# départ à chaque manche, comme avant.
+	_remise_a_zero = bool(relance.get("remise_a_zero", true))
 	cout_relance = _cout_depart
 	for _r: int in Types.NOMS_RARETES.size():
 		_candidats.append(PackedStringArray())
@@ -42,8 +46,9 @@ func _init(donnees: Donnees, rng: RandomNumberGenerator) -> void:
 ## Les relances gratuites sont passées à `relancer` à chaque appel : la boutique ne les mémorise
 ## pas.
 func nouvelle_manche(manche: int, _relances_gratuites: int) -> void:
-	_relances_payees = 0
-	cout_relance = _cout_depart
+	if _remise_a_zero:
+		_relances_payees = 0
+		cout_relance = _cout_depart
 	tirer(manche)
 
 

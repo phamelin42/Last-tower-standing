@@ -20,10 +20,23 @@ const REVENUS_VISES := 30
 const BOOST_REVENU := 2.0
 ## La « bonne » stratégie investit dans l'économie jusqu'à cette manche, puis dans les dégâts.
 const MANCHES_ECONOMIE := 8
-const MANCHE_DEFENSE := 14
 const ARMES_VISEES := 8
 ## Le joueur « raisonnable » ne bâtit pas un arsenal complet : il s'arrête à ce nombre d'armes.
 const ARMES_VISEES_RAISONNABLE := 6
+## Calage sur la map (Phil, 02/12/2026 : « C », le robot « bonne » joue comme un bon humain). Sous
+## l'économie et la courbe de la map, mesuré sur les graines 1 à 10 (docs/equilibrage.md) :
+## - plus de plafond d'arsenal : toute arme au rendement positif s'achète (médiane 14 à 20) ;
+## - tout le surplus part en relances, dès la première manche ;
+## - le revenu garde sa valeur jusqu'à `MANCHES_REVENU` (le placer en dégâts plus tôt coûte) ;
+## - les améliorations de survie ne valent rien : la tour tombe sous le nombre, pas par l'usure.
+const ARMES_VISEES_BONNE := 90
+const MANCHES_REVENU := 30
+const POIDS_SURVIE_BONNE := 0.0
+## À l'approche du boss (5 000 dégâts par coup, qui montent à chaque coup), la survie compte à
+## nouveau : à partir de cette manche les PV, l'armure et le bouclier de mana valent `POIDS_BOSS`.
+const MANCHE_PREPARATION_BOSS := 28
+const POIDS_BOSS := 10.0
+const VALEUR_MANA := 0.5
 ## Avant l'économie, la « bonne » stratégie s'arme : une tour sans arme ne tient pas la manche 6.
 const ARMES_MINIMUM_BONNE := 3
 ## La « bonne » ne monte une arme que si son débit atteint ce rapport de celui de sa meilleure arme
@@ -79,10 +92,9 @@ static func _veut_relancer(nom: String, v: VueArene, fin_de_manche: bool) -> boo
 	# On ne relance que pour dépenser un surplus, pas pour brûler l'or d'un achat futur.
 	if v.argent < v.cout_relance + RESERVE * 2:
 		return false
-	# Une tour qui relance voit plus d'offres et achète plus d'améliorations : dès la manche de
-	# défense, la « bonne » dépense tout son surplus en relances, comme « raisonnable » qui n'a
-	# jamais assez d'armes pour s'arrêter (T12.9, mesure à 3 000 s de boss).
-	if nom == BONNE and v.manche >= MANCHE_DEFENSE:
+	# Une tour qui relance voit plus d'offres et achète plus d'améliorations : la « bonne » dépense
+	# tout son surplus en relances (T12.9 ; calage du 02/12 : dès la première manche).
+	if nom == BONNE:
 		return true
 	return fin_de_manche or v.armes.size() < ARMES_VISEES
 
@@ -124,7 +136,11 @@ static func _valeur_offre(
 ) -> float:
 	var prix := float(maxi(int(offre["prix"]), 1))
 	if int(offre["genre"]) == Types.Genre.ARME:
-		var visees := ARMES_VISEES_RAISONNABLE if nom == RAISONNABLE else ARMES_VISEES
+		var visees := ARMES_VISEES
+		if nom == RAISONNABLE:
+			visees = ARMES_VISEES_RAISONNABLE
+		elif nom == BONNE:
+			visees = ARMES_VISEES_BONNE
 		var possedee := _niveau_de(v, str(offre["id"])) > 0
 		# Arsenal plein : seul un niveau de plus d'une arme déjà portée reste intéressant (D23).
 		var a: Dictionary = d.armes[str(offre["id"])]
@@ -215,7 +231,9 @@ static func _valeur_amelioration(
 	a: Dictionary, types_possedes: PackedInt32Array, nom: String, manche: int
 ) -> float:
 	var total := 0.0
-	var defense := 3.0 if nom == BONNE and manche >= MANCHE_DEFENSE else 1.0
+	var defense := 1.0
+	if nom == BONNE:
+		defense = POIDS_BOSS if manche >= MANCHE_PREPARATION_BOSS else POIDS_SURVIE_BONNE
 	var effets: Array = a["effets"]
 	for entree: Variant in effets:
 		var effet: Dictionary = entree
@@ -235,6 +253,8 @@ static func _valeur_amelioration(
 				total += val * 30.0
 			"pv_max":
 				total += val * 0.12 * defense
+			"mana_max":
+				total += val * VALEUR_MANA * defense
 			"regen":
 				total += val * 5.0 * defense
 			"armure":
@@ -263,5 +283,5 @@ static func _valeur_amelioration(
 ## L'économie ne vaut quelque chose que tôt ; la « bonne » stratégie la privilégie.
 static func _valeur_revenu(nom: String, manche: int) -> float:
 	if nom == BONNE:
-		return 25.0 if manche < MANCHE_DEFENSE else 2.0
+		return 25.0 if manche < MANCHES_REVENU else 2.0
 	return 6.0 if manche < 15 else 1.5

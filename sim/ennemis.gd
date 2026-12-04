@@ -73,6 +73,16 @@ var siphon_vie: PackedFloat32Array = PackedFloat32Array()
 var siphon_vie_t: PackedFloat32Array = PackedFloat32Array()
 ## 1 une fois que les épines de la tour ont déjà frappé cet ennemi (`epines_premier_coup`).
 var renvoye: PackedByteArray = PackedByteArray()
+## Croissance par coup donné à la tour (calage sur la map) : les dégâts de l'ennemi sont multipliés
+## par `par_coup` et le délai entre deux coups par `accel_coup` (jamais sous un pas de simulation).
+## 1 : aucune croissance.
+var par_coup: PackedFloat32Array = PackedFloat32Array()
+var accel_coup: PackedFloat32Array = PackedFloat32Array()
+## Part des dégâts qui passe : la map divise ce que les ennemis encaissent (×0,9 par manche dès la
+## 21e). Posé par l'arène à chaque manche, il vaut pour tous les ennemis vivants, boss compris.
+var degats_subis: float = 1.0
+## Facteur par seconde sur les dégâts de tous les ennemis (la map : ×1,01 puis ×1,03, ×1,05).
+var par_seconde: float = 1.0
 
 var _donnees: Donnees
 var _table_efficacite: Array
@@ -90,6 +100,8 @@ var _repousse_max: float
 ## de plus (D25 : l'immunité vaut pour tous, plus seulement pour le boss).
 var _immunite_boss: float
 var _rayon_spawn: float
+## Plus court délai entre deux coups d'un ennemi qui accélère : un pas de simulation.
+var _pas_min_intervalle: float
 ## Ce que les siphons ont versé pendant le pas en cours (remis à zéro par `avancer`).
 var _siphon_mana_pas: float = 0.0
 var _siphon_vie_pas: float = 0.0
@@ -137,6 +149,7 @@ func _init(donnees: Donnees) -> void:
 	_repousse_max = float(repousse["distance_max"])
 	_immunite_boss = float((donnees.partie["controle_boss"] as Dictionary)["immunite_s"])
 	_rayon_spawn = float(donnees.partie["rayon_spawn"])
+	_pas_min_intervalle = float(donnees.partie["pas_s"])
 
 
 ## Identifiant stable et croissant, jamais réutilisé ; -1 (sans consommer d'identifiant) si
@@ -201,7 +214,19 @@ func ajouter(
 	siphon_vie.append(0.0)
 	siphon_vie_t.append(0.0)
 	renvoye.append(0)
+	par_coup.append(1.0)
+	accel_coup.append(1.0)
 	return id
+
+
+## Croissance par coup de l'ennemi `id` : voir `par_coup` et `accel_coup`. Un facteur non fini ou
+## négatif vaut 1 (aucune croissance).
+func definir_croissance_par_coup(id: int, facteur_degats: float, facteur_delai: float) -> void:
+	var i := indice_de(id)
+	if i < 0:
+		return
+	par_coup[i] = facteur_degats if facteur_degats > 0.0 and is_finite(facteur_degats) else 1.0
+	accel_coup[i] = facteur_delai if facteur_delai > 0.0 and is_finite(facteur_delai) else 1.0
 
 
 ## -1 si l'identifiant est inconnu ou purgé.
@@ -250,7 +275,7 @@ func infliger(i: int, montant: float, type_degats: int) -> float:
 			efficacite = _eff_plat[type_degats * _eff_armures + genre_armure]
 	else:
 		efficacite = Combat.efficacite(_table_efficacite, type_degats, genre_armure)
-	var apres := minf(montant * (1.0 + vuln), DEGATS_MAX) * efficacite
+	var apres := minf(montant * (1.0 + vuln), DEGATS_MAX) * efficacite * degats_subis
 	var reels := minf(apres, pv[i])
 	pv[i] -= apres
 	if pv[i] <= 0.0:
@@ -558,9 +583,12 @@ func avancer(
 	_siphon_vie_pas = 0.0
 	var vit_mult := mult_vitesse if mult_vitesse > 0.0 and is_finite(mult_vitesse) else 0.0
 	var deg_mult := mult_degats if mult_degats > 0.0 and is_finite(mult_degats) else 0.0
+	var croissance_pas := pow(par_seconde, dt) if par_seconde != 1.0 else 1.0
 	for i: int in _n:
 		if mort[i] != 0:
 			continue
+		if croissance_pas != 1.0:
+			degats[i] *= croissance_pas
 		var bits: int = statuts[i]
 		# L'immunité n'a pas de bit : son minuteur avance seul.
 		if bits != 0 or etourdi[i] < 0.0:
@@ -607,6 +635,9 @@ func avancer(
 			# `+=` : le reste du pas (cd ≤ 0) compte pour le coup suivant ; `= intervalle` le perdait et
 			# ralentissait la cadence réelle sous celle des données.
 			cd += intervalle[i]
+			degats[i] *= par_coup[i]
+			if accel_coup[i] != 1.0:
+				intervalle[i] = maxf(intervalle[i] * accel_coup[i], _pas_min_intervalle)
 		attaque_cd[i] = maxf(cd, 0.0)
 	resultat["degats_tour"] = degats_tour
 	resultat["siphon_mana"] = _siphon_mana_pas
@@ -778,9 +809,13 @@ func _copier(de: int, vers: int) -> void:
 	siphon_vie[vers] = siphon_vie[de]
 	siphon_vie_t[vers] = siphon_vie_t[de]
 	renvoye[vers] = renvoye[de]
+	par_coup[vers] = par_coup[de]
+	accel_coup[vers] = accel_coup[de]
 
 
 func _redimensionner(n: int) -> void:
+	par_coup.resize(n)
+	accel_coup.resize(n)
 	ids.resize(n)
 	famille.resize(n)
 	pos.resize(n)

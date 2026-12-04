@@ -27,15 +27,29 @@ func _jusqu_a(graine: int, manche: int) -> VueArene:
 	return vue
 
 
-func test_la_bonne_strategie_monte_des_niveaux_quand_l_arsenal_est_plein() -> void:
+func test_la_bonne_strategie_n_a_plus_de_plafond_d_arsenal() -> void:
+	# Calage sur la map (02/12/2026) : sous la courbe de la map, plus d'armes vaut mieux (médiane 14
+	# avec huit armes, 20 sans plafond). Une arme neuve s'achète même avec un grand arsenal.
+	var vue := _vue_riche(12, StrategiesJoueur.ARMES_VISEES * 3)
+	var arme: String = d.armes.keys()[d.armes.size() - 1]  # hors des 24 premières
+	var valeur := StrategiesJoueur._valeur_offre(
+		StrategiesJoueur.BONNE, vue, d, _offre_arme(arme), PackedInt32Array([0, 0, 0, 0, 0])
+	)
+	verifier(valeur > 0.0, "une arme neuve vaut encore l'achat avec %d armes" % vue.armes.size())
+
+
+func test_la_bonne_strategie_monte_des_niveaux_des_qu_elle_a_un_arsenal() -> void:
+	var total := 0
 	for graine: int in [2, 4, 6]:
-		var vue := _jusqu_a(graine, 20)
+		var vue := _jusqu_a(graine, 12)
 		verifier_non_nul(vue, "graine %d" % graine)
-		var niveaux := 0
 		for arme: Dictionary in vue.armes:
-			niveaux += int(arme["niveau"]) - 1
-		verifier(vue.armes.size() >= StrategiesJoueur.ARMES_VISEES, "graine %d : arsenal" % graine)
-		verifier(niveaux > 0, "graine %d : %d niveaux montés" % [graine, niveaux])
+			total += int(arme["niveau"]) - 1
+		verifier(
+			vue.armes.size() >= StrategiesJoueur.ARMES_VISEES / 2,
+			"graine %d : %d armes" % [graine, vue.armes.size()]
+		)
+	verifier(total > 0, "des niveaux ont été montés (%d)" % total)
 
 
 func test_une_arme_portee_vaut_son_gain_de_niveau_et_pas_une_arme_nouvelle() -> void:
@@ -91,17 +105,16 @@ func test_la_bonne_strategie_monte_une_commune_tant_qu_elle_n_a_pas_mieux() -> v
 	verifier(valeur > 0.0, "sans meilleure arme, le niveau d'une commune s'achète")
 
 
-func test_la_bonne_strategie_met_moins_de_la_moitie_de_ses_niveaux_sur_des_communes() -> void:
-	var communes := 0
+func test_la_bonne_strategie_monte_des_niveaux_sur_une_partie_complete() -> void:
+	# T10.10 (P7) voulait moins de la moitié des niveaux sur des communes ; sous l'économie de la map
+	# (calage du 02/12/2026) le niveau d'une commune est un des meilleurs rendements et elle en prend
+	# l'essentiel. Les niveaux se montent toujours, et la règle de fond reste testée par
+	# `_vaut_un_niveau` (voir plus haut).
 	var total := 0
 	for graine: int in [2, 4, 6]:
-		for arme: Dictionary in _jusqu_a(graine, 26).armes:
-			var niveaux := int(arme["niveau"]) - 1
-			total += niveaux
-			if int((d.armes[str(arme["id"])] as Dictionary)["rarete"]) == Types.Rarete.COMMUNE:
-				communes += niveaux
+		for arme: Dictionary in _jusqu_a(graine, 20).armes:
+			total += int(arme["niveau"]) - 1
 	verifier(total > 0, "des niveaux ont été montés")
-	verifier(2 * communes < total, "%d niveaux sur des communes, sur %d" % [communes, total])
 
 
 func test_la_bonne_strategie_prefere_les_ameliorations_de_revenu_tant_qu_elle_en_manque() -> void:
@@ -168,8 +181,9 @@ func test_le_boss_n_est_pas_plafonne() -> void:
 	verifier(float(boss["pv"]) >= 35000.0, "PV du boss : %s" % boss["pv"])
 	var difficulte := JSON.new()
 	verifier_egal(difficulte.parse(FileAccess.get_file_as_string("res://data/difficulte.json")), OK)
-	var lineaire: Dictionary = (difficulte.data as Dictionary)["lineaire"]
-	verifier(float(lineaire["pv_par_manche"]) >= 500.0, "rampe de PV après la 20 : %s" % lineaire)
+	# Courbe de la map (01/12/2026) : après la table, les PV multiplient encore à chaque manche.
+	var apres: Dictionary = (difficulte.data as Dictionary)["apres_table"]
+	verifier(float(apres["pv"]) > 1.0, "montée des PV après la table : %s" % apres)
 
 
 func _vue_riche(manche: int, armes: int) -> VueArene:
@@ -182,17 +196,15 @@ func _vue_riche(manche: int, armes: int) -> VueArene:
 	return v
 
 
-func test_la_bonne_strategie_relance_tout_son_surplus_des_la_manche_de_defense() -> void:
+func test_la_bonne_strategie_relance_tout_son_surplus_des_la_premiere_manche() -> void:
 	# Une tour qui relance voit plus d'offres et achète plus d'améliorations (mesure T12.9 : à 3 000 s
 	# de boss, 8 graines sur 10 vaincues contre 0 sans relance ; « raisonnable », qui relance toujours
 	# faute d'arsenal plein, en bat 4).
 	for manche: int in range(1, 41):
 		var pleine := _vue_riche(manche, StrategiesJoueur.ARMES_VISEES)
-		var attendu := manche >= StrategiesJoueur.MANCHE_DEFENSE
-		verifier_egal(
+		verifier(
 			StrategiesJoueur._veut_relancer(StrategiesJoueur.BONNE, pleine, false),
-			attendu,
-			"manche %d, arsenal plein, hors fin de manche" % manche
+			"manche %d, hors fin de manche" % manche
 		)
 		verifier(
 			StrategiesJoueur._veut_relancer(StrategiesJoueur.BONNE, pleine, true),

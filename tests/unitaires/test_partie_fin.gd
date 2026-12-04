@@ -28,7 +28,7 @@ func _brancher(p: Partie) -> void:
 func _donnees_rapides() -> Donnees:
 	return (
 		AidesPartie
-		. donnees(
+		. donnees_de_banc(
 			{
 				"partie.json":
 				[
@@ -45,7 +45,7 @@ func _donnees_rapides() -> Donnees:
 func _donnees_victoire() -> Donnees:
 	return (
 		AidesPartie
-		. donnees(
+		. donnees_de_banc(
 			{
 				"partie.json":
 				[
@@ -65,7 +65,7 @@ func _donnees_victoire() -> Donnees:
 func _donnees_tomber() -> Donnees:
 	return (
 		AidesPartie
-		. donnees(
+		. donnees_de_banc(
 			{
 				"partie.json":
 				[
@@ -196,7 +196,7 @@ func test_un_joueur_gagne_pendant_qu_un_autre_est_encore_en_vie() -> void:
 
 
 func test_deux_joueurs_qui_meurent_au_meme_pas_sont_classes_par_id() -> void:
-	var d := AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1.0]]})
+	var d := AidesPartie.donnees_de_banc({"partie.json": [[["tour", "pv"], 1.0]]})
 	var p := Partie.new(d, AidesPartie.config(GRAINE))
 	_brancher(p)
 	p.ajouter_joueur(5, "Arrivé premier")
@@ -225,7 +225,7 @@ func _verifier_deux_morts(p: Partie, pas_de_mort: Array[int]) -> void:
 
 
 func test_en_solo_pas_de_dernier_rempart() -> void:
-	var d := AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1.0]]})
+	var d := AidesPartie.donnees_de_banc({"partie.json": [[["tour", "pv"], 1.0]]})
 	var p := AidesPartie.partie(d, GRAINE, 1)
 	_brancher(p)
 	var fin := _jouer_jusqu(p, func() -> bool: return p.est_terminee())
@@ -338,7 +338,7 @@ func test_intentions_d_un_id_inconnu_ou_mort_sont_refusees_sans_exception() -> v
 
 
 func test_intentions_avant_le_demarrage() -> void:
-	var p := Partie.new(AidesPartie.donnees(), AidesPartie.config(GRAINE))
+	var p := Partie.new(AidesPartie.donnees_de_banc(), AidesPartie.config(GRAINE))
 	p.ajouter_joueur(1, "Ali")
 	verifier_egal(p.intention_acheter(1, 0), Types.Resultat.MAUVAISE_PHASE)
 	verifier_egal(p.intention_acheter(2, 0), Types.Resultat.ARENE_MORTE)

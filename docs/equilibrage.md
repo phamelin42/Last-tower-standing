@@ -487,3 +487,137 @@ Le robot « raisonnable » ne change pas. Moins de niveaux et plus d'armes (9 à
 145 s), moyens 4 (24 s) et 7 (212 s), pauvres 31 (3 revenus, manche 8), 17 (10 revenus, manche 26) et 16 (manche 30). Rejeu complet :
 6 conformes, `GARDE` à `true`. Deux essais écartés : un gain de niveau réel (la cadence plafonne au niveau 16, le gain grandit ensuite)
 fait gagner les armes déjà montées, donc les communes (92 %, D17 cassée) ; la même règle sans la porte de l'arsenal plein, voir plus haut.
+
+## Calage sur la map (Phil, 01/12/2026, lot 14)
+
+Décisions de Phil : la règle « chiffres originaux » est levée (#207) ; la courbe de difficulté de la map, exponentielle, remplace la
+progression linéaire de D25 (1A) ; nos ajouts de fin de partie restent au-dessus des quatre paliers de la map (2A) : raretés
+ancestrale et souveraine, armes et améliorations tardives, D24. Les noms, les textes et les graphismes restent les nôtres ; ni le
+fichier de la map ni ses données brutes ne sont dans le dépôt, seulement nos valeurs calculées dans `data/*.json`.
+
+### Méthode
+
+1. **Correspondance** : chaque élément de la map est associé à un élément de notre catalogue par palier de prix (rareté), type de dégâts,
+   puis ressemblance de mécanique (ciblage, statuts, classe de portée, cadence) ; affectation optimale par palier et par type. Un
+   appariement faible (mécanique trop différente) ou une arme dont les dégâts dépendent du mana, des PV ou des améliorations ne reprend
+   que le prix du palier.
+2. **Un facteur fixe par grandeur**, puis calcul de nos valeurs. Aucun chiffre n'est ajusté à la main pour « faire gagner » le robot.
+
+| Grandeur | Facteur | Choix                                                                                                                                                    |
+| -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PV       | ×0,2    | l'échelle où nos armes de départ (≈ 21 DPS) valent déjà 0,2 fois celles de la map ; la tour passe de 1 000 à 300 PV, les ennemis à 60 ou 120 PV          |
+| Dégâts   | ×0,2    | même facteur que les PV : le rapport dégâts sur PV, donc le temps pour tuer et pour être tué, est celui de la map                                        |
+| Or       | ×0,2    | paliers de prix 100, 400, 1 000, 2 000 ; départ 1 000, revenu 10 or/s puis +1 or/s par manche, relance 50 puis +10 sans remise à zéro                    |
+| Temps    | ×1      | manche de 30 s, pas de 20 Hz, versement de 10 s (la map verse chaque seconde : montant ×10)                                                              |
+| Distance | ×1,083  | 1 300 / 1 200 (notre rayon d'apparition garde 1 300) : appliqué aux vitesses des ennemis, du chariot et du boss ; portées d'arme : même classe de portée |
+
+### Appliqué
+
+- **Économie** (`economie.json`, `boutique.json`) : départ, revenu par manche sur 41 lignes, primes de 2 et 4 or sans palier de manche,
+  chances de tirage de rareté recalculées manche par manche (la commune fixe de la boutique comprise), relance.
+- **Tour** (`partie.json`) : 300 PV, armure 0, aucune régénération.
+- **Efficacité** (`efficacite.json`) : la table de la map remplace la variante F (#191) : ×2 pour la bonne paire (tranchant contre
+  moyenne, perçant contre légère, magique contre lourde, siège contre fortifiée, l'armure « héros » de la map), ×1 partout ailleurs, chaos
+  neutre.
+- **Armes** (`armes.json`) : prix du palier ; DPS par cible de l'arme équivalente × 0,2, recharge conservée ; classe de portée de la map.
+  Les armes de fin de partie gardent leurs ratios de Phil (1,2 × ancestrale, 1,5 × souveraine le rendement de la meilleure épique du
+  type, `test_armes_tardives`) : le prix de l'épique a doublé, leurs dégâts ont baissé d'autant.
+- **Améliorations** (`ameliorations.json`) : prix et rareté du palier de la map, valeurs en pourcentage reprises telles quelles, valeurs
+  plates ×0,2 (PV, régénération, bouclier de mana, or par versement). Fin de partie : les paliers de dégâts gardent leurs rapports 1,2 et
+  1,5 à l'épique ; les quatre ancestrales D24 passent de 2 000 à 3 000 or pour rester au-dessus de l'épique. Plafond du produit des dégâts
+  (`facteur_degats_max`) de ×20 à ×50 : toutes les améliorations appariées ensemble donnent ×32.
+- **Ennemis** (`ennemis.json`) : PV, dégâts, prime, vitesse et cadence de l'ennemi équivalent ; les paliers de couleur ne changent plus
+  les chiffres (les huit habillages de la map sont identiques). Chariot d'or aux manches 13 et 25, sans PV de manche. Boss : 4 000 000 PV,
+  5 000 dégâts toutes les 0,5 s, sans multiplicateur de manche.
+- **Courbe de difficulté** (`difficulte.json`) : 41 lignes (PV ×4,45 à la manche 10, ×25 à la 20, ×333 à la 30 ; dégâts ×3,85, ×30,
+  ×396 ; vitesse +10 % par manche au début ; résistance au contrôle jusqu'à 0,1), puis un facteur par manche (`apres_table`). Les
+  accélérations par temps de partie (ajout de T8.8) sont retirées : la map n'en a pas.
+- **Mécaniques ajoutées en TDD** (`sim/`) : groupes d'apparition de 1 à 4 ennemis (22/15 en moyenne, `apparition_groupes`) et plancher
+  de 0,4 s ; dégâts subis par les ennemis ×0,9 par manche dès la 21e (`degats_subis`) ; dégâts ennemis multipliés à chaque coup donné à
+  la tour (`par_coup`) et à chaque seconde (`par_seconde`) ; boss dont les dégâts ×1,1 et le délai ×0,98 à chaque coup ; manches du chariot
+  (`convoi.manches`) ; coût de relance sans remise à zéro (`relance.remise_a_zero`).
+
+### Non appliqué
+
+- Pointes (16 améliorations de la map, valeurs plates de dégâts renvoyés) : notre stat est un ratio, sans conversion honnête.
+- Bouclier de mana qui se recharge de 5 % par seconde, relances gratuites de départ et bonus par palier de temps, préparation de 60 s
+  (probable, non confirmée), durée de vie de 18 s du chariot (il atteint la tour en 16 s à sa vitesse), Death Revenant.
+- Effets secondaires des améliorations appariées (régénération en plus des PV, puissance critique, etc.) : un effet par amélioration, comme le
+  veulent les tests de catalogue.
+- Équité des types (#191) : plus un objectif. Le siège de la map frappe nettement plus fort (+85 à +96 % de la moyenne géométrique des
+  cinq types, pondéré par armure), le perçant et le chaos moins (−19 à −35 %) ; `test_equite_types_degats` ne garde plus qu'un écart grossier
+  (×0,4 à ×2,5).
+- Le rendement par or ne croît plus avec la rareté (c'est celui de la map : la rareté achète zone et effets) ; `test_contenu` garde un
+  rapport de 1 à 5 entre paliers.
+
+### Mesures, robot « bonne » (`tools/scenarios_difficulte.gd`)
+
+| Mesure                                   | Avant (`main`, 64035fa)       | Après le calage                                      |
+| ---------------------------------------- | ----------------------------- | ---------------------------------------------------- |
+| Boss vaincu en 600 s ou moins            | 7 sur 10 (graines 1 à 10)     | **0 sur 10, 0 sur 50**                               |
+| Tour tombée avant le boss                | 3 sur 10 (manches 27, 27, 26) | **10 sur 10, 50 sur 50**                             |
+| Manche de la mort, graines 1 à 10        | 26 et 27 pour les 3 morts     | 11, 20, 14, 15, 9, 9, 11, 21, 17, 11 (minimum **9**) |
+| Manche de la mort, 50 graines            | non rejouée                   | minimum 8, médiane 15, maximum 29                    |
+| Morts avant la manche 20                 | 0 sur 10                      | 8 sur 10 ; 42 sur 50                                 |
+| Garde-fou « boss atteint sans victoire » | 0 %                           | 0 % (le boss n'est jamais atteint)                   |
+| D16 : « passive »                        | manche 3                      | manche 2 (tenue : « au plus tard à la manche 3 »)    |
+| D17 : « bonne », aucune mort avant la 20 | tenue                         | **rompue** (manche 9 au plus tôt)                    |
+
+Ce que le calage fait : la courbe de la map est conçue pour tuer tous les joueurs sauf un (dernier survivant, boss après la manche 30).
+Appliquée au robot « bonne » par un facteur fixe, elle le tue entre les manches 8 et 29 sans qu'il atteigne le boss. Décomposition
+(graines 1 à 6, manche atteinte) : réel 11, 20, 14, 15, 9, 9 ; sans montée par coup 15, 21, 14, 15, 9, 16 ; sans montée par seconde, sans
+dégâts subis ou avec une tour de 1 000 PV : inchangé ; sans groupes d'apparition 11, 17, 14, 13, 12, 11. **Ce n'est donc ni la tour, ni les
+mécaniques ajoutées** : c'est la courbe de PV et de dégâts elle-même contre l'arsenal que le robot réunit avec l'économie de la map. À titre
+d'essai (non appliqué), comprimer PV, dégâts et vitesse de la courbe à la puissance 0,5 donne 31, 31, 20, 31, 21, 31 (le boss est atteint 4
+fois sur 6), à la puissance 0,7 : 15, 31, 25, 17, 12, 16.
+
+### Décision de Phil du 02/12/2026 : « B et C » (D26)
+
+> « B et C » : B, on garde la courbe exacte de la map et D17 (« aucune mort de bonne avant la manche 20 ») est levée, le jeu devient une
+> survie à la manière de la map ; C, on renforce le robot de mesure « bonne » pour qu'il joue comme un bon humain.
+
+D26 est écrite dans `docs/superpowers/specs/2026-11-25-retours-partie-design.md`. Ce qui est levé est la cible de mesure attachée à D17 ; la montée
+continue de D17 (PV et dégâts strictement croissants à chaque manche) reste vraie et testée.
+
+**Le robot « bonne » renforcé** (`tests/outils/strategies_joueur.gd`, rien ne change dans `data/`), mesuré sur les graines 1 à 10 à chaque essai
+(médiane des manches atteintes) :
+
+| Essai                                                                                              | Médiane, graines 1 à 10       |
+| -------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Robot d'avant (après le calage)                                                                    | 12,5 (9 à 21)                 |
+| Épargne pour la meilleure offre (attendre un achat à 1 000 ou 2 000 or), bonus de rareté           | 9 : **écarté**                |
+| Survie valorisée plus tôt, bouclier de mana valorisé                                               | 11,5 à 12 : **écarté**        |
+| Survie sans poids (la tour tombe sous le nombre, pas par l'usure)                                  | 16                            |
+| + arsenal sans plafond (huit armes avant)                                                          | 20                            |
+| + revenu valorisé toute la partie, relance de tout le surplus dès la manche 1                      | 20,5, 3 boss atteints         |
+| + survie, mana et PV valorisés dès la manche 28 (le boss frappe à 5 000 et monte de 10 % par coup) | **20,5, 3 boss, 2 victoires** |
+
+Les niveaux d'arme ne changent presque rien (médiane 19 sans niveaux, 20 avec) ; le robot en monte beaucoup sur des communes, dont le niveau est un des
+meilleurs rendements de la map (les deux tests T10.10 sont réécrits en conséquence). Réserve en or plus haute ou nulle : pire.
+
+**Avant et après, robot « bonne »**
+
+| Mesure                             | Avant le calage (`main`, 64035fa) | Calage, robot d'avant (graines 1 à 10) | Calage, robot renforcé (graines 1 à 10) | Robot renforcé, 50 graines |
+| ---------------------------------- | --------------------------------- | -------------------------------------- | --------------------------------------- | -------------------------- |
+| Manche médiane atteinte            | 31 (7 victoires sur 10)           | 12,5                                   | **20,5**                                | **17**                     |
+| Boss atteint                       | 7 sur 10                          | 0                                      | 3                                       | 7 (14 %)                   |
+| Boss vaincu en 600 s ou moins      | 7 sur 10                          | 0                                      | 2                                       | 3 (6 %)                    |
+| Boss atteint, jamais vaincu        | 0                                 | 0                                      | 1                                       | 4 (8 %)                    |
+| Mort entre la manche 20 et le boss | 3 sur 10                          | 2                                      | 2                                       | 13 (26 %)                  |
+| Mort avant la manche 20            | 0                                 | 8                                      | 5                                       | 30 (60 %)                  |
+| D16 « passive »                    | manche 3                          | manche 2                               | manche 2                                | manche 2 (10 graines)      |
+
+Distribution des manches atteintes sur 50 graines (manche, nombre de graines) : 8 (2), 11 (3), 12 (5), 14 (3), 15 (4), 16 (6), 17 (4), 18 (2), 19 (1), 20 (2), 21 (1), 22 (5), 23 (1), 24 (2), 29 (2), 31 (7). Médiane 17.
+
+**Scénarios** (`ScenariosDifficulte`) : quatre issues, victoire sur le boss, boss atteint, mort après la manche 20 (manche 20 comprise) et mort avant. Les
+classes de tirage sont recalées (`QualiteTirage.SEUILS` : chanceux 25 bonnes armes, 8 bonnes améliorations, 40 revenus ; pauvre sous 26 revenus), et
+chacune admet les issues mesurées sur 50 graines : **chanceux** (7) : le boss est atteint, battu 3 fois sur 7 (victoire ou boss atteint) ; **moyen** (3) :
+mort après la 20 ; **pauvre** (40) : mort avant la 20 pour 30, après pour 10. Six scénarios, `GARDE` à `true` : 4 (chanceux, victoire, boss en 8 s),
+9 (chanceux, boss atteint), 21 et 37 (moyens, morts en manche 29), 10 (pauvre, manche 16) et 31 (pauvre, manche 21).
+
+**Garde-fou « boss atteint sans victoire »** (plafond 10 % des parties, Phil 01/12) : 8 % (4 sur 50), tenu. Il est presque vide de sens, parce que
+seules 7 parties sur 50 atteignent le boss ; proposition de remplaçant : « au moins la moitié des parties qui atteignent le boss le battent en
+600 s », aujourd'hui 3 sur 7 (43 %). Non appliqué, en attente de Phil.
+
+**Reste à l'équilibre actuel** : la victoire exige un tirage riche (au moins 27 bonnes armes, 41 revenus, 100 000 or gagnés) ; aucune graine sous
+100 000 or ne dépasse la manche 29.

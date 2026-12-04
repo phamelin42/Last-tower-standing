@@ -1,101 +1,57 @@
 extends CasDeTest
-## Les ennemis au corps à corps étaient trop lents (Phil, 25/11/2026) : chaque vitesse vaut au
-## moins une fois et demie celle d'avant. Les valeurs viennent de `data/ennemis.json` ; seules les
-## vitesses d'avant (la référence de ce test) sont écrites ici.
+## Vitesses des ennemis. Le retour de Phil du 25/11 (« trop lents », chaque vitesse au moins une
+## fois et demie celle d'avant) est remplacé par le calage sur la map (Phil, 01/12/2026) : tous
+## les ennemis marchent à la vitesse de la map (50, ramenée à nos pixels par le rapport des
+## distances 1300 / 1200), le chariot d'or à 75 et le boss à 200 ; ce qui les accélère est la
+## table de difficulté (+10 % par manche au début). Les valeurs viennent de `data/ennemis.json`.
 
-const FACTEUR := 1.5
-const EPSILON := 0.0001
-const VITESSES_AVANT: Dictionary = {
-	"torche": 75.0,
-	"paysan": 60.0,
-	"guerrier": 35.0,
-	"tonneau": 25.0,
-	"dynamite": 65.0,
-	"archer": 50.0
-}
-const MODELES_AU_CORPS_A_CORPS: Array[String] = ["torche", "paysan", "guerrier", "tonneau"]
-const VITESSE_CONVOI_AVANT := 45.0
-const VITESSE_BOSS_AVANT := 35.0
+const RAPPORT_DISTANCE := 1300.0 / 1200.0
+const EPSILON := 0.01
+## Vitesses de la map, avant le rapport des distances.
+const VITESSE_ENNEMIS_MAP := 50.0
+const VITESSE_CONVOI_MAP := 75.0
+const VITESSE_BOSS_MAP := 200.0
 
 var d: Donnees
-var brut: Dictionary
 
 
 func avant_chaque() -> void:
 	d = Donnees.charger()
-	brut = JSON.parse_string(FileAccess.get_file_as_string("res://data/ennemis.json"))
 
 
-func _modeles() -> Dictionary:
-	var par_id: Dictionary = {}
-	for m: Dictionary in brut["modeles"]:
-		par_id[String(m["id"])] = m
-	return par_id
-
-
-func test_chaque_famille_au_corps_a_corps_va_au_moins_aussi_vite_qu_avant_fois_1_5() -> void:
+func test_toute_famille_marche_a_la_vitesse_de_la_map() -> void:
 	verifier(d.familles.size() > 0, "des familles sont chargées")
 	for famille: Dictionary in d.familles:
-		var modele := String(famille["modele"])
-		if not modele in MODELES_AU_CORPS_A_CORPS:
-			continue
-		var minimum: float = float(VITESSES_AVANT[modele]) * FACTEUR
-		verifier(
-			float(famille["vitesse"]) >= minimum - EPSILON,
-			"%s : %s sous %s" % [famille["id"], famille["vitesse"], minimum]
+		verifier_proche(
+			float(famille["vitesse"]),
+			VITESSE_ENNEMIS_MAP * RAPPORT_DISTANCE,
+			EPSILON,
+			String(famille["id"])
 		)
 
 
-func test_toute_famille_le_convoi_et_le_boss_vont_au_moins_1_5_fois_plus_vite_qu_avant() -> void:
-	for famille: Dictionary in d.familles:
-		var minimum: float = float(VITESSES_AVANT[String(famille["modele"])]) * FACTEUR
-		verifier(
-			float(famille["vitesse"]) >= minimum - EPSILON,
-			"%s : %s sous %s" % [famille["id"], famille["vitesse"], minimum]
-		)
-	verifier(float(d.convoi["vitesse"]) >= VITESSE_CONVOI_AVANT * FACTEUR - EPSILON, "convoi")
-	verifier(float(d.boss["vitesse"]) >= VITESSE_BOSS_AVANT * FACTEUR - EPSILON, "boss")
+func test_le_convoi_et_le_boss_vont_a_la_vitesse_de_la_map() -> void:
+	verifier_proche(float(d.convoi["vitesse"]), VITESSE_CONVOI_MAP * RAPPORT_DISTANCE, EPSILON)
+	verifier_proche(float(d.boss["vitesse"]), VITESSE_BOSS_MAP * RAPPORT_DISTANCE, 0.1)
 
 
-func test_le_guerrier_reste_lent_mais_plus_rapide_qu_avant() -> void:
-	var modeles := _modeles()
-	var guerrier := float((modeles["guerrier"] as Dictionary)["vitesse"])
-	verifier(guerrier > float(VITESSES_AVANT["guerrier"]), "plus rapide qu'avant")
-	for id: String in MODELES_AU_CORPS_A_CORPS:
-		if id == "guerrier":
-			continue
-		var autre := float((modeles[id] as Dictionary)["vitesse"])
-		verifier(
-			guerrier < autre, "le Guerrier (%s) est plus lent que %s (%s)" % [guerrier, id, autre]
-		)
-
-
-func test_aucune_famille_n_est_la_plus_lente_sans_raison_ecrite() -> void:
-	# Les six modèles et le convoi : le plus lent est le seul à porter une raison de lenteur.
-	var vitesses: Dictionary = {}
-	var raisons: Dictionary = {}
-	for id: String in _modeles():
-		var m: Dictionary = _modeles()[id]
-		vitesses[id] = float(m["vitesse"])
-		raisons[id] = String(m["raison_lenteur"])
-	vitesses["convoi"] = float(d.convoi["vitesse"])
-	raisons["convoi"] = ""
-	var plus_lent := ""
-	for id: String in vitesses:
-		if plus_lent == "" or float(vitesses[id]) < float(vitesses[plus_lent]):
-			plus_lent = id
-	verifier_egal(plus_lent, "guerrier", "le plus lent")
-	for id: String in raisons:
-		var attendu_vide := id != plus_lent
-		verifier_egal(String(raisons[id]).is_empty(), attendu_vide, "raison de lenteur de %s" % id)
-	var modeles := _modeles()
-	verifier(
-		(
-			float((modeles["tonneau"] as Dictionary)["vitesse"])
-			>= float((modeles["guerrier"] as Dictionary)["vitesse"])
-		),
-		"le Tonneau n'est pas plus lent que le Guerrier"
+func test_aucun_modele_ne_porte_de_raison_de_lenteur_puisqu_aucun_n_est_plus_lent() -> void:
+	var brut: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://data/ennemis.json")
 	)
+	for modele: Dictionary in brut["modeles"]:
+		verifier(String(modele["raison_lenteur"]).is_empty(), String(modele["id"]))
+
+
+func test_la_vitesse_monte_a_chaque_manche_de_la_table() -> void:
+	for manche: int in range(1, 41):
+		verifier(
+			(
+				float(Planning.multiplicateurs(d, manche + 1, 0.0)["vitesse"])
+				> float(Planning.multiplicateurs(d, manche, 0.0)["vitesse"])
+			),
+			"manche %d" % manche
+		)
 
 
 func test_un_ennemi_avance_de_vitesse_fois_multiplicateur_par_seconde() -> void:

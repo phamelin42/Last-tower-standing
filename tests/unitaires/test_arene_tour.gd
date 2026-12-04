@@ -12,7 +12,7 @@ var d: Donnees
 
 
 func avant_chaque() -> void:
-	d = Donnees.charger()
+	d = AidesPartie.donnees_de_banc()
 
 
 # --- Aides -------------------------------------------------------------------------------------
@@ -48,7 +48,7 @@ func _avec_amelioration(a: Arene, id: String, nombre: int) -> void:
 
 func test_l_armure_de_la_tour_reduit_chaque_attaque() -> void:
 	for armure: float in [0.0, 20.0, 1000.0]:
-		d = Donnees.charger()
+		d = AidesPartie.donnees_de_banc()
 		d.partie["tour"]["armure"] = armure
 		var a := Arene.new(d, GRAINE)
 		_ennemi(a, Vector2(100, 0), 100.0, 40.0, 0.01)
@@ -140,10 +140,11 @@ func test_esquive_moyenne_evite_une_part_des_attaques() -> void:
 
 func test_la_regeneration_soigne_par_seconde() -> void:
 	var a := Arene.new(d, GRAINE)
-	_avec_amelioration(a, "mousse_de_guerison", 2)  # 3 PV/s
+	_avec_amelioration(a, "mousse_de_guerison", 2)
+	var par_seconde := 2.0 * float(d.ameliorations["mousse_de_guerison"]["effets"][0]["valeur"])
 	a.pv = 500.0
 	_avancer(a, 40)  # 2 s
-	verifier_proche(_vue(a).tour_pv, 506.0, 0.01)
+	verifier_proche(_vue(a).tour_pv, 500.0 + 2.0 * par_seconde, 0.01)
 
 
 func test_la_regeneration_ne_depasse_jamais_les_pv_max() -> void:
@@ -166,8 +167,9 @@ func test_acheter_des_pv_max_soigne_du_meme_montant() -> void:
 	}
 	a.pv = 400.0
 	verifier_egal(a.acheter(0), Types.Resultat.OK)
-	verifier_proche(_vue(a).tour_pv_max, 1300.0)
-	verifier_proche(_vue(a).tour_pv, 700.0, 0.0001, "+300 PV max, +300 PV")
+	var gain := float(d.ameliorations["fondations_de_pierre"]["effets"][0]["valeur"])
+	verifier_proche(_vue(a).tour_pv_max, 1000.0 + gain)
+	verifier_proche(_vue(a).tour_pv, 400.0 + gain, 0.0001, "PV max et PV gagnent le même montant")
 
 
 func test_la_regeneration_ne_depasse_pas_apres_une_baisse_des_pv_max() -> void:
@@ -188,7 +190,7 @@ func test_la_regeneration_ne_depasse_pas_apres_une_baisse_des_pv_max() -> void:
 
 func _boss_a_un_pv(a: Arene) -> void:
 	var mult := _mult()
-	mult["pv"] = 0.0001  # 2 PV
+	mult["pv"] = 2.0 / float(d.boss["pv"])  # 2 PV
 	a.demarrer_boss(mult)
 	a.ennemis.pos[0] = Vector2(80, 0)  # le boss attaque à distance : il s'arrête à sa portée (80)
 

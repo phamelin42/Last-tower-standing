@@ -25,6 +25,7 @@ func avant_chaque() -> void:
 					[["manche_s"], 6.0],
 					[["rayon_spawn"], 600.0],
 					[["spawn_intervalle_depart"], 0.3],
+					[["spawn_plancher"], 0.1],
 					[["tour", "pv"], 1.0e12],
 				],
 			}

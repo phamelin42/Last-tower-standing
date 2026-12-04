@@ -100,7 +100,8 @@ func _jouer(
 	if sortie != "":
 		var f := FileAccess.open(sortie, FileAccess.WRITE)
 		f.store_string(JSON.stringify(archive))
-	if not _resume(par_classe, brut):
+	# Six scénarios ne font pas une statistique : le plafond ne se juge que sur un tirage de graines.
+	if not _resume(par_classe, brut) and not verifier_attendu:
 		ecarts += 1
 	return 1 if ecarts > 0 else 0
 

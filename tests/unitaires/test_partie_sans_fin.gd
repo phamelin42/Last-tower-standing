@@ -18,7 +18,7 @@ func avant_chaque() -> void:
 func _donnees_abregees() -> Donnees:
 	return (
 		AidesPartie
-		. donnees(
+		. donnees_de_banc(
 			{
 				"partie.json":
 				[
@@ -89,7 +89,7 @@ func test_continuer_au_boss_non_vaincu_est_refuse() -> void:
 
 
 func test_un_joueur_mort_ne_peut_pas_continuer() -> void:
-	var d := AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1.0]]})
+	var d := AidesPartie.donnees_de_banc({"partie.json": [[["tour", "pv"], 1.0]]})
 	var p := AidesPartie.partie(d, GRAINE, 2)
 	verifier(
 		_jouer_jusqu(p, func() -> bool: return not bool(_globale(p, 1)["vivant"])),
@@ -267,7 +267,7 @@ func test_reproductible_avec_la_meme_graine() -> void:
 
 
 func test_les_multiplicateurs_croissent_strictement_au_dela_de_la_31() -> void:
-	var d := AidesPartie.donnees()
+	var d := AidesPartie.donnees_de_banc()
 	var plancher := float(d.difficulte["resistance_plancher"])
 	var temps := 900.0
 	var avant := Planning.multiplicateurs(d, 31, temps)

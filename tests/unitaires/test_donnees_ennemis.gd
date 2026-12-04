@@ -137,7 +137,9 @@ func test_la_classe_de_portee_est_coherente_avec_la_portee_d_attaque() -> void:
 				verifier(false, "%s : classe de portée inconnue" % f["id"])
 
 
-func test_la_force_croit_avec_le_palier() -> void:
+func test_le_palier_de_couleur_ne_change_que_l_apparence_et_l_entree() -> void:
+	# Calage sur la map (01/12/2026) : les huit habillages de la map ont les mêmes chiffres, la
+	# force vient de la manche (table de difficulté), plus du palier de couleur.
 	for m: Dictionary in _modeles():
 		var famille: Array[Dictionary] = _familles_du_modele(m["id"])
 		verifier_egal(famille.size(), _paliers().size(), m["id"])
@@ -145,9 +147,9 @@ func test_la_force_croit_avec_le_palier() -> void:
 			var avant := famille[k - 1]
 			var apres := famille[k]
 			var nom := "%s -> %s" % [avant["id"], apres["id"]]
-			verifier(apres["pv"] > avant["pv"], "%s : pv" % nom)
-			verifier(apres["degats"] > avant["degats"], "%s : dégâts" % nom)
-			verifier(apres["prime"] > avant["prime"], "%s : prime" % nom)
+			verifier_egal(apres["pv"], avant["pv"], "%s : même PV" % nom)
+			verifier_egal(apres["degats"], avant["degats"], "%s : mêmes dégâts" % nom)
+			verifier_egal(apres["prime"], avant["prime"], "%s : même prime" % nom)
 			verifier_egal(apres["vitesse"], avant["vitesse"], "%s : même vitesse" % nom)
 			verifier(apres["manche_entree"] > avant["manche_entree"], "%s : entrée" % nom)
 

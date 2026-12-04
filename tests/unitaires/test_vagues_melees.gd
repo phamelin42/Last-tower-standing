@@ -13,7 +13,7 @@ var d: Donnees
 
 
 func avant_chaque() -> void:
-	d = Donnees.charger()
+	d = AidesPartie.donnees_de_banc()
 
 
 func _est_convoi(c: Composition) -> bool:
@@ -240,7 +240,7 @@ func test_le_mode_sans_fin_garde_toutes_les_familles_possibles_et_les_multiplica
 
 
 func test_la_vue_annonce_les_familles_et_leurs_armures() -> void:
-	var donnees := AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1e12]]})
+	var donnees := AidesPartie.donnees_de_banc({"partie.json": [[["tour", "pv"], 1e12]]})
 	var p := AidesPartie.partie(donnees, 17, 1, 0.05)
 	var phases_vues: Dictionary = {}
 	for _i: int in 600:
@@ -271,7 +271,7 @@ func test_la_vue_annonce_les_familles_et_leurs_armures() -> void:
 
 
 func test_le_tirage_est_le_meme_pour_tous_les_joueurs() -> void:
-	var donnees := AidesPartie.donnees({"partie.json": [[["tour", "pv"], 1e12]]})
+	var donnees := AidesPartie.donnees_de_banc({"partie.json": [[["tour", "pv"], 1e12]]})
 	var p := AidesPartie.partie(donnees, 23, 3, 0.05)
 	var manches_vues: Dictionary = {}
 	for _i: int in 600:

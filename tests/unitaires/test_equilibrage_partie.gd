@@ -10,10 +10,13 @@ const MANCHE_PASSIVE_MAX := 3
 ## Une graine isolée peut tomber tôt sur un tirage de boutique pauvre : on garde la médiane.
 const MANCHE_ACHAT_MEDIANE := 8
 const GRAINES_SEUIL_BAS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-## Robot de référence (« bonne ») : la conception veut qu'il ne tombe pas avant la manche 20.
-## Mesuré sur les graines 1 à 10 avec le catalogue de 75 armes (docs/equilibrage.md) : toutes les
-## graines atteignent la 20.
-const MANCHE_REFERENCE := 20
+## D17 (cible de mesure « aucune mort de la bonne avant la manche 20 ») est levée par D26 (Phil,
+## 02/12/2026 : « B et C », calage exact sur la map, le jeu est une survie). Le test constate ce
+## que le robot de référence renforcé obtient : manche médiane 20,5 sur les graines 1 à 10
+## (12 à 31), 17 sur 50 graines. Il garde la médiane avec une marge, jamais un plancher par graine.
+const MANCHE_MEDIANE_REFERENCE_MIN := 16
+## Les parties s'arrêtent là : la médiane se juge en dessous, le reste coûterait des minutes.
+const MANCHE_ARRET_REFERENCE := 24
 
 
 func _manches(strategie: String) -> Array[int]:
@@ -133,11 +136,25 @@ func test_emplacements_armes_n_est_plus_lu_nulle_part() -> void:
 		)
 
 
-func test_le_robot_de_reference_n_est_pas_elimine_avant_la_manche_20() -> void:
+func test_le_robot_de_reference_atteint_une_manche_mediane_dans_la_marge() -> void:
+	delai_max = 600.0
 	var d := AidesPartie.donnees()
+	var manches: Array[int] = []
 	for graine: int in GRAINES_SEUIL_BAS:
-		var r := SimulationEquilibrage.jouer(d, graine, StrategiesJoueur.BONNE, MANCHE_REFERENCE)
-		verifier(
-			int(r["manche"]) >= MANCHE_REFERENCE,
-			"bonne, graine %d : tombé à la manche %d" % [graine, int(r["manche"])]
+		var r := SimulationEquilibrage.jouer(
+			d, graine, StrategiesJoueur.BONNE, MANCHE_ARRET_REFERENCE
 		)
+		manches.append(mini(int(r["manche"]), MANCHE_ARRET_REFERENCE))
+	manches.sort()
+	var mediane := float(manches[manches.size() / 2 - 1] + manches[manches.size() / 2]) / 2.0
+	verifier(
+		mediane >= float(MANCHE_MEDIANE_REFERENCE_MIN),
+		(
+			"bonne : médiane %s (manches %s) sous %d"
+			% [mediane, str(manches), MANCHE_MEDIANE_REFERENCE_MIN]
+		)
+	)
+	verifier(
+		manches[0] > MANCHE_PASSIVE_MAX,
+		"bonne : une graine tombe avec la passive (%s)" % str(manches)
+	)

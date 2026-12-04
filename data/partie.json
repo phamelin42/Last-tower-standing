@@ -6,8 +6,9 @@
 	"rayon_spawn": 1300,
 	"spawn_intervalle_depart": 2.0,
 	"spawn_baisse_par_manche": 0.08,
-	"spawn_plancher": 0.1,
-	"tour": {"pv": 1000, "armure": 0, "regen": 0, "rayon": 60, "mana_max": 0, "mana_regen": 1.0, "siphon_mana_max_par_s": 600, "mana_cout_par_pv": 2.0},
+	"spawn_plancher": 0.4,
+	"apparition_groupes": [{"taille": 1, "poids": 11}, {"taille": 2, "poids": 2}, {"taille": 3, "poids": 1}, {"taille": 4, "poids": 1}],
+	"tour": {"pv": 300, "armure": 0, "regen": 0, "rayon": 60, "mana_max": 0, "mana_regen": 1.0, "siphon_mana_max_par_s": 600, "mana_cout_par_pv": 2.0},
 	"gel_max_s": 3.0,
 	"givre": {"cumuls_max": 8, "ralentissement_par_cumul": 0.08, "plafond": 0.56},
 	"critique": {"palier": 0.05, "puissance_base": 2.0, "coef_exces": 1.0},
@@ -23,7 +24,7 @@
 		"budget_octets_s": 50000
 	},
 	"vagues": {"part_majoritaire": 0.6, "familles_min": 2, "familles_max": 3},
-	"convoi": {"tous_les": 10},
+	"convoi": {"manches": [13, 25]},
 	"vulnerabilite": {"plafond": 0.5, "duree_max": 10.0},
 	"malediction": {"plafond": 0.75},
 	"repoussement": {"distance_max": 400.0, "facteur_boss": 0.0},
@@ -32,7 +33,7 @@
 	"armes": {"bonus_selon_stat_max": 4.0},
 	"niveaux": {"gain_degats": 0.30, "gain_cadence": 0.20, "cadence_max": 3.0},
 	"ameliorations": {
-		"facteur_degats_max": 20.0,
+		"facteur_degats_max": 50.0,
 		"croissance_pas_s": 30.0,
 		"pct_pv_max_plafond": 0.06,
 		"pct_pv_max_boss_ratio": 0.01
