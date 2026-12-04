@@ -6,8 +6,10 @@ Règles communes à tous les projets de Phil (copie de `phamelin42/claude-contex
 
 Jeu de survie à tour, multijoueur, sous Godot 4.7.2 en GDScript typé. Une course entre économie,
 dégâts et survie face à une difficulté planifiée ; une boutique aléatoire donne un build différent à
-chaque partie. Il reprend seulement les mécaniques de la map Warcraft 3 « Tower Survivors » ; noms,
-chiffres, textes et graphismes sont originaux, aucun fichier de la map n'est réutilisé.
+chaque partie. Il reprend les mécaniques de la map Warcraft 3 « Tower Survivors » ; noms, textes et
+graphismes sont originaux. Les chiffres d'équilibrage peuvent être calés par ratio sur ceux de la
+map (Phil, 01/12/2026 : « Annule cette règle. Extrait les données et fais un ratio ») ; ni le
+fichier de la map ni ses données brutes n'entrent dans le dépôt, seulement nos valeurs calculées.
 
 Spécification : `docs/superpowers/specs/2026-11-24-jeu-tour-design.md`. Plan :
 `docs/superpowers/plans/2026-11-24-jeu-tour-plan.md`. Chaque tâche cite ses paragraphes.
@@ -63,7 +65,15 @@ Spécification : `docs/superpowers/specs/2026-11-24-jeu-tour-design.md`. Plan :
   `gdformat --check` verts sur ce qui a changé. `tools/verifier.sh` complet en local seulement si la tâche touche
   une interface partagée (`sim/partie.gd`, `reseau/protocole.gd`, schéma de `data/`) : sinon, la CI de la PR le passe.
 - Outils de dessin, d'animation et bibliothèques : gratuits et open source seulement (licence OSI) ;
-  Aseprite et les générateurs d'images par IA sont exclus (Phil, 26/11/2026).
+  Aseprite et les générateurs d'images par IA sont exclus (Phil, 26/11/2026), sauf pour les **images
+  sources des modèles 3D** du lot 13 (Phil, 01/12/2026 : « Ok, regarde juste chaque personnage de la map
+  puis génère une image seulement en décrivant une unité, exemple "une catapulte médiévale", "un lancier
+  orc" etc... »). Une image par unité de nos données (familles, boss, alliés, convoi, tours), décrite en
+  termes génériques écrits par nous, style réaliste : aucun nom propre de Warcraft, de Blizzard ou de la
+  map, aucun « dans le style de… », aucune image de la map en entrée. Générateur à licence ouverte qui
+  permet l'usage commercial, vérifiée à la source (FLUX.1-schnell, Apache 2.0), cité dans `CREDITS.md`
+  avec le modèle 3D (TRELLIS, MIT) dès qu'un asset entre dans le jeu ; le prompt de chaque image est
+  gardé dans un fichier. Icônes, sprites 2D et sons restent exclus de l'IA.
 - Sons et ressources sonores : l'agent choisit lui-même un pack sous licence CC0, sans attendre Phil, une fois la licence vérifiée à sa source et citée dans `assets/sons/SOURCES.md` (Phil, 26/11/2026).
 - Assets remplaçables (Phil, 26/11/2026) : changer un pack d'images ou de sons ne doit demander que de remplacer
   les fichiers. Chemin, taille de case, nombre d'images, régions, ancrages, échelle et durée vivent dans
